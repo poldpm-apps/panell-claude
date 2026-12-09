@@ -14,30 +14,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:#121211;color:#F3F1EA;font:17px/1.5 "Instrument Sans",system-ui,sans-serif;display:grid;place-items:center;padding:24px}
 main{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;max-width:420px}
 img{width:min(48vw,200px);height:auto}
 h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
 p{margin:0;color:#A3A199}
-a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border-radius:999px;background:#F3F1EA;color:#121211;font-weight:600;text-decoration:none}
-a:focus-visible{outline:3px solid #F3F1EA;outline-offset:3px}
+a,button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border-radius:999px;font:600 17px "Instrument Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.main{background:#F3F1EA;color:#121211;border:0}
+.alt{background:transparent;color:#F3F1EA;border:1px solid #3A3936}
+a:focus-visible,button:focus-visible{outline:3px solid #F3F1EA;outline-offset:3px}
+.pas{color:#F3F1EA;text-align:left;margin:0;padding-left:1.2em;line-height:1.6}
+.botons{display:flex;flex-direction:column;gap:10px;align-items:center}
 </style>
 </head>
 <body>
 <main>
   <img src="icona-mascara-512.png" alt="" width="200" height="200">
   <h1>Panell de Claude</h1>
-  <p id="msg">Obrint el panell…</p>
-  <a id="go" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1">Obre el panell</a>
+  <p id="msg">Posa'l a la pantalla d'inici i s'obrirà com una app.</p>
+  <ol class="pas" id="pas">
+    <li>Toca el menú ⋮ del Chrome.</li>
+    <li>Tria <b>Afegeix a la pantalla d'inici</b>.</li>
+    <li>Toca <b>Instal·la</b>.</li>
+  </ol>
+  <div class="botons">
+    <button class="main" id="inst" hidden>Instal·la l'app</button>
+    <a class="alt" id="go" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1">Obre el panell</a>
+  </div>
 </main>
 <script>
 {
-  const url = document.getElementById('go').href;
-  let tornada = false;
-  try { tornada = sessionStorage.getItem('obert') === '1'; sessionStorage.setItem('obert','1'); } catch (e) {}
-  if (!tornada) location.replace(url);
-  else document.getElementById('msg').textContent = 'Toca el botó per tornar-hi.';
+  const $ = id => document.getElementById(id);
+  const url = $('go').href;
+  const app = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (app) {
+    // Installed: go straight to the panel, once per launch.
+    let tornada = false;
+    try { tornada = sessionStorage.getItem('obert') === '1'; sessionStorage.setItem('obert','1'); } catch (e) {}
+    $('pas').hidden = true;
+    $('go').className = 'main';
+    if (!tornada) { $('msg').textContent = 'Obrint el panell…'; location.replace(url); }
+    else $('msg').textContent = 'Toca el botó per tornar-hi.';
+  } else {
+    // In the browser: help to install it, never jump away on its own.
+    let prompt = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('inst').hidden = false; $('pas').hidden = true; });
+    $('inst').addEventListener('click', async () => {
+      if (!prompt) return;
+      prompt.prompt();
+      const r = await prompt.userChoice.catch(() => null);
+      prompt = null; $('inst').hidden = true;
+      $('msg').textContent = r && r.outcome === 'accepted' ? 'Fet. Ja la tens a la pantalla d\'inici.' : 'Si vols, ho pots fer des del menú ⋮.';
+      if (!r || r.outcome !== 'accepted') $('pas').hidden = false;
+    });
+    addEventListener('appinstalled', () => { $('msg').textContent = 'Fet. Ja la tens a la pantalla d\'inici.'; $('inst').hidden = true; $('pas').hidden = true; });
+  }
 }
 </script>
 </body>

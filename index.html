@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panell de Claude</title>
+<meta name="theme-color" content="#121211">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#121211;color:#F3F1EA;font:17px/1.5 "Instrument Sans",system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;max-width:420px}
+img{width:min(48vw,200px);height:auto}
+h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
+p{margin:0;color:#A3A199}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border-radius:999px;background:#F3F1EA;color:#121211;font-weight:600;text-decoration:none}
+a:focus-visible{outline:3px solid #F3F1EA;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <img src="icona-mascara-512.png" alt="" width="200" height="200">
+  <h1>Panell de Claude</h1>
+  <p id="msg">Obrint el panell…</p>
+  <a id="go" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1">Obre el panell</a>
+</main>
+<script>
+{
+  const url = document.getElementById('go').href;
+  let tornada = false;
+  try { tornada = sessionStorage.getItem('obert') === '1'; sessionStorage.setItem('obert','1'); } catch (e) {}
+  if (!tornada) location.replace(url);
+  else document.getElementById('msg').textContent = 'Toca el botó per tornar-hi.';
+}
+</script>
+</body>
+</html>

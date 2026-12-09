@@ -1,7 +1,7 @@
 {
-  "name": "Panell de Claude",
-  "short_name": "Panell",
-  "description": "Obre el Panell de Claude: el disc per parlar amb les teves converses.",
+  "name": "XatiClaut",
+  "short_name": "XatiClaut",
+  "description": "Obre XatiClaut: la corona per parlar amb les teves converses de Claude.",
   "lang": "ca",
   "start_url": "./",
   "scope": "./",
@@ -10,8 +10,23 @@
   "background_color": "#121211",
   "theme_color": "#121211",
   "icons": [
-    {"src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icona-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-mascara-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

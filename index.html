@@ -52,10 +52,12 @@ a:focus-visible,button:focus-visible{outline:3px solid #F3F1EA;outline-offset:3p
   const app = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (app) {
-    // The old installed app opens the panel outside Chrome, where the ring cannot listen.
-    $('msg').textContent = "Aquesta icona és l’antiga: aquí la corona no et pot escoltar. Esborra-la i torna a posar XatiClaut des del Chrome.";
+    // Installed app: go straight to the panel, once per launch.
+    let tornada = false;
+    try { tornada = sessionStorage.getItem('obert') === '1'; sessionStorage.setItem('obert', '1'); } catch (e) {}
     $('pas').hidden = true;
-    $('go').textContent = 'Obre igualment';
+    if (!tornada) { $('msg').textContent = 'Obrint XatiClaut…'; location.replace(url); }
+    else $('msg').textContent = 'Toca el botó per tornar-hi.';
   } else if (new URLSearchParams(location.search).has('obre')) {
     // Opened from the home-screen icon: straight to the panel, in this same Chrome tab.
     $('msg').textContent = 'Obrint XatiClaut…';

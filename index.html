@@ -35,44 +35,32 @@ a:focus-visible,button:focus-visible{outline:3px solid #F3F1EA;outline-offset:3p
 <main>
   <img src="icona-mascara-512.png" alt="" width="200" height="200">
   <h1>XatiClaut</h1>
-  <p id="msg">Posa'l a la pantalla d'inici i s'obrirà com una app.</p>
+  <p id="msg">Posa’l a la pantalla d’inici. S’obrirà dins del Chrome, que és on la corona et pot escoltar.</p>
   <ol class="pas" id="pas">
     <li>Toca el menú ⋮ del Chrome.</li>
-    <li>Tria <b>Afegeix a la pantalla d'inici</b>.</li>
-    <li>Toca <b>Instal·la</b>.</li>
+    <li>Tria <b>Afegeix a la pantalla d’inici</b>.</li>
+    <li>Toca <b>Afegeix</b>. Si et dona a triar, tria <b>Crea una drecera</b>.</li>
   </ol>
   <div class="botons">
-    <button class="main" id="inst" hidden>Instal·la l'app</button>
-    <a class="alt" id="go" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1">Obre el panell</a>
+    <a class="main" id="go" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1">Obre XatiClaut</a>
   </div>
 </main>
 <script>
 {
   const $ = id => document.getElementById(id);
   const url = $('go').href;
-  const app = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  const app = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (app) {
-    // Installed: go straight to the panel, once per launch.
-    let tornada = false;
-    try { tornada = sessionStorage.getItem('obert') === '1'; sessionStorage.setItem('obert','1'); } catch (e) {}
+    // The old installed app opens the panel outside Chrome, where the ring cannot listen.
+    $('msg').textContent = "Aquesta icona és l’antiga: aquí la corona no et pot escoltar. Esborra-la i torna a posar XatiClaut des del Chrome.";
     $('pas').hidden = true;
-    $('go').className = 'main';
-    if (!tornada) { $('msg').textContent = 'Obrint el panell…'; location.replace(url); }
-    else $('msg').textContent = 'Toca el botó per tornar-hi.';
-  } else {
-    // In the browser: help to install it, never jump away on its own.
-    let prompt = null;
-    addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('inst').hidden = false; $('pas').hidden = true; });
-    $('inst').addEventListener('click', async () => {
-      if (!prompt) return;
-      prompt.prompt();
-      const r = await prompt.userChoice.catch(() => null);
-      prompt = null; $('inst').hidden = true;
-      $('msg').textContent = r && r.outcome === 'accepted' ? 'Fet. Ja la tens a la pantalla d\'inici.' : 'Si vols, ho pots fer des del menú ⋮.';
-      if (!r || r.outcome !== 'accepted') $('pas').hidden = false;
-    });
-    addEventListener('appinstalled', () => { $('msg').textContent = 'Fet. Ja la tens a la pantalla d\'inici.'; $('inst').hidden = true; $('pas').hidden = true; });
+    $('go').textContent = 'Obre igualment';
+  } else if (new URLSearchParams(location.search).has('obre')) {
+    // Opened from the home-screen icon: straight to the panel, in this same Chrome tab.
+    $('msg').textContent = 'Obrint XatiClaut…';
+    $('pas').hidden = true;
+    location.replace(url);
   }
 }
 </script>

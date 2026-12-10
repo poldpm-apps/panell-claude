@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XatiClaut</title>
 <meta name="theme-color" content="#121211">
 <meta name="application-name" content="XatiClaut">
@@ -11,357 +11,44 @@
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
 <style>
-/* La corona gran de XatiClaut, fora de claude.ai perquè el Chrome hi deixi fer servir el micròfon.
-   Mateixa Espurna que el panell: negre càlid, marfil, una corona de ratlles que escolta i parla. */
-:root{
-  color-scheme:dark;
-  --bg:#121211;--line:#2C2B28;--ink:#F3F1EA;--dim:#A3A199;--faint:#6E6C66;
-  --wait:#F2A88F;--work:#B5D69A;
-  --sans:"Instrument Sans",system-ui,sans-serif;
-  --serif:"Source Serif 4",Georgia,serif;
-}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+*{box-sizing:border-box}
 [hidden]{display:none!important}
-
-.app{min-height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:max(18px,env(safe-area-inset-top)) max(5vw,18px) max(20px,env(safe-area-inset-bottom));max-width:1200px;margin:0 auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
-.top h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.estat{margin:4px 0 0;color:var(--dim);font-size:15px;display:flex;align-items:center;gap:8px}
-.estat i{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
-.estat.on i{background:var(--work)}
-.estat.off i{background:var(--wait)}
-.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid #3A3936;background:none;color:var(--ink);text-decoration:none;font:500 16px var(--sans)}
-.main{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);text-decoration:none;font:600 17px var(--sans)}
-
-.stage{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px}
-.spark{height:min(92vw,58vh);container-type:size;display:grid;place-items:center}
-#talk{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:0;padding:0;background:none;border-radius:50%;position:relative;display:grid;place-items:center;touch-action:manipulation}
-#talk canvas{position:absolute;inset:0;width:100%;height:100%}
-#talk span{position:absolute;left:0;right:0;top:61.5%;font:italic 400 clamp(15px,1.8vw,19px)/1.2 var(--serif);color:var(--dim);text-align:center}
-
-.words{display:flex;flex-direction:column;gap:14px;max-width:720px;width:100%;justify-self:center}
-.said{margin:0;font:italic 400 clamp(22px,2.6vw,30px)/1.35 var(--serif);text-wrap:pretty}
-.said:empty{display:none}
-.nota{margin:0;color:var(--dim)}
-.nota:empty{display:none}
-.count{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
-.count span{flex:1 1 160px;color:var(--dim)}
-.count .bar{flex:1 0 100%;order:3;height:2px;background:var(--line)}
-.count .bar i{display:block;height:100%;background:var(--ink);width:100%;transform-origin:left}
-.ans{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
-.ans header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ans header span{color:var(--dim);font-size:15px}
-.ans p{margin:0;font:400 clamp(19px,2.1vw,22px)/1.5 var(--serif);white-space:pre-wrap;text-wrap:pretty}
-.avis{margin:0;border:1px solid var(--wait);border-radius:14px;padding:12px 16px;line-height:1.45}
-.cfg{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
-.cfg p{margin:0;color:var(--dim);max-width:46ch}
-.cfg b{color:var(--ink);font-weight:600}
-.peu{color:var(--dim);font-size:15px;text-align:center;margin:0}
-.peu:empty{display:none}
-
-@media (min-width:900px) and (orientation:landscape){
-  .stage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4vw}
-  .spark{height:min(70vh,46vw)}
-  .words{justify-self:stretch}
-}
+html,body{height:100%}
+body{margin:0;background:#121211;color:#F3F1EA;font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;max-width:420px}
+img{width:min(40vw,160px);height:auto}
+h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
+p{margin:0;color:#A3A199}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border-radius:999px;font-weight:600;text-decoration:none;background:#F3F1EA;color:#121211}
+a:focus-visible{outline:3px solid #F3F1EA;outline-offset:3px}
+ol{text-align:left;margin:0;padding-left:1.2em;color:#F3F1EA}
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <div>
-      <h1>XatiClaut</h1>
-      <p class="estat" id="estat"><i></i><span id="estatt">Connectant…</span></p>
-    </div>
-    <a class="ghost" id="llista" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1" target="_blank" rel="noopener">Converses</a>
-  </header>
-
-  <section class="stage">
-    <div class="spark"><button id="talk" type="button" aria-label="Parla"><canvas id="ring" aria-hidden="true"></canvas><span id="tstate"></span></button></div>
-    <div class="words">
-      <p class="said" id="said"></p>
-      <p class="nota" id="nota" aria-live="polite"></p>
-      <div class="count" id="count" hidden><span>S'envia ara…</span><button class="ghost" id="cancel" type="button">Cancel·la</button><div class="bar"><i id="bar"></i></div></div>
-      <p class="avis" id="avis" hidden></p>
-      <section class="ans" id="ans" hidden>
-        <header><span>Resposta</span><button class="ghost" id="rep" type="button">Repeteix</button></header>
-        <p id="anst"></p>
-      </section>
-      <section class="cfg" id="cfg" hidden>
-        <p>Falta connectar-la. Obre XatiClaut a Claude i toca <b>Obre la corona gran</b>. Només cal fer-ho un cop a cada aparell.</p>
-        <a class="main" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1" target="_blank" rel="noopener">Obre XatiClaut a Claude</a>
-      </section>
-    </div>
-  </section>
-
-  <p class="peu" id="peu"></p>
+<main>
+  <img src="icona-mascara-512.png" alt="" width="160" height="160">
+  <h1>XatiClaut</h1>
+  <p id="msg">Obrint XatiClaut…</p>
+  <ol id="pas" hidden>
+    <li>Toca el menú ⋮ del Chrome.</li>
+    <li>Tria <b>Afegeix a la pantalla d’inici</b>.</li>
+    <li>Toca <b>Instal·la</b>.</li>
+  </ol>
+  <a id="go" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1">Obre XatiClaut</a>
 </main>
 <script>
+// L'arrel és XatiClaut sencer (dins de Claude). La corona gran és a conversa.html.
+// Amb ?instal·la (o ?instala) es queda aquí i explica com posar-la a la pantalla d'inici.
 {
-const $ = id => document.getElementById(id);
-const BONA = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[^\/?\s]+\/exec\?clau=[\w-]+$/;
-const S = {state:'idle', bot:null, url:'', clau:'', des:0, escolta:null, waitUntil:0, last:'', text:'', rec:null, cd:null, pollT:0};
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-
-/* ---------- connexió amb la bústia (l'Apps Script del bot) ---------- */
-function llegeixConfig(){
-  const h = location.hash.match(/bot=([^&]+)/);
-  if (h) {
-    const v = decodeURIComponent(h[1]);
-    if (BONA.test(v)) { try { localStorage.setItem('xc.bot', v); } catch (e) {} }
-    history.replaceState(null, '', location.pathname);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const q = decodeURIComponent(location.search);
+  if (/instal/.test(q)) {
+    document.getElementById('msg').textContent = "Posa XatiClaut a la pantalla d’inici:";
+    document.getElementById('pas').hidden = false;
+  } else {
+    location.replace(document.getElementById('go').href);
   }
-  let v = null; try { v = localStorage.getItem('xc.bot'); } catch (e) {}
-  if (!v || !BONA.test(v)) return false;
-  S.bot = v; S.url = v.split('?')[0]; S.clau = v.split('clau=')[1];
-  return true;
-}
-async function poll(){
-  clearTimeout(S.pollT);
-  if (!S.bot) return;
-  if (document.hidden) { S.pollT = setTimeout(poll, 4000); return; }
-  try {
-    const r = await fetch(S.url + '?accio=respostes&clau=' + encodeURIComponent(S.clau) + '&des=' + S.des, {cache:'no-store'});
-    const d = await r.json();
-    setEscolta(!!d.escolta);
-    const noves = (d.respostes || []).filter(x => x.h > S.des);
-    if (!S.des) S.des = d.ara || Date.now();          // la primera vegada no llegeix les velles
-    else if (noves.length) {
-      S.des = Math.max.apply(null, noves.map(x => x.h));
-      resposta(noves.map(x => x.t).join('\n\n'));
-    }
-  } catch (e) {
-    setEscolta(null);
-  }
-  S.pollT = setTimeout(poll, Date.now() < S.waitUntil ? 3000 : 15000);
-}
-function setEscolta(v){
-  S.escolta = v;
-  $('estat').className = 'estat' + (v === true ? ' on' : v === false ? ' off' : '');
-  $('estatt').textContent = v === true ? 'A punt' : v === false ? 'Adormida' : 'Sense connexió';
-  $('peu').textContent = v === false ? "Per despertar-la, obre Converses i toca «Activa la corona gran (2 h)». Si ja ho has fet, tarda un parell de minuts." : '';
-}
-async function envia(text){
-  setTalk('busy');
-  $('nota').textContent = 'Enviant…';
-  try {
-    const r = await fetch(S.url, {method:'POST', body: JSON.stringify({clau:S.clau, veu:1, text})});
-    const d = await r.json();
-    if (!d.ok) throw new Error('no');
-    setEscolta(!!d.escolta);
-    if (!S.des) S.des = (d.ara || Date.now()) - 1;
-    S.waitUntil = Date.now() + 6 * 60e3;
-    if (d.escolta) $('nota').textContent = 'Enviat. Espero la resposta…';
-    else {
-      setTalk('idle');
-      $('nota').textContent = "Desat. Ara estic adormida: desperta'm a Converses i et respondré.";
-      diu("Ho he desat, però estic adormida. Desperta'm a Converses.");
-    }
-    poll();
-  } catch (e) {
-    setTalk('idle');
-    $('nota').textContent = "No l'he pogut enviar. Mira que tinguis internet i torna-ho a provar.";
-    diu("No l'he pogut enviar.");
-  }
-}
-function resposta(t){
-  S.last = t;
-  $('ans').hidden = false; $('anst').textContent = t;
-  $('nota').textContent = '';
-  diu(t);
-}
-
-/* ---------- escoltar ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function escolta(){
-  if (!SR) { avis("Aquest navegador no em deixa escoltar. Obre XatiClaut amb el Chrome."); return; }
-  if (!S.bot) { $('cfg').hidden = false; return; }
-  aturaVeu(); cancelCount(); avis('');
-  S.text = ''; $('said').textContent = ''; $('nota').textContent = '';
-  const r = S.rec = new SR();
-  r.lang = 'ca-ES'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  let error = '';
-  r.onresult = ev => {
-    let fi = '', mig = '';
-    for (let i = 0; i < ev.results.length; i++) { const x = ev.results[i]; if (x.isFinal) fi += x[0].transcript; else mig += x[0].transcript; }
-    S.text = fi.trim();
-    $('said').textContent = (fi + mig).trim();
-    R.energy = Math.min(1, R.energy + .5);
-  };
-  r.onerror = ev => { error = ev.error; };
-  r.onend = () => {
-    if (S.rec !== r) return;
-    S.rec = null;
-    if (S.state === 'listening') setTalk('idle');
-    const t = (S.text || $('said').textContent).trim();
-    if (t) { $('said').textContent = t; decideix(t); return; }
-    if (error === 'not-allowed' || error === 'service-not-allowed') avis("Cal que em donis permís per al micròfon: toca el cadenat de la barra d'adreces, després Permisos, i activa el Micròfon.");
-    else if (error === 'network') avis("Per entendre't necessito internet. Torna-ho a provar.");
-    else if (error !== 'aborted') $('nota').textContent = "No t'he sentit. Toca la corona i torna-ho a provar.";
-  };
-  try { r.start(); setTalk('listening'); } catch (e) { S.rec = null; setTalk('idle'); }
-}
-function paraEscoltar(){ if (S.rec) { try { S.rec.stop(); } catch (e) {} } }
-
-/* ---------- què fer amb el que has dit ---------- */
-const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
-function decideix(t){
-  const n = norm(t);
-  if (/^(repeteix|repeteix ho|torna ho a dir|que has dit)$/.test(n)) { diu(S.last || 'Encara no tinc cap resposta.'); return; }
-  if (/^(cancela|cancel la|para|atura|res)$/.test(n)) { $('said').textContent = ''; return; }
-  // Dos segons i mig per desfer-ho, per si t'ha entès malament.
-  $('count').hidden = false;
-  const bar = $('bar'), ms = 2500, t0 = performance.now();
-  bar.style.transform = 'scaleX(1)';
-  const pas = now => { if (!S.cd) return; const k = Math.max(0, 1 - (now - t0) / ms); bar.style.transform = 'scaleX(' + k + ')'; if (k > 0) requestAnimationFrame(pas); };
-  S.cd = setTimeout(() => { S.cd = null; $('count').hidden = true; envia(t); }, ms);
-  requestAnimationFrame(pas);
-}
-function cancelCount(){ if (S.cd) { clearTimeout(S.cd); S.cd = null; } $('count').hidden = true; }
-$('cancel').addEventListener('click', () => { cancelCount(); $('said').textContent = ''; $('nota').textContent = "D'acord, no l'envio."; });
-
-/* ---------- parlar ---------- */
-let veuCa = null;
-function triaVeu(){ const v = speechSynthesis.getVoices(); veuCa = v.find(x => /^ca([-_]|$)/i.test(x.lang)) || null; }
-if ('speechSynthesis' in window) { triaVeu(); speechSynthesis.onvoiceschanged = triaVeu; }
-function diu(text){
-  if (!('speechSynthesis' in window) || !text) return;
-  const net = String(text).replace(/\s+/g, ' ').trim();
-  const trossos = net.match(/[^.!?;:]+[.!?;:]*\s*/g) || [net];
-  speechSynthesis.cancel();
-  setTalk('speaking');
-  let queden = trossos.length;
-  trossos.forEach(t => {
-    const u = new SpeechSynthesisUtterance(t.trim());
-    u.lang = 'ca-ES'; if (veuCa) u.voice = veuCa;
-    u.onend = u.onerror = () => { if (--queden <= 0 && S.state === 'speaking') setTalk('idle'); };
-    speechSynthesis.speak(u);
-  });
-}
-function aturaVeu(){ try { speechSynthesis.cancel(); } catch (e) {} }
-$('rep').addEventListener('click', () => { if (S.last) diu(S.last); });
-
-/* ---------- la corona ---------- */
-function setTalk(st){
-  S.state = st;
-  const L = {idle:['', 'Parla'], listening:["T'escolto", 'Ja he acabat'], busy:['Un moment', 'Parla'], speaking:['Parlant', 'Talla i parla']}[st];
-  $('tstate').textContent = L[0]; $('talk').setAttribute('aria-label', L[1]);
-  if (st === 'listening') R.energy = .35;
-  ringWake();
-}
-$('talk').addEventListener('click', () => {
-  if (S.state === 'listening') { paraEscoltar(); return; }
-  escolta();
-});
-function avis(t){ $('avis').hidden = !t; $('avis').textContent = t; }
-
-const R = {cv:$('ring'), n:90, len:new Float32Array(90), ph:[], energy:0, size:0, raf:0};
-for (let i = 0; i < R.n; i++) R.ph.push([Math.random() * 6.28, Math.random() * 6.28, .7 + Math.random() * .6]);
-function ringSize(){
-  const r = R.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-  R.size = r.width; R.cv.width = Math.round(r.width * dpr); R.cv.height = Math.round(r.height * dpr);
-  R.ctx = R.cv.getContext('2d'); R.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-const redibuixa = () => { ringSize(); drawRing(performance.now(), true); };
-if (window.ResizeObserver) new ResizeObserver(redibuixa).observe(R.cv); else addEventListener('resize', redibuixa);
-function drawRing(t, snap){
-  const c = R.ctx, s = R.size; if (!c || !s) return;
-  const st = S.state, still = reduced.matches;
-  const r0 = s * (st === 'idle' ? .31 : .25), base = s * .055, TAU = Math.PI * 2;
-  R.energy *= .955;
-  c.clearRect(0, 0, s, s); c.lineCap = 'round'; c.lineWidth = Math.max(2, s * .0105);
-  const cx = s / 2, cy = s / 2;
-  for (let i = 0; i < R.n; i++) {
-    const a = i / R.n * TAU - Math.PI / 2, p1 = R.ph[i][0], p2 = R.ph[i][1], sp = R.ph[i][2];
-    let target, alpha = .82;
-    if (st === 'listening') {
-      const n = .5 + .5 * Math.sin(t / 170 * sp + p1) * Math.sin(t / 93 + p2);
-      const env = .55 + .45 * Math.sin(a * 3 + t / 700);
-      target = base * .7 + s * .19 * (.15 + R.energy) * n * env + (still ? s * .06 : 0);
-      alpha = .5 + .5 * n;
-    } else if (st === 'busy') {
-      const k = Math.max(0, Math.cos(a - t / 320)); target = base * .8 + s * .09 * Math.pow(k, 10); alpha = .35 + .65 * Math.pow(k, 4);
-      if (still) { target = base; alpha = .6; }
-    } else if (st === 'speaking') {
-      const w = .5 + .5 * Math.sin(t / 210 - a * 3), g = .6 + .4 * Math.sin(t / 530);
-      target = base + s * .11 * w * g; alpha = .55 + .45 * w;
-      if (still) { target = base * 1.6; alpha = .9; }
-    } else {
-      target = base * (1 + (still ? 0 : .1 * Math.sin(t / 1500 + a * 2)));
-    }
-    R.len[i] = snap ? target : R.len[i] + (target - R.len[i]) * .22;
-    const l = R.len[i], cs = Math.cos(a), sn = Math.sin(a);
-    c.strokeStyle = 'rgba(243,241,234,' + alpha.toFixed(3) + ')';
-    c.beginPath(); c.moveTo(cx + cs * r0, cy + sn * r0); c.lineTo(cx + cs * (r0 + l), cy + sn * (r0 + l)); c.stroke();
-  }
-  c.lineWidth = 1.2; c.strokeStyle = 'rgba(243,241,234,' + (st === 'listening' ? .85 : .22) + ')';
-  c.beginPath(); c.arc(cx, cy, r0 - s * .045, 0, TAU); c.stroke();
-  drawSpark(c, cx, cy, s, t, st, still);
-}
-
-/* Claude's spark in the middle of the ring: white, a little soft. Drawn once, then only scaled or turned. */
-const SPK = {len:[1,.8,.93,.74,.98,.82,.9,.72,1,.84,.91,.77], jit:[0,.05,-.035,.07,-.05,.035,-.07,.05,.02,-.05,.035,-.035], img:null, key:''};
-function sparkImage(Rr){
-  const dpr = Math.min(window.devicePixelRatio||1, 2), key = Rr.toFixed(1)+'@'+dpr;
-  if(SPK.key === key) return SPK.img;
-  const side = Rr*3.2, cv = document.createElement('canvas');
-  cv.width = cv.height = Math.ceil(side*dpr);
-  const c = cv.getContext('2d'); c.scale(dpr, dpr);
-  const m = side/2, w0 = Rr*.36, w1 = Rr*.17, TAU = Math.PI*2;
-  c.fillStyle = '#ECEAE3';
-  c.shadowColor = 'rgba(243,241,234,.6)'; c.shadowBlur = Rr*.45;
-  if('filter' in c) c.filter = 'blur('+Math.max(.6, Rr*.04).toFixed(2)+'px)';
-  for(let i=0;i<12;i++){
-    const a = i/12*TAU + SPK.jit[i] - Math.PI/2, L = Rr*SPK.len[i];
-    const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
-    c.beginPath();
-    c.moveTo(m + px*w0/2, m + py*w0/2);
-    c.lineTo(m + ca*L + px*w1/2, m + sa*L + py*w1/2);
-    c.arc(m + ca*L, m + sa*L, w1/2, a + Math.PI/2, a - Math.PI/2, true);
-    c.lineTo(m - px*w0/2, m - py*w0/2);
-    c.closePath(); c.fill();
-  }
-  c.beginPath(); c.arc(m, m, w0*.95, 0, TAU); c.fill();
-  SPK.img = {cv, side}; SPK.key = key;
-  return SPK.img;
-}
-function drawSpark(c, cx, cy, s, t, st, still){
-  let k = 1, rot = 0;
-  if(!still){
-    if(st==='listening') k = .92 + .22*Math.min(1, R.energy);
-    else if(st==='busy') rot = t/900;
-    else if(st==='speaking') k = 1 + .07*Math.sin(t/210);
-    else k = 1 + .03*Math.sin(t/1500);
-  }
-  const im = sparkImage(s*.082);
-  c.save(); c.translate(cx, cy); c.rotate(rot); c.scale(k, k);
-  c.drawImage(im.cv, -im.side/2, -im.side/2, im.side, im.side);
-  c.restore();
-}
-
-function ringLoop(t){
-  R.raf = 0;
-  if (document.hidden) return;
-  drawRing(t, false);
-  if (!reduced.matches || S.state !== 'idle') R.raf = requestAnimationFrame(ringLoop);
-}
-function ringWake(){ if (!R.raf) R.raf = requestAnimationFrame(ringLoop); }
-
-/* ---------- arrencada ---------- */
-async function despert(){ try { if (navigator.wakeLock && !document.hidden) await navigator.wakeLock.request('screen'); } catch (e) {} }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); despert(); poll(); } });
-ringSize(); setTalk('idle'); despert();
-if (llegeixConfig()) poll();
-else { $('cfg').hidden = false; $('estatt').textContent = 'Sense connectar'; }
 }
 </script>
 </body>

@@ -148,7 +148,7 @@ function setEscolta(v){
   S.escolta = v;
   $('estat').className = 'estat' + (v === true ? ' on' : v === false ? ' off' : '');
   $('estatt').textContent = v === true ? 'A punt' : v === false ? 'Adormida' : 'Sense connexió';
-  $('peu').textContent = v === false ? "Per despertar-la, obre Converses i toca «Activa la corona gran (2 h)». Si ja ho has fet, tarda un parell de minuts." : '';
+  $('peu').textContent = v === false ? "Per despertar-la, obre Converses i toca la corona. Tarda un parell de minuts." : '';
 }
 async function envia(text){
   setTalk('busy');
@@ -163,8 +163,8 @@ async function envia(text){
     if (d.escolta) $('nota').textContent = 'Enviat. Espero la resposta…';
     else {
       setTalk('idle');
-      $('nota').textContent = "Desat. Ara estic adormida: desperta'm a Converses i et respondré.";
-      diu("Ho he desat, però estic adormida. Desperta'm a Converses.");
+      $('nota').textContent = "Desat. Ara estic adormida: obre Converses i toca la corona per despertar-me. Després et respondré.";
+      diu("Ho he desat, però estic adormida. Desperta'm des de Converses.");
     }
     poll();
   } catch (e) {

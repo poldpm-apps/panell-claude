@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .spark{height:min(92vw,58vh);container-type:size;display:grid;place-items:center}
 #talk{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:0;padding:0;background:none;border-radius:50%;position:relative;display:grid;place-items:center;touch-action:manipulation}
 #talk canvas{position:absolute;inset:0;width:100%;height:100%}
-#talk span{position:relative;font:italic 400 clamp(18px,2.2vw,22px)/1.2 var(--serif);color:var(--dim);max-width:40%;text-align:center}
+#talk span{position:absolute;left:0;right:0;top:61.5%;font:italic 400 clamp(15px,1.8vw,19px)/1.2 var(--serif);color:var(--dim);text-align:center}
 
 .words{display:flex;flex-direction:column;gap:14px;max-width:720px;width:100%;justify-self:center}
 .said{margin:0;font:italic 400 clamp(22px,2.6vw,30px)/1.35 var(--serif);text-wrap:pretty}
@@ -147,8 +147,8 @@ async function poll(){
 function setEscolta(v){
   S.escolta = v;
   $('estat').className = 'estat' + (v === true ? ' on' : v === false ? ' off' : '');
-  $('estatt').textContent = v === true ? "La Centraleta t'escolta" : v === false ? "La Centraleta no t'escolta ara" : 'Sense connexió';
-  $('peu').textContent = v === false ? "Per activar-la, obre Converses i toca «Activa la corona gran (2 h)»." : '';
+  $('estatt').textContent = v === true ? 'A punt' : v === false ? 'Adormida' : 'Sense connexió';
+  $('peu').textContent = v === false ? "Per despertar-la, obre Converses i toca «Activa la corona gran (2 h)». Si ja ho has fet, tarda un parell de minuts." : '';
 }
 async function envia(text){
   setTalk('busy');
@@ -163,8 +163,8 @@ async function envia(text){
     if (d.escolta) $('nota').textContent = 'Enviat. Espero la resposta…';
     else {
       setTalk('idle');
-      $('nota').textContent = "Desat. Ara la Centraleta no t'escolta: activa-la a Converses i et respondrà.";
-      diu("Ho he desat, però la Centraleta no t'escolta. Activa-la a Converses.");
+      $('nota').textContent = "Desat. Ara estic adormida: desperta'm a Converses i et respondré.";
+      diu("Ho he desat, però estic adormida. Desperta'm a Converses.");
     }
     poll();
   } catch (e) {
@@ -305,7 +305,49 @@ function drawRing(t, snap){
   }
   c.lineWidth = 1.2; c.strokeStyle = 'rgba(243,241,234,' + (st === 'listening' ? .85 : .22) + ')';
   c.beginPath(); c.arc(cx, cy, r0 - s * .045, 0, TAU); c.stroke();
+  drawSpark(c, cx, cy, s, t, st, still);
 }
+
+/* Claude's spark in the middle of the ring: white, a little soft. Drawn once, then only scaled or turned. */
+const SPK = {len:[1,.8,.93,.74,.98,.82,.9,.72,1,.84,.91,.77], jit:[0,.05,-.035,.07,-.05,.035,-.07,.05,.02,-.05,.035,-.035], img:null, key:''};
+function sparkImage(Rr){
+  const dpr = Math.min(window.devicePixelRatio||1, 2), key = Rr.toFixed(1)+'@'+dpr;
+  if(SPK.key === key) return SPK.img;
+  const side = Rr*3.2, cv = document.createElement('canvas');
+  cv.width = cv.height = Math.ceil(side*dpr);
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  const m = side/2, w0 = Rr*.36, w1 = Rr*.17, TAU = Math.PI*2;
+  c.fillStyle = '#ECEAE3';
+  c.shadowColor = 'rgba(243,241,234,.6)'; c.shadowBlur = Rr*.45;
+  if('filter' in c) c.filter = 'blur('+Math.max(.6, Rr*.04).toFixed(2)+'px)';
+  for(let i=0;i<12;i++){
+    const a = i/12*TAU + SPK.jit[i] - Math.PI/2, L = Rr*SPK.len[i];
+    const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+    c.beginPath();
+    c.moveTo(m + px*w0/2, m + py*w0/2);
+    c.lineTo(m + ca*L + px*w1/2, m + sa*L + py*w1/2);
+    c.arc(m + ca*L, m + sa*L, w1/2, a + Math.PI/2, a - Math.PI/2, true);
+    c.lineTo(m - px*w0/2, m - py*w0/2);
+    c.closePath(); c.fill();
+  }
+  c.beginPath(); c.arc(m, m, w0*.95, 0, TAU); c.fill();
+  SPK.img = {cv, side}; SPK.key = key;
+  return SPK.img;
+}
+function drawSpark(c, cx, cy, s, t, st, still){
+  let k = 1, rot = 0;
+  if(!still){
+    if(st==='listening') k = .92 + .22*Math.min(1, R.energy);
+    else if(st==='busy') rot = t/900;
+    else if(st==='speaking') k = 1 + .07*Math.sin(t/210);
+    else k = 1 + .03*Math.sin(t/1500);
+  }
+  const im = sparkImage(s*.082);
+  c.save(); c.translate(cx, cy); c.rotate(rot); c.scale(k, k);
+  c.drawImage(im.cv, -im.side/2, -im.side/2, im.side, im.side);
+  c.restore();
+}
+
 function ringLoop(t){
   R.raf = 0;
   if (document.hidden) return;

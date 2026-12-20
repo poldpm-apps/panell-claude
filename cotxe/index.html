@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XatiClaut al cotxe</title>
+<meta name="theme-color" content="#121211">
+<link rel="icon" href="../icona.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* XatiClaut al cotxe: baixar l'app d'Android, connectar-la al teu Drive i fer-la sortir a l'Android Auto. */
+:root{
+  color-scheme:dark;
+  --bg:#121211;--card:#1A1A18;--line:#2C2B28;--ink:#F3F1EA;--dim:#A3A199;--faint:#6E6C66;--work:#B5D69A;--wait:#F2A88F;
+  --sans:"Instrument Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.top a{color:var(--dim);text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+h1{font:600 30px/1.15 var(--sans);letter-spacing:-.01em;margin:0 0 10px}
+.lead{color:var(--dim);margin:0 0 32px}
+ol{list-style:none;margin:0;padding:0;counter-reset:pas}
+li{counter-increment:pas;position:relative;padding:0 0 28px 48px}
+li::before{content:counter(pas);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;border:1px solid #3A3936;display:grid;place-items:center;font:500 15px var(--sans);color:var(--dim)}
+li.fet::before{content:"✓";border-color:var(--work);color:var(--work)}
+h2{font:600 19px/1.3 var(--sans);margin:4px 0 6px}
+li p{margin:0 0 12px;color:var(--dim)}
+li p strong{color:var(--ink);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:999px;border:1px solid #3A3936;background:none;color:var(--ink);text-decoration:none;font:500 16px var(--sans);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.nota{font-size:15px;color:var(--faint);margin-top:8px}
+.avis{border:1px solid #3A3936;border-radius:14px;padding:14px 16px;margin:0 0 12px;font-size:15px;color:var(--dim)}
+.avis.mal{border-color:#5a3a33;color:var(--wait)}
+.passos{list-style:decimal;margin:0;padding-left:22px;color:var(--dim)}
+.passos li{display:list-item;padding:0 0 8px 4px;counter-increment:none}
+.passos li::before{content:none}
+.passos li::marker{color:var(--faint)}
+strong{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span>XatiClaut</span><a href="../">Torna a XatiClaut</a></div>
+  <h1>XatiClaut al cotxe</h1>
+  <p class="lead">Una app per a la pantalla del cotxe: toques «Parla», dius la idea i va al teu segon cervell. Si comences per «vés a…», va a les converses, i les respostes te les llegeix en veu alta.</p>
+
+  <ol>
+    <li id="p1">
+      <h2>Baixa l'app</h2>
+      <p>El Chrome et demanarà permís per instal·lar apps baixades: digues que sí i toca <strong>Instal·la</strong>. Si surt un avís de seguretat de Google, toca <strong>Més detalls → Instal·la igualment</strong>: és la teva app, no és de la Play Store.</p>
+      <a class="btn main" id="baixa" href="xaticlaut-cotxe.apk" download>Baixa l'app</a>
+      <p class="nota" id="mida"></p>
+    </li>
+    <li id="p2">
+      <h2>Connecta-la al teu Drive</h2>
+      <div id="connecta"></div>
+    </li>
+    <li id="p3">
+      <h2>Fes que surti al cotxe</h2>
+      <p>Només un cop, amb el cotxe aturat:</p>
+      <ol class="passos">
+        <li>Configuració del mòbil → <strong>Dispositius connectats</strong> → <strong>Preferències de connexió</strong> → <strong>Android Auto</strong>.</li>
+        <li>Baixa fins a baix de tot i toca <strong>10 vegades «Versió»</strong>. Digues que sí al missatge.</li>
+        <li>Toca els tres punts de dalt a la dreta → <strong>Configuració per a desenvolupadors</strong>.</li>
+        <li>Marca <strong>Fonts desconegudes</strong> (pot sortir en anglès: «Unknown sources»).</li>
+        <li>Torna a connectar el mòbil al cotxe: XatiClaut surt amb les altres apps.</li>
+      </ol>
+    </li>
+    <li id="p4">
+      <h2>Abans de sortir, desperta les converses</h2>
+      <p>Les idees es guarden sempre. Per parlar amb les converses des del cotxe, abans de sortir obre XatiClaut, toca <strong>Converses</strong> i la corona: s'estaran despertes dues hores.</p>
+    </li>
+  </ol>
+</main>
+<script>
+/* La línia del teu Drive és la mateixa que fa servir la corona de XatiClaut (localStorage «xc.bot»). */
+(function () {
+  var bot = '';
+  try { bot = localStorage.getItem('xc.bot') || ''; } catch (e) {}
+  var m = location.hash.match(/bot=([^&]+)/);
+  if (m) { try { bot = decodeURIComponent(m[1]); localStorage.setItem('xc.bot', bot); history.replaceState(null, '', location.pathname); } catch (e) {} }
+  var bo = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[^\/?\s]+\/exec\?clau=[\w-]+$/.test(bot);
+  var c = document.getElementById('connecta');
+  if (bo) {
+    var url = 'intent://connecta?bot=' + encodeURIComponent(bot) + '#Intent;scheme=xaticlaut;package=cat.poldpm.xaticlaut;S.browser_fallback_url=' + encodeURIComponent(location.href.split('#')[0] + '#falta') + ';end';
+    c.innerHTML = '<p>Quan l\'app ja estigui instal·lada, toca aquest botó: s\'obrirà i quedarà connectada. Després dona-li permís per fer servir el micròfon.</p><a class="btn main" id="con">Connecta l\'app</a>';
+    document.getElementById('con').href = url;
+  } else {
+    c.innerHTML = '<p class="avis mal">Aquest mòbil encara no sap la línia del teu Drive. Obre XatiClaut des de Claude (la corona), torna a aquesta pàgina i toca «Connecta l\'app».</p><a class="btn" href="../">Obre XatiClaut</a>';
+  }
+  if (location.hash === '#falta') {
+    var a = document.createElement('p'); a.className = 'avis mal';
+    a.textContent = 'Primer cal instal·lar l\'app (pas 1). Després torna a tocar «Connecta l\'app».';
+    c.insertBefore(a, c.firstChild);
+  }
+  fetch('xaticlaut-cotxe.apk', {method: 'HEAD'}).then(function (r) {
+    var n = Number(r.headers.get('content-length') || 0);
+    if (r.ok && n) document.getElementById('mida').textContent = 'Ocupa ' + (n / 1048576).toFixed(1).replace('.', ',') + ' MB.';
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

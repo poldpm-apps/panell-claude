@@ -170,7 +170,7 @@ button{cursor:pointer}
 const $ = id => document.getElementById(id);
 const BONA = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[^\/?\s]+\/exec\?clau=[\w-]+$/;
 const S = {state:'idle', bot:null, url:'', clau:'', text:'', rec:null, cd:null, mode:'idea', base:'', lastId:'', lastLocal:'', compId:'', compLocal:'', cat:'', items:[], fetT:0, pujant:false,
-           desti:'', forcat:'', convFins:0, last:'', llegeix:'', pollT:0, pistaT:0};
+           desti:'', forcat:'', convFins:0, last:'', llegeix:'', pollT:0, pistaT:0, escolta:null};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -450,8 +450,12 @@ async function enviaConverses(t){
     desaEspera({des: e && Date.now() < e.fins ? e.des : (d.ara || Date.now()) - 1, enviat: Date.now(), fins: Date.now() + 2 * 3600e3});
     contextConv();
     fet('Enviat a les converses: ' + t, false, '');
+    S.escolta = !!d.escolta;
     if (d.escolta) { $('pista').textContent = 'Enviat. Quan responguin, t\'ho llegiré.'; diu('Enviat.'); }
-    else {
+    else if (despertant()) {
+      $('pista').textContent = "Enviat. Les converses s'estan despertant: tarden un parell de minuts. Ja ho tenen guardat i, quan responguin, t'ho llegiré.";
+      diu("Enviat. S'estan despertant. Quan responguin, t'ho llegiré.");
+    } else {
       $('pista').textContent = "Ho he deixat a les converses, però ara estan adormides. Per despertar-les, toca «Converses» i la corona: tarden un parell de minuts. Quan responguin, t'ho llegiré.";
       diu("Ho he enviat, però les converses estan adormides. Desperta-les des de Converses.");
     }
@@ -470,6 +474,8 @@ async function escoltaRespostes(){
   try {
     const r = await fetch(S.url + '?accio=respostes&clau=' + encodeURIComponent(S.clau) + '&des=' + e.des, {cache:'no-store'});
     const d = await r.json();
+    if (d.escolta && S.escolta === false && S.state === 'idle' && !S.cd && !noves0(d, e)) $('pista').textContent = 'Les converses ja estan despertes.';
+    S.escolta = !!d.escolta;
     const noves = (d.respostes || []).filter(x => x.h > e.des);
     if (noves.length) {
       e.des = Math.max.apply(null, noves.map(x => x.h)); desaEspera(e);
@@ -477,6 +483,25 @@ async function escoltaRespostes(){
     }
   } catch (x) {}
   S.pollT = setTimeout(escoltaRespostes, Date.now() - e.enviat < 6 * 60e3 ? 3000 : 20000);
+}
+const noves0 = (d, e) => (d.respostes || []).some(x => x.h > e.des);
+/* Fa poc que has tocat la corona a XatiClaut de Claude, que és el que les desperta. */
+function despertant(){ let t = 0; try { t = Number(localStorage.getItem('xc.desperta') || 0); } catch (e) {} return Date.now() - t < 6 * 60e3; }
+/* Vens de «Converses»: les converses es desperten. Mirem si ja escolten i t'avisem quan ho facin. */
+async function venDeConverses(){
+  try { localStorage.setItem('xc.desperta', String(Date.now())); } catch (e) {}
+  contextConv();
+  $('pista').textContent = "Toca la corona i parla: ho enviaré a les converses.";
+  if (!S.bot) return;
+  try {
+    const r = await fetch(S.url + '?accio=respostes&clau=' + encodeURIComponent(S.clau) + '&des=' + Date.now(), {cache:'no-store'});
+    const d = await r.json();
+    S.escolta = !!d.escolta;
+    if (!d.escolta && S.state === 'idle' && !S.cd) $('pista').textContent = "Les converses s'estan despertant: tarden un parell de minuts. Ja pots parlar; ho rebran quan es despertin.";
+    const e = espera();
+    if (!e || Date.now() > e.fins) desaEspera({des:(d.ara || Date.now()) - 1, enviat:Date.now(), fins:Date.now() + 2 * 3600e3});
+    escoltaRespostes();
+  } catch (x) {}
 }
 function resposta(t){
   S.last = t;
@@ -763,7 +788,7 @@ if (connectat) { setEstat(null, 'Connectant…'); carrega(); pujaCua(); escoltaR
 else { $('cfg').hidden = false; setEstat(false, 'Sense connectar'); }
 pinta();
 // Vens de «Converses» (has tocat la corona a XatiClaut de Claude): el que diguis anirà a les converses.
-if (q.get('a') === 'converses') { contextConv(); pista(); }
+if (q.get('a') === 'converses') venDeConverses();
 if (q.has('comparteix')) compartit().catch(() => {});
 else if (q.has('parla') && connectat) setTimeout(() => escolta(false), 250);
 if (q.has('comparteix') || q.has('parla') || q.has('a')) history.replaceState(null, '', location.pathname);

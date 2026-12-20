@@ -81,7 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <h1>XatiClaut</h1>
       <p class="estat" id="estat"><i></i><span id="estatt">Connectant…</span></p>
     </div>
-    <a class="ghost" id="llista" href="./">Converses</a>
+    <a class="ghost" id="llista" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1" target="_blank" rel="noopener">Converses</a>
   </header>
 
   <section class="stage">
@@ -264,7 +264,7 @@ $('talk').addEventListener('click', () => {
 });
 function avis(t){ $('avis').hidden = !t; $('avis').textContent = t; }
 $('llista').addEventListener('click', e => {
-  if (window.opener) { e.preventDefault(); aturaVeu(); window.close(); setTimeout(() => { location.href = './'; }, 300); }
+  if (window.opener) { e.preventDefault(); aturaVeu(); window.close(); setTimeout(() => { location.href = 'https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1'; }, 300); }
 });
 
 const R = {cv:$('ring'), n:90, len:new Float32Array(90), ph:[], energy:0, size:0, raf:0};

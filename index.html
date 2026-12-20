@@ -2,53 +2,662 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>XatiClaut</title>
 <meta name="theme-color" content="#121211">
 <meta name="application-name" content="XatiClaut">
 <meta name="apple-mobile-web-app-title" content="XatiClaut">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
+/* XatiClaut: el segon cervell. Toques la corona, dius la idea i queda guardada al teu Drive.
+   També hi arriba el que comparteixes des de qualsevol app (Compartir → XatiClaut). */
+:root{
+  color-scheme:dark;
+  --bg:#121211;--card:#1A1A18;--line:#2C2B28;--ink:#F3F1EA;--dim:#A3A199;--faint:#6E6C66;
+  --wait:#F2A88F;--work:#B5D69A;
+  --sans:"Instrument Sans",system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 [hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:#121211;color:#F3F1EA;font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
-main{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;max-width:420px}
-img{width:min(40vw,160px);height:auto}
-h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
-p{margin:0;color:#A3A199}
-a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border-radius:999px;font-weight:600;text-decoration:none;background:#F3F1EA;color:#121211}
-a:focus-visible{outline:3px solid #F3F1EA;outline-offset:3px}
-ol{text-align:left;margin:0;padding-left:1.2em;color:#F3F1EA}
+
+.app{min-height:100vh;display:flex;flex-direction:column;gap:12px;padding:max(18px,env(safe-area-inset-top)) max(5vw,18px) max(24px,env(safe-area-inset-bottom));max-width:1200px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 16px}
+.top>div{flex:1 1 auto}
+.top .ghost{flex:none}
+.top h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.estat{margin:4px 0 0;color:var(--dim);font-size:15px;line-height:1.3;display:flex;align-items:baseline;gap:8px}
+.estat i{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none;transform:translateY(-1px)}
+.estat.on i{background:var(--work)}
+.estat.off i{background:var(--wait)}
+.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid #3A3936;background:none;color:var(--ink);text-decoration:none;font:500 16px var(--sans)}
+.main{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);text-decoration:none;font:600 17px var(--sans)}
+
+/* el que has compartit */
+.comp{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px}
+.comp .cap{display:flex;gap:14px;align-items:center}
+.comp img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#000}
+.comp .k{display:block;color:var(--dim);font-size:14px}
+.comp p{margin:0;overflow-wrap:anywhere}
+.comp .tit{font:400 18px/1.35 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.comp .dom{color:var(--dim);font-size:15px}
+.perq{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.perq p{margin:0;font-weight:500}
+.xips{display:flex;flex-wrap:wrap;gap:8px}
+.xip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #3A3936;background:none;font:500 16px/1.2 var(--sans);text-align:left;transition:background-color .18s,color .18s,border-color .18s}
+.xip.no{color:var(--dim)}
+.xip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){.xip{transition:none}}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px}
+.spark{height:min(84vw,50vh);container-type:size;display:grid;place-items:center}
+#talk{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:0;padding:0;background:none;border-radius:50%;position:relative;display:grid;place-items:center;touch-action:manipulation}
+#talk canvas{position:absolute;inset:0;width:100%;height:100%}
+#talk span{position:absolute;left:0;right:0;top:61.5%;font:italic 400 clamp(15px,1.8vw,19px)/1.2 var(--serif);color:var(--dim);text-align:center}
+
+.words{display:flex;flex-direction:column;gap:14px;max-width:720px;width:100%;justify-self:center}
+.pista{margin:0;color:var(--dim);text-align:center}
+.said{margin:0;font:italic 400 clamp(22px,2.6vw,30px)/1.35 var(--serif);text-wrap:pretty;overflow-wrap:anywhere}
+.said:empty{display:none}
+.count{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.count span{flex:1 1 160px;color:var(--dim)}
+.count .bar{flex:1 0 100%;order:3;height:2px;background:var(--line)}
+.count .bar i{display:block;height:100%;background:var(--ink);width:100%;transform-origin:left}
+.fet{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.fet span{flex:1 1 160px;overflow-wrap:anywhere}
+.fet span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--work);margin-right:10px;vertical-align:middle}
+.fet.local span::before{background:var(--wait)}
+.avis{margin:0;border:1px solid var(--wait);border-radius:14px;padding:12px 16px;line-height:1.45}
+.cfg{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.cfg p{margin:0;color:var(--dim);max-width:46ch}
+.cfg b{color:var(--ink);font-weight:600}
+.cfg ol{margin:0;padding-left:1.2em}
+.mes{display:flex;justify-content:center}
+.escriu{display:flex;flex-direction:column;gap:10px}
+.escriu label{color:var(--dim);font-size:15px}
+.escriu textarea{width:100%;min-height:112px;resize:vertical;background:var(--card);border:1px solid #3A3936;border-radius:14px;padding:12px 14px;font:400 19px/1.45 var(--serif);color:var(--ink)}
+.escriu div{display:flex;gap:10px;flex-wrap:wrap}
+
+/* el que has guardat */
+.llista{border-top:1px solid var(--line);padding-top:16px;max-width:720px;width:100%;margin:8px auto 0}
+.llista h2{margin:0 0 6px;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:.01em}
+.llista ul{list-style:none;margin:0;padding:0}
+.llista li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.llista li:last-child{border-bottom:0}
+.meta{display:flex;gap:4px 10px;align-items:baseline;color:var(--dim);font-size:14px;flex-wrap:wrap}
+.tip{color:var(--ink);font-weight:500}
+.meta .cat{color:var(--ink)}
+.meta .loc{color:var(--wait)}
+.llista p{margin:0;overflow-wrap:anywhere}
+.llista .t{font:400 18px/1.4 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.llista .per{color:var(--dim);font-size:15px}
+.buida{color:var(--dim);margin:6px 0 0}
+
+@media (min-width:900px) and (orientation:landscape){
+  .stage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4vw}
+  .spark{height:min(64vh,44vw)}
+  .words{justify-self:stretch}
+}
 </style>
 </head>
 <body>
-<main>
-  <img src="icona-mascara-512.png" alt="" width="160" height="160">
-  <h1>XatiClaut</h1>
-  <p id="msg">Obrint XatiClaut…</p>
-  <ol id="pas" hidden>
-    <li>Toca el menú ⋮ del Chrome.</li>
-    <li>Tria <b>Afegeix a la pantalla d’inici</b>.</li>
-    <li>Toca <b>Instal·la</b>.</li>
-  </ol>
-  <a id="go" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1">Obre XatiClaut</a>
+<main class="app">
+  <header class="top">
+    <div>
+      <h1>XatiClaut</h1>
+      <p class="estat" id="estat"><i></i><span id="estatt">Connectant…</span></p>
+    </div>
+    <a class="ghost" id="converses" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1" target="_blank" rel="noopener">Converses</a>
+  </header>
+
+  <section class="comp" id="comp" hidden aria-label="El que has compartit">
+    <div class="cap"><img id="compimg" alt="" hidden><div><span class="k">Has compartit</span><p class="tit" id="comptit"></p><p class="dom" id="compdom"></p></div></div>
+    <div class="perq" id="perq" hidden><p id="perqt">Per què el guardes?</p><div class="xips" id="xips" role="group" aria-labelledby="perqt"></div></div>
+  </section>
+
+  <section class="stage">
+    <div class="spark"><button id="talk" type="button" aria-label="Explica una idea"><canvas id="ring" aria-hidden="true"></canvas><span id="tstate"></span></button></div>
+    <div class="words">
+      <p class="pista" id="pista">Toca la corona i explica la idea.</p>
+      <p class="said" id="said"></p>
+      <div class="count" id="count" hidden><span id="countt">Ho guardo…</span><button class="ghost" id="cancel" type="button">Cancel·la</button><div class="bar"><i id="bar"></i></div></div>
+      <div class="fet" id="fet" hidden aria-live="polite"><span id="fett"></span><button class="ghost" id="desfes" type="button">Desfés</button></div>
+      <p class="avis" id="avis" hidden></p>
+      <section class="cfg" id="cfg" hidden>
+        <p>Falta connectar XatiClaut amb el teu Drive. Obre XatiClaut a Claude i toca la corona: s'obrirà aquí ja connectada. Només cal fer-ho un cop a cada aparell.</p>
+        <a class="main" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1" target="_blank" rel="noopener">Obre XatiClaut a Claude</a>
+      </section>
+      <section class="cfg" id="instal" hidden>
+        <p>Posa XatiClaut a la pantalla d'inici:</p>
+        <ol><li>Toca el menú ⋮ del Chrome.</li><li>Tria <b>Afegeix a la pantalla d'inici</b> o <b>Instal·la l'aplicació</b>.</li><li>Toca <b>Instal·la</b>.</li></ol>
+      </section>
+      <form class="escriu" id="escriu" hidden>
+        <label for="txt">Escriu la idea</label>
+        <textarea id="txt" rows="3"></textarea>
+        <div><button class="main" type="submit">Guarda</button><button class="ghost" id="tanca" type="button">Tanca</button></div>
+      </form>
+      <div class="mes" id="mes"><button class="ghost" id="obreEscriu" type="button">Prefereixo escriure-la</button></div>
+    </div>
+  </section>
+
+  <section class="llista" id="llista" aria-labelledby="llistah">
+    <h2 id="llistah">Últimes coses guardades</h2>
+    <ul id="items"></ul>
+    <p class="buida" id="buida" hidden>Encara no hi ha res. La primera idea que diguis sortirà aquí.</p>
+  </section>
 </main>
 <script>
-// L'arrel és XatiClaut sencer (dins de Claude). La corona gran és a conversa.html.
-// Amb ?instal·la (o ?instala) es queda aquí i explica com posar-la a la pantalla d'inici.
 {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  const q = decodeURIComponent(location.search);
-  if (/instal/.test(q)) {
-    document.getElementById('msg').textContent = "Posa XatiClaut a la pantalla d’inici:";
-    document.getElementById('pas').hidden = false;
-  } else {
-    location.replace(document.getElementById('go').href);
+const $ = id => document.getElementById(id);
+const BONA = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[^\/?\s]+\/exec\?clau=[\w-]+$/;
+const S = {state:'idle', bot:null, url:'', clau:'', text:'', rec:null, cd:null, mode:'idea', base:'', lastId:'', lastLocal:'', compId:'', compLocal:'', cat:'', items:[], fetT:0, pujant:false};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- connexió amb el teu Apps Script ---------- */
+function llegeixConfig(){
+  const h = location.hash.match(/bot=([^&]+)/);
+  if (h) {
+    const v = decodeURIComponent(h[1]);
+    if (BONA.test(v)) { try { localStorage.setItem('xc.bot', v); } catch (e) {} }
+    history.replaceState(null, '', location.pathname + location.search);
   }
+  let v = null; try { v = localStorage.getItem('xc.bot'); } catch (e) {}
+  if (!v || !BONA.test(v)) return false;
+  S.bot = v; S.url = v.split('?')[0]; S.clau = v.split('clau=')[1];
+  return true;
+}
+class ErrServidor extends Error {}
+async function api(body){
+  const r = await fetch(S.url, {method:'POST', body: JSON.stringify(Object.assign({clau:S.clau}, body))});
+  let d; try { d = await r.json(); } catch (e) { throw new Error('resposta'); }
+  if (!d.ok) throw new ErrServidor(d.error || 'error');
+  return d;
+}
+async function consulta(q){
+  const r = await fetch(S.url + '?clau=' + encodeURIComponent(S.clau) + '&' + q, {cache:'no-store'});
+  let d; try { d = await r.json(); } catch (e) { throw new Error('resposta'); }
+  if (!d.ok) throw new ErrServidor(d.error || 'error');
+  return d;
+}
+function setEstat(v, t){
+  $('estat').className = 'estat' + (v === true ? ' on' : v === false ? ' off' : '');
+  $('estatt').textContent = t;
+}
+
+/* ---------- el que encara no s'ha pogut pujar es queda al mòbil ---------- */
+const CUA = 'xc.cua';
+function cua(){ try { return JSON.parse(localStorage.getItem(CUA) || '[]'); } catch (e) { return []; } }
+function desaCua(c){ try { localStorage.setItem(CUA, JSON.stringify(c)); return true; } catch (e) { return false; } }
+async function pujaCua(){
+  if (S.pujant || !S.bot || !cua().length) return;
+  S.pujant = true;
+  try {
+    for (let i = 0; i < 60; i++) {
+      const x = cua()[0]; if (!x) break;
+      let d;
+      try { d = await api(x.body); }
+      catch (e) {
+        // Si el Drive diu que no hi ha res a fer, ho traiem de la cua; si no hi ha connexió, ho tornem a provar després.
+        if (e instanceof ErrServidor && /^(buit|No la trobo\.)$/.test(e.message)) { desaCua(cua().filter(y => y.k !== x.k)); continue; }
+        break;
+      }
+      // Mentre pujava, potser hi has afegit la categoria o la frase: també les enviem.
+      const ara = cua().find(y => y.k === x.k), resta = cua().filter(y => y.k !== x.k);
+      if (ara && d.id && x.body.accio === 'guarda') {
+        if (ara.body.categoria && ara.body.categoria !== x.body.categoria) resta.push({k:x.k + 'c', quan:Date.now(), body:{accio:'categoria', id:d.id, categoria:ara.body.categoria}});
+        const nova = String(ara.body.nota || '').slice(String(x.body.nota || '').length).trim();
+        if (nova) resta.push({k:x.k + 'n', quan:Date.now(), body:{accio:'nota', id:d.id, nota:nova}});
+      }
+      desaCua(resta);
+      if (d.id && S.compLocal === x.k) { S.compLocal = ''; S.compId = d.id; }
+      if (d.id && S.lastLocal === x.k) { S.lastLocal = ''; S.lastId = d.id; }
+    }
+  } finally { S.pujant = false; }
+  carrega();
+}
+
+/* La categoria o la frase de la cosa que acabes de compartir. Si encara és al mòbil, s'hi afegeix allà. */
+async function completa(camp, valor){
+  if (S.compLocal) {
+    const c = cua(), x = c.find(y => y.k === S.compLocal);
+    if (x) {
+      x.body[camp] = camp === 'nota' && x.body.nota ? x.body.nota + '\n' + valor : valor;
+      if (!desaCua(c)) throw new Error("no hi ha lloc al mòbil");
+      pinta();
+      return 'cua';
+    }
+  }
+  if (!S.compId) throw new Error('ja no la trobo');
+  const body = camp === 'nota' ? {accio:'nota', id:S.compId, nota:valor} : {accio:'categoria', id:S.compId, categoria:valor};
+  try { await api(body); return 'ok'; }
+  catch (e) {
+    if (e instanceof ErrServidor) throw e;
+    if (!desaCua(cua().concat([{k:'l' + Date.now().toString(36), quan:Date.now(), body}]))) throw e;
+    return 'cua';
+  }
+}
+
+/* Guarda al Drive. Si no hi ha connexió, ho guarda al mòbil i ho puja després. */
+async function guarda(body){
+  try {
+    const d = await api(Object.assign({accio:'guarda'}, body));
+    return {id:d.id, tipus:d.tipus};
+  } catch (e) {
+    if (e instanceof ErrServidor && e.message === 'buit') throw e;
+    const k = 'l' + Date.now().toString(36);
+    if (!desaCua(cua().concat([{k, quan:Date.now(), body:Object.assign({accio:'guarda'}, body)}]))) throw e;
+    return {local:k, motiu: e instanceof ErrServidor ? e.message : ''};
+  }
+}
+
+/* ---------- la llista ---------- */
+const DIES = new Intl.DateTimeFormat('ca', {weekday:'short', day:'numeric', month:'short'});
+const HORA = new Intl.DateTimeFormat('ca', {hour:'2-digit', minute:'2-digit'});
+function quan(iso){
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const avui = new Date(); avui.setHours(0,0,0,0);
+  const dia = new Date(d); dia.setHours(0,0,0,0);
+  const n = Math.round((avui - dia) / 864e5);
+  return (n === 0 ? 'avui' : n === 1 ? 'ahir' : DIES.format(d)) + ' ' + HORA.format(d);
+}
+function domini(u){ try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function pinta(){
+  const ul = $('items'); ul.textContent = '';
+  const locals = cua().filter(x => x.body.accio === 'guarda').reverse().map(x => Object.assign({}, x.body, {quan:new Date(x.quan).toISOString(), local:true, tipus: x.body.fitxer ? 'captura' : (x.body.enllac || /https?:\/\//.test(x.body.text || '')) ? 'enllaç' : 'idea'}));
+  const tots = locals.concat(S.items).slice(0, 12);
+  $('buida').hidden = tots.length > 0;
+  for (const it of tots) {
+    const li = document.createElement('li');
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = it.tema ? it.tipus + ' · ' + it.tema : it.tipus;
+    meta.append(tip);
+    if (it.categoria) { const k = document.createElement('span'); k.className = 'cat'; k.textContent = it.categoria; meta.append(k); }
+    const t = document.createElement('time'); t.textContent = quan(it.quan);
+    meta.append(t);
+    if (it.local) { const l = document.createElement('span'); l.className = 'loc'; l.textContent = 'al mòbil, pendent de pujar'; meta.append(l); }
+    const p = document.createElement('p'); p.className = 't';
+    p.textContent = it.resum || it.titol || it.text || domini(it.enllac) || (it.tipus === 'captura' ? 'Captura de pantalla' : it.tipus);
+    li.append(meta, p);
+    if (it.nota) { const q = document.createElement('p'); q.className = 'per'; q.textContent = 'Per què: ' + it.nota; li.append(q); }
+    else if (it.enllac && p.textContent !== domini(it.enllac)) { const q = document.createElement('p'); q.className = 'per'; q.textContent = domini(it.enllac); li.append(q); }
+    ul.append(li);
+  }
+}
+async function carrega(){
+  if (!S.bot) return;
+  try {
+    const d = await consulta('accio=recents&n=12');
+    S.items = d.items || [];
+    if (Array.isArray(d.categories) && d.categories.length) {
+      const abans = JSON.stringify(cats());
+      try { localStorage.setItem('xc.cats', JSON.stringify(d.categories)); } catch (e) {}
+      if (!$('perq').hidden && abans !== JSON.stringify(cats())) mostraXips();
+    }
+    setEstat(true, 'Connectat al teu Drive');
+  } catch (e) {
+    if (e instanceof ErrServidor) setEstat(false, /permís/.test(e.message) ? 'Falta preparar el Drive' : 'El Drive no respon bé');
+    else setEstat(null, navigator.onLine === false ? 'Sense internet: ho guardo al mòbil' : 'Sense connexió amb el Drive');
+  }
+  pinta();
+}
+
+/* ---------- escoltar ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function escolta(continua){
+  if (!SR) { avis("Aquest navegador no em deixa escoltar. Obre XatiClaut amb el Chrome, o toca «Prefereixo escriure-la»."); return; }
+  if (!S.bot) { $('cfg').hidden = false; return; }
+  aturaVeu(); avis('');
+  S.base = continua ? (S.text || '').trim() : '';
+  cancelCount();
+  if (!continua) { S.text = ''; $('said').textContent = ''; }
+  $('fet').hidden = true;
+  const r = S.rec = new SR();
+  r.lang = 'ca-ES'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  let error = '', dit = '';
+  r.onresult = ev => {
+    let tot = '';
+    for (let i = 0; i < ev.results.length; i++) tot += ev.results[i][0].transcript;
+    dit = tot.trim();
+    $('said').textContent = (S.base + ' ' + dit).trim();
+    R.energy = Math.min(1, R.energy + .5);
+  };
+  r.onerror = ev => { error = ev.error; };
+  r.onend = () => {
+    if (S.rec !== r) return;
+    S.rec = null; alliberaPantalla();
+    if (S.state === 'listening') setTalk('idle');
+    const t = (S.base + ' ' + dit).trim();
+    if (dit) { S.text = t; $('said').textContent = t; decideix(t); return; }
+    if (S.base) { S.text = S.base; decideix(S.base); return; }
+    if (error === 'not-allowed' || error === 'service-not-allowed') avis("Cal que em donis permís per al micròfon: toca el cadenat de la barra d'adreces, després Permisos, i activa el Micròfon.");
+    else if (error === 'network') avis("Per entendre't necessito internet. Si no en tens, toca «Prefereixo escriure-la».");
+    else if (error !== 'aborted') $('pista').textContent = "No t'he sentit. Toca la corona i torna-ho a provar.";
+  };
+  try { r.start(); setTalk('listening'); mantePantalla(); }
+  catch (e) { S.rec = null; setTalk('idle'); }
+}
+function paraEscoltar(){ if (S.rec) { try { S.rec.stop(); } catch (e) {} } }
+
+/* ---------- què fer amb el que has dit ---------- */
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+function decideix(t){
+  if (/^(cancela|cancel la|esborra|res|deixa ho)$/.test(norm(t))) { S.text = ''; $('said').textContent = ''; pista(); return; }
+  // Uns segons per afegir-hi més (tocant la corona) o per cancel·lar-ho.
+  $('countt').textContent = (S.mode === 'nota' && (S.compId || S.compLocal) ? 'Ho afegeixo…' : 'Ho guardo…') + ' Toca la corona per dir-ne més.';
+  $('count').hidden = false;
+  const bar = $('bar'), ms = 2600, t0 = performance.now();
+  bar.style.transform = 'scaleX(1)';
+  const pas = now => { if (!S.cd) return; const k = Math.max(0, 1 - (now - t0) / ms); bar.style.transform = 'scaleX(' + k + ')'; if (k > 0) requestAnimationFrame(pas); };
+  S.cd = setTimeout(() => { S.cd = null; $('count').hidden = true; envia(t); }, ms);
+  requestAnimationFrame(pas);
+}
+function cancelCount(){ if (S.cd) { clearTimeout(S.cd); S.cd = null; } $('count').hidden = true; }
+$('cancel').addEventListener('click', () => { cancelCount(); S.text = ''; $('said').textContent = ''; $('pista').textContent = "D'acord, no ho guardo."; });
+
+async function envia(t){
+  setTalk('busy');
+  if (S.mode === 'nota' && (S.compId || S.compLocal)) {
+    try {
+      const r = await completa('nota', t);
+      S.text = ''; $('said').textContent = '';
+      fet(r === 'cua' ? "Sense connexió: ho afegiré quan puguis. Per què: " + t : "Afegit per què el guardes: " + t, r === 'cua', '');
+      diu('Fet.');
+      S.mode = 'idea';
+      $('pista').textContent = "Ja està. Pots tornar a l'app d'on venies.";
+      carrega();
+    } catch (e) {
+      setTalk('idle');
+      avis("No ho he pogut afegir. Torna-ho a provar d'aquí a una estona.");
+    }
+    return;
+  }
+  try {
+    const r = await guarda({text:t});
+    S.text = ''; $('said').textContent = '';
+    if (r.local) { fet("Sense connexió: ho he guardat al mòbil i ho pujaré quan puguis.", true, r.local); diu('Guardat al mòbil.'); }
+    else { fet('Guardat: ' + t, false, r.id); diu('Guardat.'); }
+    if (r.motiu) avis('El Drive diu: ' + r.motiu);
+    pista(); carrega();
+  } catch (e) {
+    setTalk('idle');
+    avis('No ho he pogut guardar: ' + (e.message === 'buit' ? 'no hi havia res a guardar.' : e.message));
+  }
+}
+
+function fet(t, local, id){
+  $('fett').textContent = t;
+  $('fet').className = 'fet' + (local ? ' local' : '');
+  $('fet').hidden = false;
+  S.lastId = local ? '' : id; S.lastLocal = local ? id : '';
+  $('desfes').hidden = !id;
+  clearTimeout(S.fetT);
+  S.fetT = setTimeout(() => { $('desfes').hidden = true; }, 15000);
+  if (S.state === 'busy') setTalk('idle');
+}
+$('desfes').addEventListener('click', async () => {
+  $('desfes').hidden = true;
+  if (S.lastLocal) {
+    const k = S.lastLocal; S.lastLocal = '';
+    desaCua(cua().filter(x => x.k !== k));
+    if (k === S.compLocal) treuCompartit();
+    $('fett').textContent = 'Desfet.'; pinta(); return;
+  }
+  if (!S.lastId) return;
+  const id = S.lastId; S.lastId = '';
+  try {
+    await api({accio:'desfes', id});
+    $('fett').textContent = 'Desfet.';
+    if (id === S.compId) treuCompartit();
+    carrega();
+  } catch (e) { avis("No ho he pogut desfer. Ho pots esborrar al full del Drive."); }
+});
+function pista(){
+  $('pista').textContent = S.mode === 'nota' && (S.compId || S.compLocal) ? 'Si vols, toca la corona i digues per què el guardes.' : 'Toca la corona i explica la idea.';
+}
+function treuCompartit(){ S.compId = ''; S.compLocal = ''; S.cat = ''; S.mode = 'idea'; $('comp').hidden = true; $('perq').hidden = true; pista(); }
+
+/* ---------- «Per què el guardes?» ---------- */
+const CATS0 = ['Per a classe', "M'inspira", 'Per provar', 'Per mirar amb calma', 'No ho sé'];
+function cats(){
+  try { const c = JSON.parse(localStorage.getItem('xc.cats') || 'null'); if (Array.isArray(c) && c.length && c.every(x => typeof x === 'string')) return c; } catch (e) {}
+  return CATS0;
+}
+function mostraXips(){
+  const box = $('xips'); box.textContent = '';
+  for (const c of cats()) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'xip' + (/^no ho s[eé]$/i.test(c) ? ' no' : ''); b.textContent = c;
+    b.setAttribute('aria-pressed', String(c === S.cat));
+    b.addEventListener('click', () => tria(c));
+    box.append(b);
+  }
+  $('perq').hidden = false;
+}
+function marca(){ for (const b of $('xips').children) b.setAttribute('aria-pressed', String(b.textContent === S.cat)); }
+async function tria(c){
+  const abans = S.cat; S.cat = c; marca(); avis('');
+  try {
+    const r = await completa('categoria', c);
+    $('pista').textContent = (r === 'cua' ? 'Apuntat al mòbil: «' + c + '».' : 'Fet: «' + c + '».') + ' Si vols, toca la corona i digues-hi una frase.';
+    if (r === 'ok') carrega();
+  } catch (e) {
+    S.cat = abans; marca();
+    avis('No he pogut posar «' + c + '»: ' + e.message);
+  }
+}
+
+/* ---------- escriure en lloc de parlar ---------- */
+$('obreEscriu').addEventListener('click', () => { $('escriu').hidden = false; $('mes').hidden = true; $('txt').focus(); });
+$('tanca').addEventListener('click', () => { $('escriu').hidden = true; $('mes').hidden = false; });
+$('escriu').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const t = $('txt').value.trim(); if (!t) { $('txt').focus(); return; }
+  if (!S.bot) { $('cfg').hidden = false; return; }
+  avis('');
+  await envia(t);
+  if ($('avis').hidden) $('txt').value = '';
+});
+
+/* ---------- el que arriba de «Compartir → XatiClaut» ---------- */
+function comprimeix(blob){
+  return new Promise(async res => {
+    try {
+      const bmp = await createImageBitmap(blob);
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      cv.toBlob(b => res(b || blob), 'image/jpeg', .82);
+    } catch (e) { res(blob); }
+  });
+}
+const base64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1] || ''); f.onerror = rej; f.readAsDataURL(blob); });
+async function compartit(){
+  if (!('caches' in window)) return;
+  const kd = new URL('compartit-dades', location.href).href, kf = new URL('compartit-fitxer', location.href).href;
+  const c = await caches.open('xc-comparteix');
+  const rd = await c.match(kd);
+  if (!rd) return;
+  const d = await rd.json();
+  const rf = d.fitxer ? await c.match(kf) : null;
+  const blob = rf ? await rf.blob() : null;
+  await c.delete(kd); await c.delete(kf);
+  if (Date.now() - (d.quan || 0) > 10 * 60e3) return;      // un compartit vell que s'havia quedat a mitges
+  const enllac = d.enllac || ((d.text || '').match(/https?:\/\/\S+/) || [''])[0];
+  const resta = (d.text || '').replace(enllac, '').trim();
+  $('comp').hidden = false;
+  const video = /(instagram\.com\/(reels?|p|tv)\/|tiktok\.com|youtu\.?be|vimeo\.com)/i.test(enllac);
+  $('comptit').textContent = d.titol || resta || (blob ? 'Una imatge' : video ? 'Un vídeo' : 'Un enllaç');
+  $('compdom').textContent = enllac ? domini(enllac) : '';
+  if (blob) { $('compimg').src = URL.createObjectURL(blob); $('compimg').hidden = false; }
+  if (!S.bot) { $('cfg').hidden = false; return; }
+  setTalk('busy');
+  $('pista').textContent = 'Ho guardo…';
+  const body = {origen:'comparteix', titol:d.titol || '', text:d.text || '', enllac};
+  try {
+    if (blob) { const b = await comprimeix(blob); body.fitxer = {base64: await base64(b), mime: b.type || 'image/jpeg', nom: (d.fitxer && d.fitxer.nom) || 'captura'}; }
+    const r = await guarda(body);
+    S.mode = 'nota'; S.cat = '';
+    if (r.local) { S.compLocal = r.local; fet("Sense connexió: ho he guardat al mòbil i ho pujaré quan puguis.", true, r.local); }
+    else { S.compId = r.id; fet('Guardat.', false, r.id); }
+    if (r.motiu) avis('El Drive diu: ' + r.motiu);
+    mostraXips(); pista(); carrega();
+  } catch (e) {
+    setTalk('idle');
+    avis('No ho he pogut guardar: ' + e.message);
+  }
+}
+
+/* ---------- parlar ---------- */
+let veuCa = null;
+function triaVeu(){ const v = speechSynthesis.getVoices(); veuCa = v.find(x => /^ca([-_]|$)/i.test(x.lang)) || null; }
+if ('speechSynthesis' in window) { triaVeu(); speechSynthesis.onvoiceschanged = triaVeu; }
+function diu(text){
+  if (!('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ca-ES'; if (veuCa) u.voice = veuCa;
+  setTalk('speaking');
+  u.onend = u.onerror = () => { if (S.state === 'speaking') setTalk('idle'); };
+  speechSynthesis.speak(u);
+}
+function aturaVeu(){ try { speechSynthesis.cancel(); } catch (e) {} }
+
+/* ---------- pantalla encesa mentre t'escolta ---------- */
+let wl = null;
+async function mantePantalla(){ try { if (navigator.wakeLock && !document.hidden) wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
+function alliberaPantalla(){ try { if (wl) wl.release(); } catch (e) {} wl = null; }
+
+/* ---------- la corona ---------- */
+function setTalk(st){
+  S.state = st;
+  const L = {idle:['', 'Explica una idea'], listening:["T'escolto", 'Ja he acabat'], busy:['Guardant', 'Explica una idea'], speaking:['', 'Explica una idea']}[st];
+  $('tstate').textContent = L[0]; $('talk').setAttribute('aria-label', L[1]);
+  if (st === 'listening') R.energy = .35;
+  ringWake();
+}
+$('talk').addEventListener('click', () => {
+  if (S.state === 'listening') { paraEscoltar(); return; }
+  if (S.state === 'busy') return;
+  escolta(!!S.cd);
+});
+function avis(t){ $('avis').hidden = !t; $('avis').textContent = t; }
+
+const R = {cv:$('ring'), n:90, len:new Float32Array(90), ph:[], energy:0, size:0, raf:0};
+for (let i = 0; i < R.n; i++) R.ph.push([Math.random() * 6.28, Math.random() * 6.28, .7 + Math.random() * .6]);
+function ringSize(){
+  const r = R.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  R.size = r.width; R.cv.width = Math.round(r.width * dpr); R.cv.height = Math.round(r.height * dpr);
+  R.ctx = R.cv.getContext('2d'); R.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const redibuixa = () => { ringSize(); drawRing(performance.now(), true); };
+if (window.ResizeObserver) new ResizeObserver(redibuixa).observe(R.cv); else addEventListener('resize', redibuixa);
+function drawRing(t, snap){
+  const c = R.ctx, s = R.size; if (!c || !s) return;
+  const st = S.state, still = reduced.matches;
+  const r0 = s * (st === 'idle' ? .31 : .25), base = s * .055, TAU = Math.PI * 2;
+  R.energy *= .955;
+  c.clearRect(0, 0, s, s); c.lineCap = 'round'; c.lineWidth = Math.max(2, s * .0105);
+  const cx = s / 2, cy = s / 2;
+  for (let i = 0; i < R.n; i++) {
+    const a = i / R.n * TAU - Math.PI / 2, p1 = R.ph[i][0], p2 = R.ph[i][1], sp = R.ph[i][2];
+    let target, alpha = .82;
+    if (st === 'listening') {
+      const n = .5 + .5 * Math.sin(t / 170 * sp + p1) * Math.sin(t / 93 + p2);
+      const env = .55 + .45 * Math.sin(a * 3 + t / 700);
+      target = base * .7 + s * .19 * (.15 + R.energy) * n * env + (still ? s * .06 : 0);
+      alpha = .5 + .5 * n;
+    } else if (st === 'busy') {
+      const k = Math.max(0, Math.cos(a - t / 320)); target = base * .8 + s * .09 * Math.pow(k, 10); alpha = .35 + .65 * Math.pow(k, 4);
+      if (still) { target = base; alpha = .6; }
+    } else if (st === 'speaking') {
+      const w = .5 + .5 * Math.sin(t / 210 - a * 3), g = .6 + .4 * Math.sin(t / 530);
+      target = base + s * .11 * w * g; alpha = .55 + .45 * w;
+      if (still) { target = base * 1.6; alpha = .9; }
+    } else {
+      target = base * (1 + (still ? 0 : .1 * Math.sin(t / 1500 + a * 2)));
+    }
+    R.len[i] = snap ? target : R.len[i] + (target - R.len[i]) * .22;
+    const l = R.len[i], cs = Math.cos(a), sn = Math.sin(a);
+    c.strokeStyle = 'rgba(243,241,234,' + alpha.toFixed(3) + ')';
+    c.beginPath(); c.moveTo(cx + cs * r0, cy + sn * r0); c.lineTo(cx + cs * (r0 + l), cy + sn * (r0 + l)); c.stroke();
+  }
+  c.lineWidth = 1.2; c.strokeStyle = 'rgba(243,241,234,' + (st === 'listening' ? .85 : .22) + ')';
+  c.beginPath(); c.arc(cx, cy, r0 - s * .045, 0, TAU); c.stroke();
+  drawSpark(c, cx, cy, s, t, st, still);
+}
+
+/* L'espurna de Claude al mig de la corona: blanca i una mica difuminada. Es dibuixa un cop i després només s'escala o es gira. */
+const SPK = {len:[1,.8,.93,.74,.98,.82,.9,.72,1,.84,.91,.77], jit:[0,.05,-.035,.07,-.05,.035,-.07,.05,.02,-.05,.035,-.035], img:null, key:''};
+function sparkImage(Rr){
+  const dpr = Math.min(window.devicePixelRatio||1, 2), key = Rr.toFixed(1)+'@'+dpr;
+  if(SPK.key === key) return SPK.img;
+  const side = Rr*3.2, cv = document.createElement('canvas');
+  cv.width = cv.height = Math.ceil(side*dpr);
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  const m = side/2, w0 = Rr*.36, w1 = Rr*.17, TAU = Math.PI*2;
+  c.fillStyle = '#ECEAE3';
+  c.shadowColor = 'rgba(243,241,234,.6)'; c.shadowBlur = Rr*.45;
+  if('filter' in c) c.filter = 'blur('+Math.max(.6, Rr*.04).toFixed(2)+'px)';
+  for(let i=0;i<12;i++){
+    const a = i/12*TAU + SPK.jit[i] - Math.PI/2, L = Rr*SPK.len[i];
+    const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+    c.beginPath();
+    c.moveTo(m + px*w0/2, m + py*w0/2);
+    c.lineTo(m + ca*L + px*w1/2, m + sa*L + py*w1/2);
+    c.arc(m + ca*L, m + sa*L, w1/2, a + Math.PI/2, a - Math.PI/2, true);
+    c.lineTo(m - px*w0/2, m - py*w0/2);
+    c.closePath(); c.fill();
+  }
+  c.beginPath(); c.arc(m, m, w0*.95, 0, TAU); c.fill();
+  SPK.img = {cv, side}; SPK.key = key;
+  return SPK.img;
+}
+function drawSpark(c, cx, cy, s, t, st, still){
+  let k = 1, rot = 0;
+  if(!still){
+    if(st==='listening') k = .92 + .22*Math.min(1, R.energy);
+    else if(st==='busy') rot = t/900;
+    else if(st==='speaking') k = 1 + .07*Math.sin(t/210);
+    else k = 1 + .03*Math.sin(t/1500);
+  }
+  const im = sparkImage(s*.082);
+  c.save(); c.translate(cx, cy); c.rotate(rot); c.scale(k, k);
+  c.drawImage(im.cv, -im.side/2, -im.side/2, im.side, im.side);
+  c.restore();
+}
+function ringLoop(t){
+  R.raf = 0;
+  if (document.hidden) return;
+  drawRing(t, false);
+  if (!reduced.matches || S.state !== 'idle') R.raf = requestAnimationFrame(ringLoop);
+}
+function ringWake(){ if (!R.raf) R.raf = requestAnimationFrame(ringLoop); }
+
+/* ---------- arrencada ---------- */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); } });
+addEventListener('online', pujaCua);
+ringSize(); setTalk('idle');
+const q = new URLSearchParams(location.search);
+if (/instal/.test(decodeURIComponent(location.search))) $('instal').hidden = false;
+const connectat = llegeixConfig();
+if (connectat) { setEstat(null, 'Connectant…'); carrega(); pujaCua(); }
+else { $('cfg').hidden = false; setEstat(false, 'Sense connectar'); }
+pinta();
+if (q.has('comparteix')) compartit().catch(() => {});
+else if (q.has('parla') && connectat) setTimeout(() => escolta(false), 250);
+if (q.has('comparteix') || q.has('parla')) history.replaceState(null, '', location.pathname);
 }
 </script>
 </body>

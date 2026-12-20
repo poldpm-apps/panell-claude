@@ -1,7 +1,7 @@
 {
   "name": "XatiClaut",
   "short_name": "XatiClaut",
-  "description": "XatiClaut: la corona gran per parlar amb les teves converses de Claude.",
+  "description": "XatiClaut: el teu segon cervell. Toca la corona, explica la idea i queda guardada al teu Drive.",
   "lang": "ca",
   "start_url": "./",
   "scope": "./",
@@ -28,5 +28,37 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "shortcuts": [
+    {
+      "name": "Apunta una idea",
+      "short_name": "Idea",
+      "url": "./?parla=1",
+      "icons": [
+        {
+          "src": "icona-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./comparteix",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "titol",
+      "text": "text",
+      "url": "enllac",
+      "files": [
+        {
+          "name": "fitxer",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
 }

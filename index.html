@@ -93,20 +93,102 @@ button{cursor:pointer}
 .escriu textarea{width:100%;min-height:112px;resize:vertical;background:var(--card);border:1px solid #3A3936;border-radius:14px;padding:12px 14px;font:400 19px/1.45 var(--serif);color:var(--ink)}
 .escriu div{display:flex;gap:10px;flex-wrap:wrap}
 
-/* el que has guardat */
-.llista{border-top:1px solid var(--line);padding-top:16px;max-width:720px;width:100%;margin:8px auto 0}
-.llista h2{margin:0 0 6px;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:.01em}
-.llista ul{list-style:none;margin:0;padding:0}
-.llista li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
-.llista li:last-child{border-bottom:0}
+/* una cosa guardada: a la llista de l'inici, a «El teu cervell» i al resum del matí */
+.coses{list-style:none;margin:0;padding:0}
+.coses li{border-bottom:1px solid var(--line)}
+.coses li:last-child{border-bottom:0}
+.cosa{display:flex;gap:14px;align-items:flex-start;width:100%;min-height:44px;padding:12px 0;border:0;border-radius:6px;background:none;color:inherit;text-align:left;font:inherit;transition:background-color .18s}
+.cosa:active{background:rgba(243,241,234,.04)}
+.cosa .cos{flex:1 1 auto;display:flex;flex-direction:column;gap:4px}
+.mini{width:56px;height:56px;flex:none;border-radius:10px;border:1px solid var(--line);background:#000 center/cover no-repeat;display:grid;place-items:center;color:var(--faint)}
+.mini svg{width:22px;height:22px}
+.mini.ple svg{display:none}
 .meta{display:flex;gap:4px 10px;align-items:baseline;color:var(--dim);font-size:14px;flex-wrap:wrap}
 .tip{color:var(--ink);font-weight:500}
 .meta .cat{color:var(--ink)}
-.meta .loc{color:var(--wait)}
-.llista p{margin:0;overflow-wrap:anywhere}
-.llista .t{font:400 18px/1.4 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.llista .per{color:var(--dim);font-size:15px}
+.meta .loc,.meta .dubte{color:var(--wait)}
+.ei{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.ei::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint);transform:translateY(-1px)}
+.ei[data-e="definint"]::before{background:var(--wait)}
+.ei[data-e="en marxa"]::before{background:var(--work)}
+.ei[data-e="fet"]::before{background:var(--ink)}
+.ei[data-e="aparcada"]::before{background:none;box-shadow:inset 0 0 0 1px var(--faint)}
+.cosa .t{margin:0;font:400 18px/1.4 var(--serif);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cosa .per{margin:0;color:var(--dim);font-size:15px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.cosa{transition:none}}
+
+/* el que has guardat darrerament */
+.llista{border-top:1px solid var(--line);padding-top:16px;max-width:720px;width:100%;margin:8px auto 0}
+.llista header{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+.llista h2{margin:0;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:.01em}
+.enllac{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:500 15px var(--sans);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:4px}
 .buida{color:var(--dim);margin:6px 0 0}
+
+/* el resum del matí */
+.resum{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 18px 12px;display:flex;flex-direction:column;gap:10px;max-width:720px;width:100%;margin:0 auto}
+.resum header{display:flex;align-items:baseline;gap:2px 12px;flex-wrap:wrap}
+.resum h2{margin:0;font-size:15px;font-weight:500;color:var(--dim)}
+.resum header span{color:var(--faint);font-size:14px}
+.rtext{margin:0;font:400 clamp(18px,2vw,20px)/1.5 var(--serif);white-space:pre-line;text-wrap:pretty;overflow-wrap:anywhere}
+.resum.plegat .rtext{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.resum.plegat .coses{display:none}
+.resum .coses{border-top:1px solid var(--line)}
+.raccions{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+
+/* «El teu cervell»: tot el que has guardat */
+.inici{display:contents}
+.cervell{display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto}
+.ctop{display:flex;align-items:center;gap:14px}
+.ctop h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.ctop p{margin:3px 0 0;color:var(--dim);font-size:15px;line-height:1.3}
+.rodo{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #3A3936;background:none;color:var(--ink);display:grid;place-items:center;padding:0}
+.rodo svg{width:20px;height:20px}
+.cerca{position:relative}
+.cerca svg{position:absolute;left:17px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+.cerca input{width:100%;min-height:48px;background:var(--card);border:1px solid #3A3936;border-radius:999px;padding:10px 18px 10px 46px;font:400 17px var(--sans);color:var(--ink);-webkit-appearance:none;appearance:none}
+.cerca input::placeholder{color:var(--faint)}
+.filtres{display:flex;flex-direction:column;gap:8px}
+/* al mòbil, cada fila de filtres és una sola línia que es fa córrer amb el dit */
+.filtres .xips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(5vw,18px));padding:0 max(5vw,18px);scroll-padding:0 max(5vw,18px)}
+.filtres .xips::-webkit-scrollbar{display:none}
+.filtres .xip{flex:none;white-space:nowrap}
+@media (min-width:760px){.filtres .xips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
+.xip small{margin-left:7px;font-size:14px;font-weight:400;color:var(--dim)}
+.xip[aria-pressed="true"] small{color:#5A5954}
+.cavis{margin:0;color:var(--dim);font-size:15px}
+.dia{margin:20px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:14px;font-weight:500;color:var(--dim)}
+.dia:first-child{margin-top:4px}
+.mesbtn{align-self:center;margin-top:6px}
+
+/* la fitxa d'una cosa */
+html:has(dialog[open]){overflow:hidden}
+.fitxa{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:92vh;max-height:92dvh;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
+.fitxa::backdrop{background:rgba(8,8,7,.74)}
+.fitxa .dins{padding:14px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.fcap{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.fcap .meta{padding-top:12px}
+.ftext:focus{outline:none}
+.ftext{margin:0;font:400 clamp(21px,2.4vw,24px)/1.4 var(--serif);white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty}
+.fresum{margin:-6px 0 0;color:var(--dim);font:400 17px/1.5 var(--serif);overflow-wrap:anywhere}
+.fresum b{font:500 14px var(--sans);color:var(--faint);display:block;margin-bottom:2px}
+.fmedia:empty{display:none}
+.fmedia img{display:block;max-width:100%;max-height:50vh;border-radius:12px;border:1px solid var(--line);background:#000}
+.fmedia audio{width:100%}
+.facc{display:flex;gap:10px;flex-wrap:wrap}
+.facc:empty{display:none}
+.fbloc{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.fbloc h3{margin:0;font-size:15px;font-weight:500;color:var(--dim)}
+.fbloc textarea{width:100%;min-height:92px;resize:vertical;background:var(--bg);border:1px solid #3A3936;border-radius:14px;padding:12px 14px;font:400 18px/1.45 var(--serif);color:var(--ink)}
+.fdesa{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.fdesa span{color:var(--dim);font-size:15px}
+.favis{margin:0;border:1px solid var(--wait);border-radius:12px;padding:10px 14px;font-size:15px}
+.fpeu{margin:0;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;line-height:1.55}
+.esborra{align-self:flex-start;min-height:44px;padding:8px 0;border:0;background:none;color:var(--dim);font:500 15px var(--sans);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:4px}
+.esborra.segur{color:var(--wait);text-decoration-color:var(--wait)}
+@media (min-width:700px){
+  .fitxa{margin:auto;border-radius:20px;max-height:86vh}
+  .fitxa .dins{padding:20px 28px 28px}
+}
 
 @media (min-width:900px) and (orientation:landscape){
   .stage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4vw}
@@ -117,13 +199,21 @@ button{cursor:pointer}
 </head>
 <body>
 <main class="app">
-  <header class="top">
+  <header class="top" id="top">
     <div>
       <h1>XatiClaut</h1>
       <p class="estat" id="estat"><i></i><span id="estatt">Connectant…</span></p>
     </div>
     <a class="ghost" id="converses" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1" target="_blank" rel="noopener">Converses</a>
   </header>
+
+  <div class="inici" id="vistaInici">
+  <section class="resum plegat" id="resum" hidden aria-labelledby="resumh">
+    <header><h2 id="resumh">Resum del matí</h2><span id="resumd"></span></header>
+    <p class="rtext" id="resumt"></p>
+    <ul class="coses" id="resumc"></ul>
+    <div class="raccions"><button class="ghost" id="resumLlegeix" type="button">Llegeix-me'l</button><button class="enllac" id="resumSencer" type="button" aria-expanded="false">Sencer</button><button class="enllac" id="resumAmaga" type="button">Amaga'l</button></div>
+  </section>
 
   <section class="comp" id="comp" hidden aria-label="El que has compartit">
     <div class="cap"><img id="compimg" alt="" hidden><div><span class="k">Has compartit</span><p class="tit" id="comptit"></p><p class="dom" id="compdom"></p></div></div>
@@ -160,17 +250,51 @@ button{cursor:pointer}
   </section>
 
   <section class="llista" id="llista" aria-labelledby="llistah">
-    <h2 id="llistah">Últimes coses guardades</h2>
-    <ul id="items"></ul>
+    <header><h2 id="llistah">Últimes coses guardades</h2><a class="enllac" id="veureTot" href="#cervell">Veure-ho tot</a></header>
+    <ul class="coses" id="items"></ul>
     <p class="buida" id="buida" hidden>Encara no hi ha res. La primera idea que diguis sortirà aquí.</p>
   </section>
+  </div>
+
+  <section class="cervell" id="vistaCervell" hidden aria-labelledby="cervellh">
+    <header class="ctop">
+      <button class="rodo" id="enrere" type="button" aria-label="Torna a la corona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div><h1 id="cervellh">El teu cervell</h1><p id="ctotal" aria-live="polite"></p></div>
+    </header>
+    <div class="cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="cerca" placeholder="Busca una paraula" aria-label="Busca al teu cervell" autocomplete="off" enterkeyhint="search"></div>
+    <div class="filtres">
+      <div class="xips" id="ftipus" role="group" aria-label="Què vols veure"></div>
+      <div class="xips" id="fsegon" role="group" hidden></div>
+    </div>
+    <p class="cavis" id="cavis" hidden></p>
+    <div id="cllista"></div>
+    <p class="buida" id="cbuida" hidden></p>
+    <button class="ghost mesbtn" id="mes2" type="button" hidden>Mostra'n més</button>
+  </section>
 </main>
+
+<dialog class="fitxa" id="fitxa" aria-labelledby="fitxah">
+  <div class="dins">
+    <div class="fcap"><p class="meta" id="fmeta"></p><button class="rodo" id="ftanca" type="button" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <h2 class="ftext" id="fitxah" tabindex="-1" autofocus></h2>
+    <p class="fresum" id="fresum" hidden></p>
+    <div class="fmedia" id="fmedia"></div>
+    <div class="facc" id="facc"></div>
+    <p class="favis" id="favis" hidden></p>
+    <section class="fbloc" id="fidea" hidden aria-labelledby="fideah"><h3 id="fideah">En quin punt és aquesta idea?</h3><div class="xips" id="fidx" role="group" aria-labelledby="fideah"></div></section>
+    <section class="fbloc" id="fcat" aria-labelledby="fcath"><h3 id="fcath">Per què el guardes?</h3><div class="xips" id="fcatx" role="group" aria-labelledby="fcath"></div></section>
+    <section class="fbloc" id="fnotab"><h3><label for="fnota">Per què t'interessa</label></h3><textarea id="fnota" rows="3"></textarea><div class="fdesa"><button class="main" id="fdesa" type="button" hidden>Desa</button><span id="fdesat" aria-live="polite"></span></div></section>
+    <p class="fpeu" id="fpeu"></p>
+    <button class="esborra" id="fesborra" type="button">Esborra-la</button>
+  </div>
+</dialog>
 <script>
 {
 const $ = id => document.getElementById(id);
 const BONA = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[^\/?\s]+\/exec\?clau=[\w-]+$/;
 const S = {state:'idle', bot:null, url:'', clau:'', text:'', rec:null, cd:null, mode:'idea', base:'', lastId:'', lastLocal:'', compId:'', compLocal:'', cat:'', items:[], fetT:0, pujant:false,
-           desti:'', forcat:'', convFins:0, last:'', llegeix:'', pollT:0, pistaT:0, escolta:null};
+           desti:'', forcat:'', convFins:0, last:'', llegeix:'', pollT:0, pistaT:0, escolta:null,
+           tot:null, totH:0, total:null, estats:null, resum:null, fitxa:null};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -219,7 +343,7 @@ async function pujaCua(){
       try { d = await api(x.body); }
       catch (e) {
         // Si el Drive diu que no hi ha res a fer, ho traiem de la cua; si no hi ha connexió, ho tornem a provar després.
-        if (e instanceof ErrServidor && /^(buit|No la trobo\.)$/.test(e.message)) { desaCua(cua().filter(y => y.k !== x.k)); continue; }
+        if (e instanceof ErrServidor && /^(buit|No la trobo\.|No sé fer|Aquest estat no existeix)/.test(e.message)) { desaCua(cua().filter(y => y.k !== x.k)); continue; }
         break;
       }
       // Mentre pujava, potser hi has afegit la categoria o la frase: també les enviem.
@@ -282,39 +406,34 @@ function quan(iso){
   return (n === 0 ? 'avui' : n === 1 ? 'ahir' : DIES.format(d)) + ' ' + HORA.format(d);
 }
 function domini(u){ try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function locals(){
+  return cua().filter(x => x.body.accio === 'guarda').reverse().map(x => Object.assign({}, x.body, {id:x.k, quan:new Date(x.quan).toISOString(), local:true,
+    tipus: x.body.fitxer ? 'captura' : (x.body.enllac || /https?:\/\//.test(x.body.text || '')) ? 'enllaç' : 'idea'}));
+}
 function pinta(){
   const ul = $('items'); ul.textContent = '';
-  const locals = cua().filter(x => x.body.accio === 'guarda').reverse().map(x => Object.assign({}, x.body, {quan:new Date(x.quan).toISOString(), local:true, tipus: x.body.fitxer ? 'captura' : (x.body.enllac || /https?:\/\//.test(x.body.text || '')) ? 'enllaç' : 'idea'}));
-  const tots = locals.concat(S.items).slice(0, 12);
+  const tots = locals().concat(S.items).slice(0, 12);
   $('buida').hidden = tots.length > 0;
-  for (const it of tots) {
-    const li = document.createElement('li');
-    const meta = document.createElement('div'); meta.className = 'meta';
-    const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = it.tema ? it.tipus + ' · ' + it.tema : it.tipus;
-    meta.append(tip);
-    if (it.categoria) { const k = document.createElement('span'); k.className = 'cat'; k.textContent = it.categoria; meta.append(k); }
-    const t = document.createElement('time'); t.textContent = quan(it.quan);
-    meta.append(t);
-    if (it.local) { const l = document.createElement('span'); l.className = 'loc'; l.textContent = 'al mòbil, pendent de pujar'; meta.append(l); }
-    const p = document.createElement('p'); p.className = 't';
-    p.textContent = it.resum || it.titol || it.text || domini(it.enllac) || (it.tipus === 'captura' ? 'Captura de pantalla' : it.tipus);
-    li.append(meta, p);
-    if (it.nota) { const q = document.createElement('p'); q.className = 'per'; q.textContent = 'Per què: ' + it.nota; li.append(q); }
-    else if (it.enllac && p.textContent !== domini(it.enllac)) { const q = document.createElement('p'); q.className = 'per'; q.textContent = domini(it.enllac); li.append(q); }
-    ul.append(li);
-  }
+  for (const it of tots) ul.append(fila(it));
+  const n = S.total != null ? S.total + locals().length : null;
+  $('veureTot').textContent = n ? 'Veure-ho tot (' + n + ')' : 'Veure-ho tot';
+  $('veureTot').hidden = !tots.length;
 }
 async function carrega(){
   if (!S.bot) return;
   try {
     const d = await consulta('accio=recents&n=12');
     S.items = d.items || [];
+    S.total = typeof d.total === 'number' ? d.total : null;
+    if ('resum' in d) posaResum(d.resum);
     if (Array.isArray(d.categories) && d.categories.length) {
       const abans = JSON.stringify(cats());
       try { localStorage.setItem('xc.cats', JSON.stringify(d.categories)); } catch (e) {}
       if (!$('perq').hidden && abans !== JSON.stringify(cats())) mostraXips();
     }
     setEstat(true, 'Connectat al teu Drive');
+    // Tot el que has guardat, per tenir «El teu cervell» a punt.
+    if (!S.tot || Date.now() - S.totH > 60e3) setTimeout(carregaTot, 800);
   } catch (e) {
     if (e instanceof ErrServidor) setEstat(false, /permís/.test(e.message) ? 'Falta preparar el Drive' : 'El Drive no respon bé');
     else setEstat(null, navigator.onLine === false ? 'Sense internet: ho guardo al mòbil' : 'Sense connexió amb el Drive');
@@ -777,21 +896,408 @@ function ringLoop(t){
 }
 function ringWake(){ if (!R.raf) R.raf = requestAnimationFrame(ringLoop); }
 
+/* ---------- una cosa guardada, tal com surt a les llistes ---------- */
+const DIA_LLARG = new Intl.DateTimeFormat('ca', {weekday:'long', day:'numeric', month:'long'});
+const ESTATS0 = ['en brut', 'definint', 'en marxa', 'fet', 'aparcada'];
+const NOM_ESTAT = {'en brut':'En brut', 'definint':'Definint', 'en marxa':'En marxa', 'fet':'Fet', 'aparcada':'Aparcada'};
+const DES_DE = {veu:'la corona', comparteix:'Compartir', telegram:'Telegram'};
+const ICONA_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l4.5-4.5 4 4 3-3L20 17"/></svg>';
+const esIdea = it => !!it.estatIdea || (it.queEs ? norm(it.queEs) === 'idea' : it.tipus === 'idea');
+const teDubte = it => /(^|,\s*)dubte\b/i.test(it.etiquetes || '');
+const estats = () => S.estats || ESTATS0;
+function principal(it){
+  if (it.tipus === 'idea' && it.text) return it.text;
+  return it.resum || it.titol || it.text || domini(it.enllac) || (it.tipus === 'captura' ? 'Captura de pantalla' : it.tipus === 'nota de veu' ? 'Nota de veu' : it.tipus || 'Sense text');
+}
+function fila(it, nomesHora){
+  const li = document.createElement('li');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'cosa';
+  b.addEventListener('click', () => obreFitxa(it));
+  if (it.tipus === 'captura') {
+    const m = document.createElement('span'); m.className = 'mini'; m.innerHTML = ICONA_IMG;
+    if (it.local && it.fitxer && it.fitxer.base64) { m.style.backgroundImage = 'url("data:' + it.fitxer.mime + ';base64,' + it.fitxer.base64 + '")'; m.classList.add('ple'); }
+    else if (!it.local && it.id) { m.dataset.id = it.id; if (obsMini) obsMini.observe(m); else posaMini(m); }
+    b.append(m);
+  }
+  const cos = document.createElement('span'); cos.className = 'cos';
+  const meta = document.createElement('span'); meta.className = 'meta';
+  const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = it.tema ? it.tipus + ' · ' + it.tema : it.tipus;
+  meta.append(tip);
+  if (esIdea(it) && it.estatIdea) { const e = document.createElement('span'); e.className = 'ei'; e.dataset.e = it.estatIdea; e.textContent = it.estatIdea; meta.append(e); }
+  if (it.categoria) { const k = document.createElement('span'); k.className = 'cat'; k.textContent = it.categoria; meta.append(k); }
+  const t = document.createElement('time'); t.textContent = nomesHora ? HORA.format(new Date(it.quan)) : quan(it.quan);
+  meta.append(t);
+  if (teDubte(it)) { const d = document.createElement('span'); d.className = 'dubte'; d.textContent = 'dubte'; meta.append(d); }
+  if (it.local) { const l = document.createElement('span'); l.className = 'loc'; l.textContent = 'al mòbil, pendent de pujar'; meta.append(l); }
+  const p = document.createElement('span'); p.className = 't'; p.textContent = principal(it);
+  cos.append(meta, p);
+  const sub = it.nota ? 'Per què: ' + it.nota : it.enllac && p.textContent !== domini(it.enllac) ? domini(it.enllac) : '';
+  if (sub) { const q = document.createElement('span'); q.className = 'per'; q.textContent = sub; cos.append(q); }
+  b.append(cos);
+  li.append(b);
+  return li;
+}
+
+/* Les miniatures de les captures: es demanen quan surten a la pantalla i es queden al mòbil. */
+const MINI = new Map();
+function miniatura(id){
+  if (MINI.has(id)) return MINI.get(id);
+  const p = (async () => {
+    const clau = new URL('mini/' + id, location.href).href;
+    try { const c = await caches.open('xc-mini'); const r = await c.match(clau); if (r) return URL.createObjectURL(await r.blob()); } catch (e) {}
+    const d = await consulta('accio=miniatura&id=' + encodeURIComponent(id));
+    const blob = await (await fetch('data:' + (d.mime || 'image/png') + ';base64,' + d.base64)).blob();
+    try { const c = await caches.open('xc-mini'); await c.put(clau, new Response(blob, {headers:{'content-type': blob.type}})); } catch (e) {}
+    return URL.createObjectURL(blob);
+  })();
+  MINI.set(id, p); p.catch(() => MINI.delete(id));
+  return p;
+}
+function posaMini(el){ miniatura(el.dataset.id).then(u => { el.style.backgroundImage = 'url("' + u + '")'; el.classList.add('ple'); }).catch(() => {}); }
+const obsMini = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { obsMini.unobserve(e.target); posaMini(e.target); } }, {rootMargin:'300px'}) : null;
+
+/* ---------- «El teu cervell»: tot el que has guardat ---------- */
+const F = {tipus:'tot', segon:'', q:'', max:120};
+function totDesat(){ try { const c = JSON.parse(localStorage.getItem('xc.tot') || 'null'); if (c && Array.isArray(c.items)) return c; } catch (e) {} return null; }
+function desaTot(){ if (!S.tot) return; try { localStorage.setItem('xc.tot', JSON.stringify({h:S.totH, items:S.tot})); } catch (e) {} }
+async function carregaTot(){
+  if (!S.bot || S.totCarregant) return;
+  S.totCarregant = true; S.totError = false;
+  try {
+    const d = await consulta('accio=tot');
+    S.tot = d.items || []; S.totH = Date.now(); S.totAntic = false; S.total = S.tot.length;
+    if (Array.isArray(d.estats) && d.estats.length) S.estats = d.estats;
+    if ('resum' in d) posaResum(d.resum);
+    desaTot();
+  } catch (e) {
+    if (!(e instanceof ErrServidor) && e.message === 'resposta') {
+      // El codi del Drive encara és l'antic: només sap donar les 50 coses més noves.
+      S.totAntic = true;
+      try { const d = await consulta('accio=recents&n=50'); S.tot = d.items || []; S.totH = Date.now(); } catch (x) { S.totError = true; }
+    } else S.totError = true;
+  } finally { S.totCarregant = false; }
+  if (!$('vistaCervell').hidden) pintaCervell();
+  pinta(); pintaResum();
+}
+function totes(){ return locals().concat(S.tot || S.items); }
+const PALLER = new WeakMap();
+function paller(it){
+  let h = PALLER.get(it);
+  if (!h) { h = norm([it.text, it.titol, it.resum, it.nota, it.tema, it.etiquetes, it.categoria, it.queEs, it.tipus, it.estatIdea, domini(it.enllac)].join(' ')); PALLER.set(it, h); }
+  return h;
+}
+/* «pizza» ha de trobar «pizzes», i «receptes», «recepta»: busquem sense la terminació. */
+function arrel(w){ const r = w.length >= 4 ? w.replace(/(es|s|a|e)$/, '') : w; return r.length >= 3 ? r : w; }
+function passaTipus(it, t){
+  return t === 'tot' || (t === 'idea' ? esIdea(it) : t === 'dubte' ? teDubte(it) : it.tipus === t);
+}
+function passa(it){
+  if (!passaTipus(it, F.tipus)) return false;
+  if (F.segon) {
+    if (F.tipus === 'idea' ? (it.estatIdea || 'en brut') !== F.segon : (it.categoria || '') !== F.segon) return false;
+  }
+  if (F.q) { const h = paller(it); if (!F.q.split(' ').every(w => h.includes(arrel(w)))) return false; }
+  return true;
+}
+function xips(box, opcions, actiu, tria){
+  const tenia = box.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+  box.textContent = '';
+  for (const [v, nom, n] of opcions) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'xip'; b.dataset.v = v; b.textContent = nom;
+    if (n != null) { const sm = document.createElement('small'); sm.textContent = n; b.append(sm); }
+    b.setAttribute('aria-pressed', String(v === actiu));
+    b.addEventListener('click', () => tria(v));
+    box.append(b);
+    if (tenia === v) b.focus();
+  }
+}
+function pintaCervell(){
+  // El que tenia guardat al mòbil, mentre arriba el que hi ha ara al Drive.
+  if (!S.tot && !S.totCarregant) { const c = totDesat(); if (c) { S.tot = c.items; S.totH = 0; } }
+  const tots = S.tot ? totes() : null;
+  $('ctotal').textContent = !tots ? 'Carregant…' : tots.length === 1 ? '1 cosa guardada' : tots.length + ' coses guardades';
+  const av = !S.bot ? 'Falta connectar XatiClaut amb el teu Drive.'
+    : S.totAntic ? 'Ara només hi veus les 50 coses més noves: falta posar el codi nou al Drive.'
+    : S.totError ? (S.tot ? 'Ara no connecto amb el Drive: et mostro el que tenia guardat al mòbil.' : 'Ara no connecto amb el Drive. Torna-ho a provar d\'aquí a una estona.')
+    : '';
+  $('cavis').hidden = !av; $('cavis').textContent = av;
+  const llista = $('cllista'); llista.textContent = '';
+  $('mes2').hidden = true;
+  if (!tots) { $('cbuida').hidden = true; $('ftipus').textContent = ''; $('fsegon').hidden = true; return; }
+  // què vols veure, amb quantes n'hi ha de cada
+  const compta = t => tots.filter(it => passaTipus(it, t)).length;
+  const tipus = [['tot', 'Tot'], ['idea', 'Idees'], ['enllaç', 'Enllaços'], ['captura', 'Captures'], ['nota de veu', 'Notes de veu'], ['dubte', 'Dubtes']]
+    .map(([v, nom]) => [v, nom, compta(v)]).filter(([v, , n]) => v === 'tot' || n > 0 || v === F.tipus);
+  xips($('ftipus'), tipus.map(([v, nom, n]) => [v, nom, v === 'tot' ? null : n]), F.tipus, v => { F.tipus = v; F.segon = ''; F.max = 120; pintaCervell(); });
+  // la segona fila: en quin punt són les idees, o per què ho vas guardar
+  const delTipus = tots.filter(it => passaTipus(it, F.tipus));
+  let segon = [];
+  if (F.tipus === 'idea') {
+    segon = estats().map(e => [e, NOM_ESTAT[e] || e, delTipus.filter(it => (it.estatIdea || 'en brut') === e).length]).filter(([v, , n]) => n > 0 || v === F.segon);
+    $('fsegon').setAttribute('aria-label', 'En quin punt són');
+  } else {
+    const cs = {}; delTipus.forEach(it => { if (it.categoria) cs[it.categoria] = (cs[it.categoria] || 0) + 1; });
+    segon = cats().filter(c => cs[c] || c === F.segon).map(c => [c, c, cs[c] || 0]);
+    Object.keys(cs).filter(c => !cats().includes(c)).forEach(c => segon.push([c, c, cs[c]]));
+    $('fsegon').setAttribute('aria-label', 'Per què ho vas guardar');
+  }
+  $('fsegon').hidden = !segon.length;
+  if (segon.length) xips($('fsegon'), [['', 'Totes', null]].concat(segon), F.segon, v => { F.segon = v; F.max = 120; pintaCervell(); });
+  // la llista, per dies
+  const fets = tots.filter(passa);
+  $('cbuida').hidden = fets.length > 0;
+  if (!fets.length) {
+    $('cbuida').textContent = !tots.length ? 'Encara no hi ha res guardat. Torna a la corona i digues la primera idea.'
+      : F.q ? 'No trobo res amb «' + $('cerca').value.trim() + '».' : 'No hi ha res amb aquest filtre.';
+    return;
+  }
+  let dia = '', ul = null;
+  const avui = new Date(); avui.setHours(0, 0, 0, 0);
+  for (const it of fets.slice(0, F.max)) {
+    const d = new Date(it.quan), d0 = new Date(d); d0.setHours(0, 0, 0, 0);
+    const n = Math.round((avui - d0) / 864e5);
+    const nom = isNaN(d) ? 'Sense data' : n === 0 ? 'Avui' : n === 1 ? 'Ahir' : DIA_LLARG.format(d).replace(/^./, c => c.toUpperCase());
+    if (nom !== dia) {
+      dia = nom;
+      const h = document.createElement('h2'); h.className = 'dia'; h.textContent = nom;
+      ul = document.createElement('ul'); ul.className = 'coses';
+      llista.append(h, ul);
+    }
+    ul.append(fila(it, true));
+  }
+  $('mes2').hidden = fets.length <= F.max;
+}
+let cercaT = 0;
+$('cerca').addEventListener('input', () => { clearTimeout(cercaT); cercaT = setTimeout(() => { F.q = norm($('cerca').value); F.max = 120; pintaCervell(); }, 120); });
+$('cerca').addEventListener('keydown', e => { if (e.key === 'Enter') $('cerca').blur(); });
+$('mes2').addEventListener('click', () => { F.max += 120; pintaCervell(); });
+
+/* ---------- on ets: la corona, «El teu cervell» o la fitxa d'una cosa ---------- */
+function ruta(){
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const cerv = /^cervell(\/|$)/.test(h);
+  const abans = !$('vistaCervell').hidden;
+  $('vistaInici').hidden = cerv; $('top').hidden = cerv; $('vistaCervell').hidden = !cerv;
+  if (cerv && !abans) {
+    scrollTo(0, 0);
+    pintaCervell();
+    if (!S.tot || Date.now() - S.totH > 60e3) carregaTot();
+  }
+  const m = h.match(/(?:^|\/)cosa\/([\w-]+)$/);
+  const it = m ? troba(m[1]) : null;
+  if (it) mostraFitxa(it);
+  else {
+    if (m) history.replaceState(null, '', location.pathname + location.search + (cerv ? '#cervell' : ''));
+    if ($('fitxa').open) { S.tancant = true; $('fitxa').close(); }
+  }
+}
+addEventListener('hashchange', ruta);
+$('enrere').addEventListener('click', () => {
+  if (S.cervellPush) { S.cervellPush = false; history.back(); }
+  else { history.replaceState(null, '', location.pathname + location.search); ruta(); }
+});
+$('veureTot').addEventListener('click', e => { e.preventDefault(); S.cervellPush = true; location.hash = 'cervell'; });
+function troba(id){
+  return (S.tot || []).find(x => x.id === id) || S.items.find(x => x.id === id) || locals().find(x => x.id === id) || null;
+}
+
+/* ---------- la fitxa d'una cosa ---------- */
+function obreFitxa(it){
+  if (!it || !it.id) return;
+  S.fitxaPush = true;
+  location.hash = (location.hash.startsWith('#cervell') ? 'cervell/' : '') + 'cosa/' + it.id;
+}
+$('ftanca').addEventListener('click', () => $('fitxa').close());
+$('fitxa').addEventListener('click', e => { if (e.target === $('fitxa')) $('fitxa').close(); });
+$('fitxa').addEventListener('close', () => {
+  S.fitxa = null; clearTimeout(S.esborraT);
+  const a = $('fmedia').querySelector('audio'); if (a) a.pause();
+  if (S.tancant) { S.tancant = false; return; }
+  // L'has tancat tu (la creu, fora de la fitxa o el gest d'enrere): l'adreça torna on era.
+  if (/(?:^|\/)cosa\//.test(location.hash)) {
+    if (S.fitxaPush) { S.fitxaPush = false; history.back(); }
+    else history.replaceState(null, '', location.pathname + location.search + (location.hash.startsWith('#cervell') ? '#cervell' : ''));
+  }
+});
+function fitxaAvis(t){ $('favis').hidden = !t; $('favis').textContent = t || ''; }
+function mostraFitxa(it){
+  const nova = !S.fitxa || S.fitxa.id !== it.id;
+  S.fitxa = it;
+  const dt = new Date(it.quan);
+  $('fmeta').textContent = '';
+  const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = it.tema ? it.tipus + ' · ' + it.tema : it.tipus;
+  const t = document.createElement('time'); t.textContent = isNaN(dt) ? '' : DIES.format(dt) + ' ' + HORA.format(dt);
+  $('fmeta').append(tip, t);
+  if (teDubte(it)) { const d = document.createElement('span'); d.className = 'dubte'; d.textContent = 'dubte'; $('fmeta').append(d); }
+  const main = it.tipus === 'idea' ? (it.text || it.resum || 'Sense text') : (it.titol || it.text || it.resum || domini(it.enllac) || (it.tipus === 'captura' ? 'Captura de pantalla' : it.tipus === 'nota de veu' ? 'Nota de veu' : 'Sense text'));
+  $('fitxah').textContent = main;
+  $('fresum').hidden = !it.resum || it.resum === main;
+  if (!$('fresum').hidden) { $('fresum').textContent = ''; const b = document.createElement('b'); b.textContent = 'Resum de Claude'; $('fresum').append(b, it.resum); }
+  // la captura, la nota de veu i l'enllaç
+  if (nova) {
+    const fm = $('fmedia'); fm.textContent = '';
+    if (it.tipus === 'captura') {
+      const img = document.createElement('img'); img.alt = 'La captura que vas guardar';
+      if (it.local && it.fitxer && it.fitxer.base64) img.src = 'data:' + it.fitxer.mime + ';base64,' + it.fitxer.base64;
+      else if (!it.local) {
+        miniatura(it.id).then(u => { if (!img.dataset.gran) img.src = u; }).catch(() => {});
+        consulta('accio=fitxer&id=' + encodeURIComponent(it.id)).then(d => { img.dataset.gran = '1'; img.src = 'data:' + d.mime + ';base64,' + d.base64; }).catch(() => {});
+      }
+      fm.append(img);
+    } else if (it.tipus === 'nota de veu' && !it.local) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = 'Escolta-la';
+      b.addEventListener('click', async () => {
+        b.disabled = true; b.textContent = 'Un moment…';
+        try {
+          const d = await consulta('accio=fitxer&id=' + encodeURIComponent(it.id));
+          const a = document.createElement('audio'); a.controls = true; a.src = 'data:' + d.mime + ';base64,' + d.base64;
+          b.replaceWith(a); a.play().catch(() => {});
+        } catch (e) { b.disabled = false; b.textContent = 'Escolta-la'; fitxaAvis("Ara no la puc portar del Drive. Torna-ho a provar d'aquí a una estona."); }
+      });
+      fm.append(b);
+    }
+    const acc = $('facc'); acc.textContent = '';
+    if (it.enllac) { const a = document.createElement('a'); a.className = 'main'; a.href = it.enllac; a.target = '_blank'; a.rel = 'noopener'; a.textContent = "Obre l'enllaç"; acc.append(a); }
+    if (it.fitxerUrl) { const a = document.createElement('a'); a.className = 'ghost'; a.href = it.fitxerUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Obre-la al Drive'; acc.append(a); }
+    fitxaAvis('');
+    $('fnota').value = it.nota || ''; $('fdesa').hidden = true; $('fdesat').textContent = '';
+    $('fesborra').classList.remove('segur'); $('fesborra').textContent = it.local ? 'Treu-la del mòbil' : 'Esborra-la';
+  }
+  // en quin punt és, per què el guardes i el per què
+  const editable = !it.local;
+  $('fidea').hidden = !editable || !esIdea(it);
+  if (!$('fidea').hidden) xips($('fidx'), estats().map(e => [e, NOM_ESTAT[e] || e, null]), it.estatIdea || '', e => canvia(it, {estatIdea: e === it.estatIdea ? '' : e}));
+  $('fcat').hidden = !editable; $('fnotab').hidden = !editable;
+  if (editable) xips($('fcatx'), cats().map(c => [c, c, null]), it.categoria || '', c => canvia(it, {categoria: c === it.categoria ? '' : c}));
+  if (!nova && document.activeElement !== $('fnota') && $('fdesa').hidden) $('fnota').value = it.nota || '';
+  const peu = [];
+  if (it.local) peu.push('Encara és al mòbil: la pujaré al Drive quan hi hagi connexió.');
+  else {
+    if (DES_DE[it.origen]) peu.push('Guardada des de ' + DES_DE[it.origen] + '.');
+    peu.push(it.estat === 'endreçat' ? 'Claude ja l\'ha endreçada' + (it.queEs ? ' (' + it.queEs + ')' : '') + '.' : 'Claude l\'endreçarà demà al matí.');
+    if (/\(deduït\)\s*$/.test(it.nota || '')) peu.push('El per què l\'ha deduït Claude: si no és així, canvia\'l.');
+    const et = String(it.etiquetes || '').split(/\s*,\s*/).filter(x => x && x !== 'dubte');
+    if (et.length) peu.push('Etiquetes: ' + et.join(', ') + '.');
+  }
+  $('fpeu').textContent = peu.join(' ');
+  if (!$('fitxa').open) { $('fitxa').showModal(); $('fitxa').scrollTop = 0; }
+}
+$('fnota').addEventListener('input', () => {
+  const it = S.fitxa; if (!it) return;
+  $('fdesa').hidden = $('fnota').value.trim() === String(it.nota || '').trim(); $('fdesat').textContent = '';
+});
+$('fdesa').addEventListener('click', async () => {
+  const it = S.fitxa; if (!it) return;
+  const r = await canvia(it, {nota: $('fnota').value.trim()});
+  if (r) { $('fdesa').hidden = true; $('fdesat').textContent = r === 'cua' ? 'Desat al mòbil.' : 'Desat.'; }
+});
+$('fesborra').addEventListener('click', async () => {
+  const it = S.fitxa, b = $('fesborra'); if (!it) return;
+  if (!b.classList.contains('segur')) {
+    b.classList.add('segur'); b.textContent = 'Segur? Toca un altre cop per esborrar-la';
+    clearTimeout(S.esborraT); S.esborraT = setTimeout(() => { b.classList.remove('segur'); b.textContent = it.local ? 'Treu-la del mòbil' : 'Esborra-la'; }, 5000);
+    return;
+  }
+  clearTimeout(S.esborraT);
+  if (it.local) { desaCua(cua().filter(x => x.k !== it.id)); treu(it.id); $('fitxa').close(); return; }
+  b.disabled = true;
+  try { await api({accio:'desfes', id:it.id}); treu(it.id); $('fitxa').close(); }
+  catch (e) { fitxaAvis(e instanceof ErrServidor ? "No l'he pogut esborrar: " + e.message : "Ara no la puc esborrar: no hi ha connexió amb el Drive."); }
+  finally { b.disabled = false; }
+});
+function treu(id){
+  S.items = S.items.filter(x => x.id !== id);
+  if (S.tot) { S.tot = S.tot.filter(x => x.id !== id); desaTot(); }
+  if (S.total) S.total--;
+  pinta(); if (!$('vistaCervell').hidden) pintaCervell(); pintaResum();
+}
+/* Els canvis es veuen a l'instant; si no hi ha connexió, es queden al mòbil i es pugen després. */
+function aplica(id, canvis){
+  for (const x of [].concat(S.tot || [], S.items)) {
+    if (x.id !== id) continue;
+    Object.assign(x, canvis);
+    if (canvis.estatIdea && !x.queEs) x.queEs = 'idea';
+    if (('categoria' in canvis || 'nota' in canvis) && x.estat === 'endreçat') x.estat = 'nou';
+    PALLER.delete(x);
+  }
+}
+function refresca(){
+  pinta();
+  if (!$('vistaCervell').hidden) pintaCervell();
+  if (S.fitxa) { const it = troba(S.fitxa.id); if (it) mostraFitxa(it); }
+}
+async function canvia(it, canvis){
+  if (it.local) return false;
+  const id = it.id, abans = {};
+  for (const k in canvis) abans[k] = it[k] == null ? '' : it[k];
+  const estatAbans = it.estat;
+  aplica(id, canvis); fitxaAvis(''); refresca();
+  try {
+    const d = await api(Object.assign({accio:'edita', id}, canvis));
+    if (d.item) aplica(id, d.item);
+    desaTot(); refresca();
+    return 'ok';
+  } catch (e) {
+    if (e instanceof ErrServidor) {
+      aplica(id, Object.assign(abans, {estat: estatAbans})); refresca();
+      fitxaAvis(/^No sé fer/.test(e.message) ? 'Per canviar-ho, falta posar el codi nou al Drive.' : 'No ho he pogut canviar: ' + e.message);
+      return false;
+    }
+    desaCua(cua().concat([{k:'e' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), quan:Date.now(), body:Object.assign({accio:'edita', id}, canvis)}]));
+    desaTot();
+    fitxaAvis('Sense connexió: ho he apuntat al mòbil i ho canviaré al Drive quan puguis.');
+    return 'cua';
+  }
+}
+
+/* ---------- el resum del matí ---------- */
+function posaResum(r){
+  S.resum = r && r.text ? r : null;
+  try { if (S.resum) localStorage.setItem('xc.resum', JSON.stringify(S.resum)); else localStorage.removeItem('xc.resum'); } catch (e) {}
+  pintaResum();
+}
+function pintaResum(){
+  const r = S.resum;
+  let amagat = ''; try { amagat = localStorage.getItem('xc.resumAmagat') || ''; } catch (e) {}
+  const mostra = !!(r && Date.now() - r.h < 20 * 3600e3 && amagat !== String(r.h));
+  $('resum').hidden = !mostra;
+  if (!mostra) return;
+  $('resumd').textContent = DIA_LLARG.format(new Date(r.h));
+  $('resumt').textContent = r.text;
+  const ul = $('resumc'); ul.textContent = '';
+  for (const id of r.ids || []) { const it = troba(id); if (it) ul.append(fila(it)); }
+  $('resumSencer').hidden = !ul.children.length && $('resumt').scrollHeight <= $('resumt').clientHeight + 2 && $('resum').classList.contains('plegat');
+}
+$('resumLlegeix').addEventListener('click', () => { if (S.resum) { aturaVeu(); diu(S.resum.text); } });
+$('resumSencer').addEventListener('click', () => {
+  const plegat = $('resum').classList.toggle('plegat');
+  $('resumSencer').textContent = plegat ? 'Sencer' : 'Plega';
+  $('resumSencer').setAttribute('aria-expanded', String(!plegat));
+});
+$('resumAmaga').addEventListener('click', () => {
+  if (S.resum) { try { localStorage.setItem('xc.resumAmagat', String(S.resum.h)); } catch (e) {} }
+  $('resum').hidden = true;
+});
+
 /* ---------- arrencada ---------- */
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); escoltaRespostes(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); escoltaRespostes(); if (!$('vistaCervell').hidden) carregaTot(); } });
 addEventListener('online', pujaCua);
 ringSize(); setTalk('idle');
 const q = new URLSearchParams(location.search);
 if (/instal/.test(decodeURIComponent(location.search))) $('instal').hidden = false;
+try { S.resum = JSON.parse(localStorage.getItem('xc.resum') || 'null'); } catch (e) {}
 const connectat = llegeixConfig();
 if (connectat) { setEstat(null, 'Connectant…'); carrega(); pujaCua(); escoltaRespostes(); }
 else { $('cfg').hidden = false; setEstat(false, 'Sense connectar'); }
-pinta();
+pinta(); pintaResum();
 // Vens de «Converses» (has tocat la corona a XatiClaut de Claude): el que diguis anirà a les converses.
 if (q.get('a') === 'converses') venDeConverses();
 if (q.has('comparteix')) compartit().catch(() => {});
 else if (q.has('parla') && connectat) setTimeout(() => escolta(false), 250);
-if (q.has('comparteix') || q.has('parla') || q.has('a')) history.replaceState(null, '', location.pathname);
+if (q.get('a') === 'cervell') history.replaceState(null, '', location.pathname + '#cervell');
+else if (q.has('comparteix') || q.has('parla') || q.has('a')) history.replaceState(null, '', location.pathname + location.hash);
+ruta();
 }
 </script>
 </body>

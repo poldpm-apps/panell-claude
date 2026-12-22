@@ -87,7 +87,7 @@ button{cursor:pointer}
 .cfg p{margin:0;color:var(--dim);max-width:46ch}
 .cfg b{color:var(--ink);font-weight:600}
 .cfg ol{margin:0;padding-left:1.2em}
-.mes{display:flex;justify-content:center}
+.mes{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
 .escriu{display:flex;flex-direction:column;gap:10px}
 .escriu label{color:var(--dim);font-size:15px}
 .escriu textarea{width:100%;min-height:112px;resize:vertical;background:var(--card);border:1px solid #3A3936;border-radius:14px;padding:12px 14px;font:400 19px/1.45 var(--serif);color:var(--ink)}
@@ -171,6 +171,7 @@ html:has(dialog[open]){overflow:hidden}
 .ftext{margin:0;font:400 clamp(21px,2.4vw,24px)/1.4 var(--serif);white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty}
 .fresum{margin:-6px 0 0;color:var(--dim);font:400 17px/1.5 var(--serif);overflow-wrap:anywhere}
 .fresum b{font:500 14px var(--sans);color:var(--faint);display:block;margin-bottom:2px}
+.fcont{margin:0;font:400 17px/1.55 var(--serif);white-space:pre-line;overflow-wrap:anywhere}
 .fmedia:empty{display:none}
 .fmedia img{display:block;max-width:100%;max-height:50vh;border-radius:12px;border:1px solid var(--line);background:#000}
 .fmedia audio{width:100%}
@@ -241,11 +242,11 @@ html:has(dialog[open]){overflow:hidden}
         <ol><li>Toca el menú ⋮ del Chrome.</li><li>Tria <b>Afegeix a la pantalla d'inici</b> o <b>Instal·la l'aplicació</b>.</li><li>Toca <b>Instal·la</b>.</li></ol>
       </section>
       <form class="escriu" id="escriu" hidden>
-        <label for="txt">Escriu la idea</label>
+        <label for="txt">Escriu la idea o enganxa un enllaç</label>
         <textarea id="txt" rows="3"></textarea>
         <div><button class="main" type="submit">Guarda</button><button class="ghost" id="tanca" type="button">Tanca</button></div>
       </form>
-      <div class="mes" id="mes"><button class="ghost" id="obreEscriu" type="button">Prefereixo escriure-la</button></div>
+      <div class="mes" id="mes"><button class="ghost" id="enganxa" type="button">Enganxa un enllaç</button><button class="ghost" id="obreEscriu" type="button">Prefereixo escriure-la</button></div>
     </div>
   </section>
 
@@ -279,6 +280,7 @@ html:has(dialog[open]){overflow:hidden}
     <h2 class="ftext" id="fitxah" tabindex="-1" autofocus></h2>
     <p class="fresum" id="fresum" hidden></p>
     <div class="fmedia" id="fmedia"></div>
+    <section class="fbloc" id="fcont" hidden aria-labelledby="fconth"><h3 id="fconth">Què hi surt</h3><p class="fcont" id="fcontt"></p></section>
     <div class="facc" id="facc"></div>
     <p class="favis" id="favis" hidden></p>
     <section class="fbloc" id="fidea" hidden aria-labelledby="fideah"><h3 id="fideah">En quin punt és aquesta idea?</h3><div class="xips" id="fidx" role="group" aria-labelledby="fideah"></div></section>
@@ -348,17 +350,33 @@ async function pujaCua(){
       }
       // Mentre pujava, potser hi has afegit la categoria o la frase: també les enviem.
       const ara = cua().find(y => y.k === x.k), resta = cua().filter(y => y.k !== x.k);
+      // O potser l'has desfet: llavors també la traiem del Drive.
+      if (!ara && d.id && x.body.accio === 'guarda') resta.push({k:x.k + 'd', quan:Date.now(), body:{accio:'desfes', id:d.id}});
       if (ara && d.id && x.body.accio === 'guarda') {
         if (ara.body.categoria && ara.body.categoria !== x.body.categoria) resta.push({k:x.k + 'c', quan:Date.now(), body:{accio:'categoria', id:d.id, categoria:ara.body.categoria}});
         const nova = String(ara.body.nota || '').slice(String(x.body.nota || '').length).trim();
         if (nova) resta.push({k:x.k + 'n', quan:Date.now(), body:{accio:'nota', id:d.id, nota:nova}});
       }
       desaCua(resta);
+      if (ara && d.id && d.tipus === 'enllaç' && x.body.accio === 'guarda') llegeix(d.id);
       if (d.id && S.compLocal === x.k) { S.compLocal = ''; S.compId = d.id; }
       if (d.id && S.lastLocal === x.k) { S.lastLocal = ''; S.lastId = d.id; }
     }
   } finally { S.pujant = false; }
   carrega();
+}
+
+/* Demana que es llegeixi la publicació ara mateix. No cal esperar-ho: si l'app es tanca, el Drive hi torna sol. */
+function llegeix(id, torna){
+  return fetch(S.url, {method:'POST', keepalive:true, body: JSON.stringify({clau:S.clau, accio:'llegeix', id, torna:!!torna})}).then(r => r.json()).then(d => { carrega(); return d; }).catch(() => null);
+}
+/* Mentre se'n llegeix alguna i tens l'app oberta, ho anem mirant. */
+let lectT = 0;
+function vigilaLectures(){
+  clearTimeout(lectT);
+  const ara = Date.now();
+  if (document.hidden || !S.items.some(it => it.lectura === 'pendent' && ara - Date.parse(it.quan) < 15 * 60e3)) return;
+  lectT = setTimeout(carrega, 15000);
 }
 
 /* La categoria o la frase de la cosa que acabes de compartir. Si encara és al mòbil, s'hi afegeix allà. */
@@ -432,6 +450,10 @@ async function carrega(){
       if (!$('perq').hidden && abans !== JSON.stringify(cats())) mostraXips();
     }
     setEstat(true, 'Connectat al teu Drive');
+    // Si una publicació ja s'ha llegit, també ha de sortir al dia a «El teu cervell».
+    if (S.tot) for (const n of S.items) { const v = S.tot.find(x => x.id === n.id); if (v && v.lectura !== n.lectura) { Object.assign(v, n); PALLER.delete(v); } }
+    vigilaLectures();
+    if (S.fitxa && !S.fitxa.local) { const v = troba(S.fitxa.id); if (v && $('fdesa').hidden) mostraFitxa(v); }
     // Tot el que has guardat, per tenir «El teu cervell» a punt.
     if (!S.tot || Date.now() - S.totH > 60e3) setTimeout(carregaTot, 800);
   } catch (e) {
@@ -528,7 +550,8 @@ async function envia(t, d){
     try {
       const r = await completa('nota', t);
       S.text = ''; $('said').textContent = '';
-      fet(r === 'cua' ? "Sense connexió: ho afegiré quan puguis. Per què: " + t : "Afegit per què el guardes: " + t, r === 'cua', '');
+      const fora = r === 'cua' && navigator.onLine === false;
+      fet(fora ? "Sense connexió: ho afegiré quan puguis. Per què: " + t : "Afegit per què el guardes: " + t, fora, '');
       diu('Fet.');
       S.mode = 'idea';
       $('pista').textContent = "Ja està. Pots tornar a l'app d'on venies.";
@@ -666,7 +689,7 @@ function pista(){
 function treuCompartit(){ S.compId = ''; S.compLocal = ''; S.cat = ''; S.mode = 'idea'; $('comp').hidden = true; $('perq').hidden = true; pista(); }
 
 /* ---------- «Per què el guardes?» ---------- */
-const CATS0 = ['Per a classe', "M'inspira", 'Per provar', 'Per mirar amb calma', 'No ho sé'];
+const CATS0 = ["M'agrada el disseny", "M'agrada la idea", 'Ho vull investigar', 'Per provar', 'Per a classe', 'No ho sé'];
 function cats(){
   try { const c = JSON.parse(localStorage.getItem('xc.cats') || 'null'); if (Array.isArray(c) && c.length && c.every(x => typeof x === 'string')) return c; } catch (e) {}
   return CATS0;
@@ -687,7 +710,7 @@ async function tria(c){
   const abans = S.cat; S.cat = c; marca(); avis('');
   try {
     const r = await completa('categoria', c);
-    $('pista').textContent = (r === 'cua' ? 'Apuntat al mòbil: «' + c + '».' : 'Fet: «' + c + '».') + ' Si vols, toca la corona i digues-hi una frase.';
+    $('pista').textContent = (r === 'cua' && navigator.onLine === false ? 'Apuntat al mòbil: «' + c + '».' : 'Fet: «' + c + '».') + ' Si vols, toca la corona i digues-hi una frase.';
     if (r === 'ok') carrega();
   } catch (e) {
     S.cat = abans; marca();
@@ -703,6 +726,8 @@ $('escriu').addEventListener('submit', async ev => {
   const t = $('txt').value.trim(); if (!t) { $('txt').focus(); return; }
   if (!S.bot) { $('cfg').hidden = false; return; }
   avis('');
+  // Un enllaç enganxat a la casella és com si l'haguessis compartit.
+  if (/^https?:\/\/\S+$/.test(t)) { $('txt').value = ''; $('escriu').hidden = true; $('mes').hidden = false; repCompartit({titol:'', text:t, enllac:t, blob:null, nom:''}); return; }
   await envia(t);
   if ($('avis').hidden) $('txt').value = '';
 });
@@ -731,21 +756,40 @@ async function compartit(){
   const blob = rf ? await rf.blob() : null;
   await c.delete(kd); await c.delete(kf);
   if (Date.now() - (d.quan || 0) > 10 * 60e3) return;      // un compartit vell que s'havia quedat a mitges
-  const enllac = d.enllac || ((d.text || '').match(/https?:\/\/\S+/) || [''])[0];
-  const resta = (d.text || '').replace(enllac, '').trim();
+  await repCompartit({titol:d.titol || '', text:d.text || '', enllac:d.enllac || '', blob, nom:(d.fitxer && d.fitxer.nom) || 'captura'});
+}
+const ENLLAC = /https?:\/\/[^\s<>"']+/;
+const ES_VIDEO = /(instagram\.com\/(?:[\w.]+\/)?(reels?|tv)\/|tiktok\.com|youtu\.?be|vimeo\.com)/i;
+const ES_XARXA = /(instagram\.com|tiktok\.com|youtu\.?be|facebook\.com|fb\.watch|threads\.(net|com)|pinterest\.|pin\.it|vimeo\.com|\/\/(www\.)?(x|twitter)\.com)/i;
+/* El que comparteixes o enganxes: es guarda a l'instant i, mentrestant, ja pots dir per què. */
+async function repCompartit(d){
+  const enllac = d.enllac || (d.text.match(ENLLAC) || [''])[0];
+  const resta = d.text.replace(enllac, '').trim();
   $('comp').hidden = false;
-  const video = /(instagram\.com\/(reels?|p|tv)\/|tiktok\.com|youtu\.?be|vimeo\.com)/i.test(enllac);
-  $('comptit').textContent = d.titol || resta || (blob ? 'Una imatge' : video ? 'Un vídeo' : 'Un enllaç');
+  $('comptit').textContent = d.titol || resta || (d.blob ? 'Una imatge' : ES_VIDEO.test(enllac) ? 'Un vídeo' : ES_XARXA.test(enllac) ? 'Una publicació' : 'Un enllaç');
   $('compdom').textContent = enllac ? domini(enllac) : '';
-  if (blob) { $('compimg').src = URL.createObjectURL(blob); $('compimg').hidden = false; }
+  $('compimg').hidden = !d.blob;
+  if (d.blob) $('compimg').src = URL.createObjectURL(d.blob);
   if (!S.bot) { $('cfg').hidden = false; return; }
+  avis('');
+  const body = {origen:'comparteix', titol:d.titol, text:d.text, enllac};
+  S.compId = ''; S.compLocal = ''; S.mode = 'nota'; S.cat = '';
+  if (!d.blob) {
+    const k = 'l' + Date.now().toString(36);
+    if (desaCua(cua().concat([{k, quan:Date.now(), body:Object.assign({accio:'guarda', clauLocal:k}, body)}]))) {
+      S.compLocal = k;
+      fet('Guardat.', true, k); $('fet').classList.remove('local');
+      mostraXips(); pista(); pinta();
+      await pujaCua();
+      if (S.compLocal === k && cua().some(x => x.k === k) && !S.pujant) $('fett').textContent = 'Guardat al mòbil. Ho pujaré al Drive quan hi hagi connexió.';
+      return;
+    }
+  }
   setTalk('busy');
   $('pista').textContent = 'Ho guardo…';
-  const body = {origen:'comparteix', titol:d.titol || '', text:d.text || '', enllac};
   try {
-    if (blob) { const b = await comprimeix(blob); body.fitxer = {base64: await base64(b), mime: b.type || 'image/jpeg', nom: (d.fitxer && d.fitxer.nom) || 'captura'}; }
+    if (d.blob) { const b = await comprimeix(d.blob); body.fitxer = {base64: await base64(b), mime: b.type || 'image/jpeg', nom: d.nom}; }
     const r = await guarda(body);
-    S.mode = 'nota'; S.cat = '';
     if (r.local) { S.compLocal = r.local; fet("Sense connexió: ho he guardat al mòbil i ho pujaré quan puguis.", true, r.local); }
     else { S.compId = r.id; fet('Guardat.', false, r.id); }
     if (r.motiu) avis('El Drive diu: ' + r.motiu);
@@ -755,6 +799,15 @@ async function compartit(){
     avis('No ho he pogut guardar: ' + e.message);
   }
 }
+/* «Enganxa un enllaç»: per a quan ja l'has copiat. */
+$('enganxa').addEventListener('click', async () => {
+  avis('');
+  let t = '';
+  try { t = (await navigator.clipboard.readText()).trim(); } catch (e) {}
+  if (ENLLAC.test(t)) { repCompartit({titol:'', text:t, enllac:'', blob:null, nom:''}); return; }
+  $('escriu').hidden = false; $('mes').hidden = true; $('txt').focus();
+  $('pista').textContent = t ? "El que tens copiat no és cap enllaç. Copia'l i torna-ho a provar, o enganxa'l aquí." : "Enganxa l'enllaç aquí i toca «Guarda».";
+});
 
 /* ---------- parlar ---------- */
 let veuCa = null;
@@ -913,7 +966,7 @@ function fila(it, nomesHora){
   const li = document.createElement('li');
   const b = document.createElement('button'); b.type = 'button'; b.className = 'cosa';
   b.addEventListener('click', () => obreFitxa(it));
-  if (it.tipus === 'captura') {
+  if (it.tipus === 'captura' || (it.tipus === 'enllaç' && it.fitxer)) {
     const m = document.createElement('span'); m.className = 'mini'; m.innerHTML = ICONA_IMG;
     if (it.local && it.fitxer && it.fitxer.base64) { m.style.backgroundImage = 'url("data:' + it.fitxer.mime + ';base64,' + it.fitxer.base64 + '")'; m.classList.add('ple'); }
     else if (!it.local && it.id) { m.dataset.id = it.id; if (obsMini) obsMini.observe(m); else posaMini(m); }
@@ -928,6 +981,7 @@ function fila(it, nomesHora){
   const t = document.createElement('time'); t.textContent = nomesHora ? HORA.format(new Date(it.quan)) : quan(it.quan);
   meta.append(t);
   if (teDubte(it)) { const d = document.createElement('span'); d.className = 'dubte'; d.textContent = 'dubte'; meta.append(d); }
+  if (it.lectura === 'pendent') { const l = document.createElement('span'); l.className = 'loc'; l.textContent = "l'estic llegint"; meta.append(l); }
   if (it.local) { const l = document.createElement('span'); l.className = 'loc'; l.textContent = 'al mòbil, pendent de pujar'; meta.append(l); }
   const p = document.createElement('span'); p.className = 't'; p.textContent = principal(it);
   cos.append(meta, p);
@@ -983,7 +1037,7 @@ function totes(){ return locals().concat(S.tot || S.items); }
 const PALLER = new WeakMap();
 function paller(it){
   let h = PALLER.get(it);
-  if (!h) { h = norm([it.text, it.titol, it.resum, it.nota, it.tema, it.etiquetes, it.categoria, it.queEs, it.tipus, it.estatIdea, domini(it.enllac)].join(' ')); PALLER.set(it, h); }
+  if (!h) { h = norm([it.text, it.titol, it.resum, it.contingut, it.autor, it.nota, it.tema, it.etiquetes, it.categoria, it.queEs, it.tipus, it.estatIdea, domini(it.enllac)].join(' ')); PALLER.set(it, h); }
   return h;
 }
 /* «pizza» ha de trobar «pizzes», i «receptes», «recepta»: busquem sense la terminació. */
@@ -1122,7 +1176,8 @@ $('fitxa').addEventListener('close', () => {
 });
 function fitxaAvis(t){ $('favis').hidden = !t; $('favis').textContent = t || ''; }
 function mostraFitxa(it){
-  const nova = !S.fitxa || S.fitxa.id !== it.id;
+  const nova = !S.fitxa || S.fitxa.id !== it.id || S.fitxaLect !== it.lectura;
+  S.fitxaLect = it.lectura;
   S.fitxa = it;
   const dt = new Date(it.quan);
   $('fmeta').textContent = '';
@@ -1133,12 +1188,13 @@ function mostraFitxa(it){
   const main = it.tipus === 'idea' ? (it.text || it.resum || 'Sense text') : (it.titol || it.text || it.resum || domini(it.enllac) || (it.tipus === 'captura' ? 'Captura de pantalla' : it.tipus === 'nota de veu' ? 'Nota de veu' : 'Sense text'));
   $('fitxah').textContent = main;
   $('fresum').hidden = !it.resum || it.resum === main;
-  if (!$('fresum').hidden) { $('fresum').textContent = ''; const b = document.createElement('b'); b.textContent = 'Resum de Claude'; $('fresum').append(b, it.resum); }
+  if (!$('fresum').hidden) { $('fresum').textContent = ''; const b = document.createElement('b'); b.textContent = it.lectura === 'llegida' ? 'Resum' : 'Resum de Claude'; $('fresum').append(b, it.resum); }
+  $('fcont').hidden = !it.contingut; $('fcontt').textContent = it.contingut || '';
   // la captura, la nota de veu i l'enllaç
   if (nova) {
     const fm = $('fmedia'); fm.textContent = '';
-    if (it.tipus === 'captura') {
-      const img = document.createElement('img'); img.alt = 'La captura que vas guardar';
+    if (it.tipus === 'captura' || (it.tipus === 'enllaç' && it.fitxer)) {
+      const img = document.createElement('img'); img.alt = it.tipus === 'captura' ? 'La captura que vas guardar' : 'La portada de la publicació';
       if (it.local && it.fitxer && it.fitxer.base64) img.src = 'data:' + it.fitxer.mime + ';base64,' + it.fitxer.base64;
       else if (!it.local) {
         miniatura(it.id).then(u => { if (!img.dataset.gran) img.src = u; }).catch(() => {});
@@ -1159,7 +1215,12 @@ function mostraFitxa(it){
     }
     const acc = $('facc'); acc.textContent = '';
     if (it.enllac) { const a = document.createElement('a'); a.className = 'main'; a.href = it.enllac; a.target = '_blank'; a.rel = 'noopener'; a.textContent = "Obre l'enllaç"; acc.append(a); }
-    if (it.fitxerUrl) { const a = document.createElement('a'); a.className = 'ghost'; a.href = it.fitxerUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Obre-la al Drive'; acc.append(a); }
+    if (it.enllac && !it.local && it.lectura && it.lectura !== 'pendent') {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = it.lectura === 'llegida' ? 'Torna-la a mirar' : 'Torna-ho a provar';
+      b.addEventListener('click', () => { llegeix(it.id, true); aplica(it.id, {lectura:'pendent'}); refresca(); S.vigila = setTimeout(carrega, 20000); });
+      acc.append(b);
+    }
+    if (it.fitxerUrl && it.tipus !== 'enllaç') { const a = document.createElement('a'); a.className = 'ghost'; a.href = it.fitxerUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Obre-la al Drive'; acc.append(a); }
     fitxaAvis('');
     $('fnota').value = it.nota || ''; $('fdesa').hidden = true; $('fdesat').textContent = '';
     $('fesborra').classList.remove('segur'); $('fesborra').textContent = it.local ? 'Treu-la del mòbil' : 'Esborra-la';
@@ -1175,7 +1236,11 @@ function mostraFitxa(it){
   if (it.local) peu.push('Encara és al mòbil: la pujaré al Drive quan hi hagi connexió.');
   else {
     if (DES_DE[it.origen]) peu.push('Guardada des de ' + DES_DE[it.origen] + '.');
-    peu.push(it.estat === 'endreçat' ? 'Claude ja l\'ha endreçada' + (it.queEs ? ' (' + it.queEs + ')' : '') + '.' : 'Claude l\'endreçarà demà al matí.');
+    if (it.autor) peu.push('Publicat per ' + it.autor + '.');
+    if (it.lectura === 'pendent') peu.push("Estic llegint la publicació: d'aquí a uns minuts hi sortirà el resum.");
+    else if (/^no/.test(it.lectura || '')) peu.push("No he pogut llegir la publicació (" + it.lectura.replace(/^no:?\s*/, '') + "). L'enllaç i el per què sí que hi són.");
+    if (it.lectura === 'llegida') peu.push('Publicació llegida i classificada' + (it.queEs ? ' (' + it.queEs + ')' : '') + '.');
+    else if (it.lectura !== 'pendent') peu.push(it.estat === 'endreçat' ? 'Claude ja l\'ha endreçada' + (it.queEs ? ' (' + it.queEs + ')' : '') + '.' : 'Claude l\'endreçarà demà al matí.');
     if (/\(deduït\)\s*$/.test(it.nota || '')) peu.push('El per què l\'ha deduït Claude: si no és així, canvia\'l.');
     const et = String(it.etiquetes || '').split(/\s*,\s*/).filter(x => x && x !== 'dubte');
     if (et.length) peu.push('Etiquetes: ' + et.join(', ') + '.');

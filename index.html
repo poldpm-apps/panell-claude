@@ -308,7 +308,7 @@ html:has(dialog[open]){overflow:hidden}
 const $ = id => document.getElementById(id);
 const BONA = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[^\/?\s]+\/exec\?clau=[\w-]+$/;
 const S = {state:'idle', bot:null, url:'', clau:'', text:'', rec:null, cd:null, mode:'idea', base:'', lastId:'', lastLocal:'', compId:'', compLocal:'', cat:'', items:[], fetT:0, pujant:false,
-           desti:'', baseDesti:'', forcat:'', last:'', llegeix:'', obrint:false,
+           desti:'', conversa:false, baseDesti:'', forcat:'', last:'', llegeix:'', obrint:false,
            tot:null, totH:0, total:null, estats:null, resum:null, fitxa:null};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -489,6 +489,7 @@ async function escolta(continua){
   aturaVeu(); avis('');
   S.base = continua ? (S.text || '').trim() : '';
   S.baseDesti = continua ? S.desti : '';
+  S.conversa = !!continua && S.conversa;
   cancelCount();
   if (!continua) { S.text = ''; S.forcat = ''; $('said').textContent = ''; }
   $('fet').hidden = true;
@@ -581,7 +582,7 @@ async function enten(blob){
   setTalk('idle');
   if (!d.text) { noSentit(); return; }
   const t = (S.base + ' ' + d.text).trim();
-  S.text = t; $('said').textContent = t;
+  S.text = t; S.conversa = S.conversa || !!d.conversa; $('said').textContent = t;
   decideix(t, S.base && S.baseDesti === 'feina' ? 'feina' : d.tipus);
 }
 
@@ -602,7 +603,7 @@ function decideix(t, tipus){
 function compte(t, d){
   if (S.cd) { clearTimeout(S.cd); S.cd = null; }
   S.desti = d;
-  $('countt').textContent = {idea:'Ho guardo com a idea…', nota:'Ho afegeixo com a per què…', feina:'Ho encarrego a Claude…'}[d] + ' Toca la corona per dir-ne més.';
+  $('countt').textContent = {idea:'Ho guardo com a idea…', nota:'Ho afegeixo com a per què…', feina: S.conversa ? 'Ho passo a la conversa…' : 'Ho encarrego a Claude…'}[d] + ' Toca la corona per dir-ne més.';
   $('gira').textContent = d === 'feina' ? (ambCompartit() ? 'És el per què' : 'És una idea') : 'Encarrega-ho a Claude';
   $('count').hidden = false;
   $('pista').textContent = d === 'feina' ? 'Una feina per a Claude' : d === 'nota' ? 'Per què ho guardes' : 'Una idea';
@@ -656,7 +657,7 @@ async function envia(t, d){
 async function encarrega(t){
   setTalk('busy');
   $('pista').textContent = "Ho passo a Claude…";
-  const k = 'l' + Date.now().toString(36), body = {accio:'encarrega', text:t, clauLocal:k};
+  const k = 'l' + Date.now().toString(36), body = {accio:'encarrega', text:t, clauLocal:k, conversa:!!S.conversa};
   try {
     await api(body);
     S.text = ''; $('said').textContent = '';
@@ -803,6 +804,7 @@ $('escriu').addEventListener('submit', async ev => {
   let d = null;
   try { d = await api({accio:'parla', text:t}); } catch (e) {}
   setTalk('idle');
+  S.conversa = !!(d && d.conversa);
   decideix(t, d ? d.tipus : 'idea');
 });
 

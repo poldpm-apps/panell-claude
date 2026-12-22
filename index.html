@@ -172,6 +172,14 @@ html:has(dialog[open]){overflow:hidden}
 .fresum{margin:-6px 0 0;color:var(--dim);font:400 17px/1.5 var(--serif);overflow-wrap:anywhere}
 .fresum b{font:500 14px var(--sans);color:var(--faint);display:block;margin-bottom:2px}
 .fcont{margin:0;font:400 17px/1.55 var(--serif);white-space:pre-line;overflow-wrap:anywhere}
+.feina{padding:14px 0;border-bottom:1px solid var(--line)}
+.feina p{margin:0}
+.feina .t{margin-top:4px;font:400 18px/1.4 var(--serif);overflow-wrap:anywhere}
+.feina .fr{margin-top:6px;color:var(--dim);font:400 17px/1.5 var(--serif);white-space:pre-line;overflow-wrap:anywhere}
+.feina .raccions{margin-top:4px;gap:4px 18px}
+.fe{color:var(--dim);font-weight:500}
+.fe[data-e="pregunta"],.fe[data-e="error"]{color:var(--wait)}
+.fe[data-e="treballant"],.fe[data-e="enviada"]{color:var(--ink)}
 .fmedia:empty{display:none}
 .fmedia img{display:block;max-width:100%;max-height:50vh;border-radius:12px;border:1px solid var(--line);background:#000}
 .fmedia audio{width:100%}
@@ -205,7 +213,7 @@ html:has(dialog[open]){overflow:hidden}
       <h1>XatiClaut</h1>
       <p class="estat" id="estat"><i></i><span id="estatt">Connectant…</span></p>
     </div>
-    <a class="ghost" id="converses" href="https://claude.ai/artifact/Rz8ZqewWMAuoAfq1aAuLS1" target="_blank" rel="noopener">Converses</a>
+    <a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a>
   </header>
 
   <div class="inici" id="vistaInici">
@@ -222,15 +230,15 @@ html:has(dialog[open]){overflow:hidden}
   </section>
 
   <section class="stage">
-    <div class="spark"><button id="talk" type="button" aria-label="Explica una idea"><canvas id="ring" aria-hidden="true"></canvas><span id="tstate"></span></button></div>
+    <div class="spark"><button id="talk" type="button" aria-label="Parla"><canvas id="ring" aria-hidden="true"></canvas><span id="tstate"></span></button></div>
     <div class="words">
-      <p class="pista" id="pista">Toca la corona i digues la idea. Per parlar amb les converses, comença per «vés a…».</p>
+      <p class="pista" id="pista">Toca la corona i digues què vols: una idea per guardar o una feina per a Claude.</p>
       <p class="said" id="said"></p>
-      <div class="count" id="count" hidden><span id="countt">Ho guardo…</span><button class="ghost" id="gira" type="button">Envia-ho a les converses</button><button class="ghost" id="cancel" type="button">Cancel·la</button><div class="bar"><i id="bar"></i></div></div>
+      <div class="count" id="count" hidden><span id="countt">Ho guardo…</span><button class="ghost" id="gira" type="button">Encarrega-ho a Claude</button><button class="ghost" id="cancel" type="button">Cancel·la</button><div class="bar"><i id="bar"></i></div></div>
       <div class="fet" id="fet" hidden aria-live="polite"><span id="fett"></span><button class="ghost" id="desfes" type="button">Desfés</button></div>
       <p class="avis" id="avis" hidden></p>
       <section class="ans" id="ans" hidden aria-live="polite">
-        <header><span>Resposta de les converses</span><button class="ghost" id="rep" type="button">Repeteix</button></header>
+        <header><span>Claude respon</span><button class="ghost" id="rep" type="button">Repeteix</button></header>
         <p id="anst"></p>
       </section>
       <section class="cfg" id="cfg" hidden>
@@ -242,12 +250,17 @@ html:has(dialog[open]){overflow:hidden}
         <ol><li>Toca el menú ⋮ del Chrome.</li><li>Tria <b>Afegeix a la pantalla d'inici</b> o <b>Instal·la l'aplicació</b>.</li><li>Toca <b>Instal·la</b>.</li></ol>
       </section>
       <form class="escriu" id="escriu" hidden>
-        <label for="txt">Escriu la idea o enganxa un enllaç</label>
+        <label for="txt">Escriu una idea o una feina, o enganxa un enllaç</label>
         <textarea id="txt" rows="3"></textarea>
-        <div><button class="main" type="submit">Guarda</button><button class="ghost" id="tanca" type="button">Tanca</button></div>
+        <div><button class="main" type="submit">Envia</button><button class="ghost" id="tanca" type="button">Tanca</button></div>
       </form>
-      <div class="mes" id="mes"><button class="ghost" id="enganxa" type="button">Enganxa un enllaç</button><button class="ghost" id="obreEscriu" type="button">Prefereixo escriure-la</button></div>
+      <div class="mes" id="mes"><button class="ghost" id="enganxa" type="button">Enganxa un enllaç</button><button class="ghost" id="obreEscriu" type="button">Prefereixo escriure-ho</button></div>
     </div>
+  </section>
+
+  <section class="llista" id="feines" hidden aria-labelledby="feinesh">
+    <header><h2 id="feinesh">Feines per a Claude</h2></header>
+    <ul class="coses" id="feinesl"></ul>
   </section>
 
   <section class="llista" id="llista" aria-labelledby="llistah">
@@ -295,7 +308,7 @@ html:has(dialog[open]){overflow:hidden}
 const $ = id => document.getElementById(id);
 const BONA = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[^\/?\s]+\/exec\?clau=[\w-]+$/;
 const S = {state:'idle', bot:null, url:'', clau:'', text:'', rec:null, cd:null, mode:'idea', base:'', lastId:'', lastLocal:'', compId:'', compLocal:'', cat:'', items:[], fetT:0, pujant:false,
-           desti:'', forcat:'', convFins:0, last:'', llegeix:'', pollT:0, pistaT:0, escolta:null,
+           desti:'', baseDesti:'', forcat:'', last:'', llegeix:'', obrint:false,
            tot:null, totH:0, total:null, estats:null, resum:null, fitxa:null};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -339,11 +352,15 @@ async function pujaCua(){
   if (S.pujant || !S.bot || !cua().length) return;
   S.pujant = true;
   try {
+    const salta = new Set();
     for (let i = 0; i < 60; i++) {
-      const x = cua()[0]; if (!x) break;
+      const x = cua().find(y => !salta.has(y.k)); if (!x) break;
       let d;
       try { d = await api(x.body); }
       catch (e) {
+        // Una gravació que ara no s'ha pogut entendre es queda per a la propera vegada. Una feina que no ha arribat ja surt a la llista amb el motiu.
+        if (e instanceof ErrServidor && x.body.accio === 'parla') { salta.add(x.k); continue; }
+        if (e instanceof ErrServidor && x.body.accio === 'encarrega') { desaCua(cua().filter(y => y.k !== x.k)); avis("No ho he pogut encarregar a Claude: " + e.message); continue; }
         // Si el Drive diu que no hi ha res a fer, ho traiem de la cua; si no hi ha connexió, ho tornem a provar després.
         if (e instanceof ErrServidor && /^(buit|No la trobo\.|No sé fer|Aquest estat no existeix)/.test(e.message)) { desaCua(cua().filter(y => y.k !== x.k)); continue; }
         break;
@@ -363,7 +380,7 @@ async function pujaCua(){
       if (d.id && S.lastLocal === x.k) { S.lastLocal = ''; S.lastId = d.id; }
     }
   } finally { S.pujant = false; }
-  carrega();
+  carrega(); carregaFeines();
 }
 
 /* Demana que es llegeixi la publicació ara mateix. No cal esperar-ho: si l'app es tanca, el Drive hi torna sol. */
@@ -463,72 +480,133 @@ async function carrega(){
   pinta();
 }
 
-/* ---------- escoltar ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function escolta(continua){
-  if (!SR) { avis("Aquest navegador no em deixa escoltar. Obre XatiClaut amb el Chrome, o toca «Prefereixo escriure-la»."); return; }
+/* ---------- escoltar: es grava la veu i Gemini la passa a text ---------- */
+const VEU = {silenci:2200, sensRes:8000, maxim:120000};
+async function escolta(continua){
+  if (S.obrint) return;
   if (!S.bot) { $('cfg').hidden = false; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { avis("Aquest navegador no em deixa escoltar. Obre XatiClaut amb el Chrome, o toca «Prefereixo escriure-ho»."); return; }
   aturaVeu(); avis('');
   S.base = continua ? (S.text || '').trim() : '';
+  S.baseDesti = continua ? S.desti : '';
   cancelCount();
-  if (!continua) { S.text = ''; S.forcat = ''; $('said').textContent = ''; pista(); }
+  if (!continua) { S.text = ''; S.forcat = ''; $('said').textContent = ''; }
   $('fet').hidden = true;
-  const r = S.rec = new SR();
-  r.lang = 'ca-ES'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  let error = '', dit = '';
-  r.onresult = ev => {
-    let tot = '';
-    for (let i = 0; i < ev.results.length; i++) tot += ev.results[i][0].transcript;
-    dit = tot.trim();
-    $('said').textContent = (S.base + ' ' + dit).trim();
-    R.energy = Math.min(1, R.energy + .5);
+  S.obrint = true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, so = null;
+  try {
+    ctx = new AC();
+    so = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+    if (ctx.state === 'suspended') await Promise.race([ctx.resume(), new Promise(z => setTimeout(z, 600))]);
+  } catch (e) {
+    S.obrint = false; if (ctx) ctx.close().catch(() => {});
+    if (so) so.getTracks().forEach(t => t.stop());
+    avis(e && e.name === 'NotAllowedError' ? "Cal que em donis permís per al micròfon: toca el cadenat de la barra d'adreces, després Permisos, i activa el Micròfon."
+      : e && e.name === 'NotFoundError' ? 'No trobo cap micròfon en aquest aparell.' : "No he pogut obrir el micròfon. Mira que cap altra app no l'estigui fent servir.");
+    return;
+  }
+  S.obrint = false;
+  const an = ctx.createAnalyser(); an.fftSize = 1024;
+  ctx.createMediaStreamSource(so).connect(an);
+  const mr = new MediaRecorder(so), trossos = [], mostra = new Float32Array(an.fftSize);
+  const g = S.rec = {mr, parla:false, tocat:false, t0:performance.now(), veu:0, terra:1};
+  if (ctx.state !== 'running') g.sord = g.parla = true;   // sense mesurador de so: acaba quan toques la corona
+  mr.ondataavailable = e => { if (e.data && e.data.size) trossos.push(e.data); };
+  mr.onstop = async () => {
+    clearInterval(g.iv); so.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {}); alliberaPantalla();
+    if (S.rec !== g) return;
+    S.rec = null;
+    if (!g.parla && !g.tocat) { noSentit(); return; }
+    await enten(new Blob(trossos, {type: mr.mimeType || 'audio/webm'}));
   };
-  r.onerror = ev => { error = ev.error; };
-  r.onend = () => {
-    if (S.rec !== r) return;
-    S.rec = null; alliberaPantalla();
-    if (S.state === 'listening') setTalk('idle');
-    const t = (S.base + ' ' + dit).trim();
-    if (dit) { S.text = t; $('said').textContent = t; decideix(t); return; }
-    if (S.base) { S.text = S.base; decideix(S.base); return; }
-    if (error === 'not-allowed' || error === 'service-not-allowed') avis("Cal que em donis permís per al micròfon: toca el cadenat de la barra d'adreces, després Permisos, i activa el Micròfon.");
-    else if (error === 'network') avis("Per entendre't necessito internet. Si no en tens, toca «Prefereixo escriure-la».");
-    else if (error !== 'aborted') $('pista').textContent = "No t'he sentit. Toca la corona i torna-ho a provar.";
-  };
-  try { r.start(); setTalk('listening'); mantePantalla(); }
-  catch (e) { S.rec = null; setTalk('idle'); }
+  // Quan calles, s'acaba sol. El llindar s'adapta al soroll que hi hagi (la bici, el ventilador…).
+  g.iv = setInterval(() => {
+    an.getFloatTimeDomainData(mostra);
+    let q = 0; for (let i = 0; i < mostra.length; i++) q += mostra[i] * mostra[i];
+    const v = Math.sqrt(q / mostra.length), ara = performance.now();
+    g.terra = Math.min(v, g.terra * 1.012 + 1e-5);
+    if (v > Math.max(.012, g.terra * 2.6)) { g.parla = true; g.veu = ara; R.energy = Math.min(1, Math.max(R.energy, v * 9)); }
+    if ((g.parla && !g.sord && ara - g.veu > VEU.silenci) || (!g.parla && ara - g.t0 > VEU.sensRes) || ara - g.t0 > VEU.maxim) paraEscoltar(true);
+  }, 70);
+  mr.start(500);
+  setTalk('listening'); mantePantalla();
+  $('pista').textContent = 'Parla. Quan callis, ja ho enviaré. També pots tornar a tocar la corona.';
 }
-function paraEscoltar(){ if (S.rec) { try { S.rec.stop(); } catch (e) {} } }
+function paraEscoltar(sol){
+  const g = S.rec; if (!g || g.mr.state === 'inactive') return;
+  g.tocat = !sol; clearInterval(g.iv);
+  setTalk('busy'); $('pista').textContent = 'Un moment, ho estic entenent…';
+  g.mr.stop();
+}
+function noSentit(){
+  setTalk('idle');
+  if (S.base) { S.text = S.base; compte(S.base, S.forcat || S.baseDesti || 'idea'); return; }
+  $('pista').textContent = "No t'he sentit. Toca la corona i torna-ho a provar.";
+}
+/* La gravació, en un format que Gemini entén sempre: WAV, mono, 16 kHz. */
+async function aWav(blob){
+  const oc = new OfflineAudioContext(1, 1, 16000);
+  const au = await oc.decodeAudioData(await blob.arrayBuffer());
+  const n = au.length, c = au.numberOfChannels, d = new DataView(new ArrayBuffer(44 + n * 2));
+  const txt = (o, s) => { for (let i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); };
+  txt(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); txt(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, 16000, true); d.setUint32(28, 32000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); txt(36, 'data'); d.setUint32(40, n * 2, true);
+  const canals = []; for (let k = 0; k < c; k++) canals.push(au.getChannelData(k));
+  for (let i = 0; i < n; i++) { let v = 0; for (let k = 0; k < c; k++) v += canals[k][i]; v = Math.max(-1, Math.min(1, v / c)); d.setInt16(44 + i * 2, v * 32767, true); }
+  return new Blob([d.buffer], {type:'audio/wav'});
+}
+async function enten(blob){
+  setTalk('busy');
+  let audio;
+  try { audio = {base64: await base64(await aWav(blob)), mime:'audio/wav'}; }
+  catch (e) { noSentit(); return; }
+  const mode = ambCompartit() ? 'nota' : '';
+  let d;
+  try { d = await api({accio:'parla', audio, mode}); }
+  catch (e) {
+    setTalk('idle');
+    if (e instanceof ErrServidor) {
+      if (/^No sé fer/.test(e.message)) avis('Per parlar amb la corona falta posar el codi nou al Drive.');
+      else avis("No t'he pogut entendre: " + e.message + '. Torna-ho a provar.');
+      if (S.base) { S.text = S.base; compte(S.base, S.forcat || S.baseDesti || 'idea'); } else pista();
+      return;
+    }
+    const k = 'l' + Date.now().toString(36);
+    if (!mode && !S.base && desaCua(cua().concat([{k, quan:Date.now(), body:{accio:'parla', audio, directe:true, clauLocal:k}}]))) {
+      fet("Sense connexió: t'he gravat i ho enviaré quan n'hi hagi.", true, k); diu('Sense connexió. Ho enviaré després.'); pista();
+    } else { avis('Sense connexió: no ho he pogut enviar. Torna-ho a provar quan en tinguis.'); if (S.base) { S.text = S.base; $('said').textContent = S.base; } }
+    return;
+  }
+  setTalk('idle');
+  if (!d.text) { noSentit(); return; }
+  const t = (S.base + ' ' + d.text).trim();
+  S.text = t; $('said').textContent = t;
+  decideix(t, S.base && S.baseDesti === 'feina' ? 'feina' : d.tipus);
+}
 
 /* ---------- què fer amb el que has dit ---------- */
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
-/* Què vol dir: una idea (al segon cervell), el per què del que has compartit, o un encàrrec per a les converses. */
-const CONVERSA = /^(?:(?:xaticlaut|claude)\s+)?(?:ves a|ves cap a|digues a|digues li a|pregunta a|pregunta li a|demana a|demana li a|obre la conversa|a la conversa|que tinc pendent|que hi ha pendent|quines converses|com van les converses)\b/;
 const ambCompartit = () => S.mode === 'nota' && !!(S.compId || S.compLocal);
-function desti(t){
-  if (CONVERSA.test(norm(t))) return 'conv';
-  if (ambCompartit()) return 'nota';
-  if (Date.now() < S.convFins) return 'conv';      // fa poc que parles amb les converses: la resposta també hi va
-  return 'idea';
-}
-function decideix(t){
+function decideix(t, tipus){
   const n = norm(t);
-  if (/^(cancela|cancel la|esborra|res|deixa ho)$/.test(n)) { S.text = ''; $('said').textContent = ''; pista(); return; }
+  if (/^(cancel la|cancel la ho|cancela|cancela ho|res|deixa ho|deixa ho correr)$/.test(n)) { S.text = ''; $('said').textContent = ''; pista(); return; }
   if (/^(repeteix|repeteix ho|torna ho a dir|que has dit)$/.test(n)) {
-    S.text = ''; $('said').textContent = '';
-    if (S.last) diu(S.last); else $('pista').textContent = 'Encara no tinc cap resposta de les converses.';
+    S.text = ''; $('said').textContent = ''; pista();
+    if (S.last) diu(S.last); else $('pista').textContent = 'Encara no tinc cap resposta de Claude.';
     return;
   }
-  compte(t, S.forcat || desti(t));
+  compte(t, S.forcat || (tipus === 'feina' ? 'feina' : ambCompartit() ? 'nota' : 'idea'));
 }
 /* Uns segons per afegir-hi més (tocant la corona), per canviar on va o per cancel·lar-ho. */
 function compte(t, d){
   if (S.cd) { clearTimeout(S.cd); S.cd = null; }
   S.desti = d;
-  $('countt').textContent = {idea:'Ho guardo com a idea…', nota:'Ho afegeixo com a per què…', conv:'Ho envio a les converses…'}[d] + ' Toca la corona per dir-ne més.';
-  $('gira').textContent = d === 'conv' ? (ambCompartit() ? 'És el per què' : 'És una idea') : 'Envia-ho a les converses';
+  $('countt').textContent = {idea:'Ho guardo com a idea…', nota:'Ho afegeixo com a per què…', feina:'Ho encarrego a Claude…'}[d] + ' Toca la corona per dir-ne més.';
+  $('gira').textContent = d === 'feina' ? (ambCompartit() ? 'És el per què' : 'És una idea') : 'Encarrega-ho a Claude';
   $('count').hidden = false;
-  const bar = $('bar'), ms = 3000, t0 = performance.now();
+  $('pista').textContent = d === 'feina' ? 'Una feina per a Claude' : d === 'nota' ? 'Per què ho guardes' : 'Una idea';
+  const bar = $('bar'), ms = 3500, t0 = performance.now();
   bar.style.transform = 'scaleX(1)';
   const pas = now => { if (!S.cd) return; const k = Math.max(0, 1 - (now - t0) / ms); bar.style.transform = 'scaleX(' + k + ')'; if (k > 0) requestAnimationFrame(pas); };
   S.cd = setTimeout(() => { S.cd = null; $('count').hidden = true; envia(t, d); }, ms);
@@ -536,15 +614,14 @@ function compte(t, d){
 }
 $('gira').addEventListener('click', () => {
   if (!S.cd || !S.text) return;
-  S.forcat = S.desti === 'conv' ? (ambCompartit() ? 'nota' : 'idea') : 'conv';
+  S.forcat = S.desti === 'feina' ? (ambCompartit() ? 'nota' : 'idea') : 'feina';
   compte(S.text, S.forcat);
 });
 function cancelCount(){ if (S.cd) { clearTimeout(S.cd); S.cd = null; } $('count').hidden = true; if (S.llegeix) setTimeout(llegeixPendent, 400); }
-$('cancel').addEventListener('click', () => { cancelCount(); S.text = ''; $('said').textContent = ''; $('pista').textContent = S.desti === 'conv' ? "D'acord, no ho envio." : "D'acord, no ho guardo."; });
+$('cancel').addEventListener('click', () => { cancelCount(); S.text = ''; $('said').textContent = ''; $('pista').textContent = S.desti === 'feina' ? "D'acord, no ho encarrego." : "D'acord, no ho guardo."; });
 
 async function envia(t, d){
-  d = d || desti(t);
-  if (d === 'conv') return enviaConverses(t);
+  if (d === 'feina') return encarrega(t);
   setTalk('busy');
   if (d === 'nota') {
     try {
@@ -575,84 +652,76 @@ async function envia(t, d){
   }
 }
 
-/* ---------- les converses (la Centraleta) ---------- */
-function espera(){ try { return JSON.parse(localStorage.getItem('xc.espera') || 'null'); } catch (e) { return null; } }
-function desaEspera(e){ try { if (e) localStorage.setItem('xc.espera', JSON.stringify(e)); else localStorage.removeItem('xc.espera'); } catch (x) {} }
-function contextConv(){
-  S.convFins = Date.now() + 5 * 60e3;
-  clearTimeout(S.pistaT); S.pistaT = setTimeout(() => { if (S.state === 'idle' && !S.cd) pista(); }, 5 * 60e3 + 500);
-}
-async function enviaConverses(t){
+/* ---------- les feines que encarregues a Claude ---------- */
+async function encarrega(t){
   setTalk('busy');
-  $('pista').textContent = 'Enviant a les converses…';
+  $('pista').textContent = "Ho passo a Claude…";
+  const k = 'l' + Date.now().toString(36), body = {accio:'encarrega', text:t, clauLocal:k};
   try {
-    const d = await api({veu:1, text:t});
+    await api(body);
     S.text = ''; $('said').textContent = '';
-    const e = espera();
-    desaEspera({des: e && Date.now() < e.fins ? e.des : (d.ara || Date.now()) - 1, enviat: Date.now(), fins: Date.now() + 2 * 3600e3});
-    contextConv();
-    fet('Enviat a les converses: ' + t, false, '');
-    S.escolta = !!d.escolta;
-    if (d.escolta) { $('pista').textContent = 'Enviat. Quan responguin, t\'ho llegiré.'; diu('Enviat.'); }
-    else if (despertant()) {
-      $('pista').textContent = "Enviat. Les converses s'estan despertant: tarden un parell de minuts. Ja ho tenen guardat i, quan responguin, t'ho llegiré.";
-      diu("Enviat. S'estan despertant. Quan responguin, t'ho llegiré.");
-    } else {
-      $('pista').textContent = "Ho he deixat a les converses, però ara estan adormides. Per despertar-les, toca «Converses» i la corona: tarden un parell de minuts. Quan responguin, t'ho llegiré.";
-      diu("Ho he enviat, però les converses estan adormides. Desperta-les des de Converses.");
-    }
-    escoltaRespostes();
+    fet('Encarregat a Claude: ' + t, false, '');
+    $('pista').textContent = "Claude ja ho té. Quan respongui, t'ho llegiré.";
+    diu("Fet. Claude ja s'hi posa.");
+    mantePantalla();
+    carregaFeines();
   } catch (e) {
     setTalk('idle');
-    avis(e instanceof ErrServidor ? "No l'he pogut enviar a les converses: " + e.message : "No l'he pogut enviar a les converses. Mira que tinguis internet i torna-ho a provar.");
+    if (e instanceof ErrServidor) { avis("No li ho he pogut encarregar: " + e.message); pista(); carregaFeines(); return; }
+    if (desaCua(cua().concat([{k, quan:Date.now(), body}]))) {
+      S.text = ''; $('said').textContent = '';
+      fet("Sense connexió: ho encarregaré a Claude quan n'hi hagi.", true, k); diu('Sense connexió. Li ho passaré després.'); pista();
+    } else avis('Sense connexió: no ho he pogut encarregar.');
   }
 }
-async function escoltaRespostes(){
-  clearTimeout(S.pollT);
-  const e = espera();
-  if (!e || !S.bot) return;
-  if (Date.now() > e.fins) { desaEspera(null); return; }
-  if (document.hidden) return;                       // en tornar a l'app es reprèn
-  try {
-    const r = await fetch(S.url + '?accio=respostes&clau=' + encodeURIComponent(S.clau) + '&des=' + e.des, {cache:'no-store'});
-    const d = await r.json();
-    if (d.escolta && S.escolta === false && S.state === 'idle' && !S.cd && !noves0(d, e)) $('pista').textContent = 'Les converses ja estan despertes.';
-    S.escolta = !!d.escolta;
-    const noves = (d.respostes || []).filter(x => x.h > e.des);
-    if (noves.length) {
-      e.des = Math.max.apply(null, noves.map(x => x.h)); desaEspera(e);
-      resposta(noves.map(x => x.t).join('\n\n'));
-    }
-  } catch (x) {}
-  S.pollT = setTimeout(escoltaRespostes, Date.now() - e.enviat < 6 * 60e3 ? 3000 : 20000);
+const FE = {llista:null, t:0, fins:0};
+const NOM_FEINA = {enviada:'Arribant a Claude', treballant:'Hi treballa', feta:'Feta', pregunta:'Et pregunta', error:'No ha anat bé'};
+const viva = f => (f.estat === 'enviada' || f.estat === 'treballant') && Date.now() - Date.parse(f.quan) < 3 * 3600e3;
+async function carregaFeines(){
+  clearTimeout(FE.t);
+  if (!S.bot || document.hidden) return;
+  let d;
+  try { d = await consulta('accio=feines&n=8'); }
+  catch (e) { if (!(e instanceof ErrServidor) && FE.llista && FE.llista.some(viva)) FE.t = setTimeout(carregaFeines, 15000); return; }
+  const abans = FE.llista; FE.llista = d.feines || [];
+  // El que ha canviat mentre tenies l'app oberta, t'ho llegeix.
+  if (abans) for (const f of FE.llista.slice().reverse()) {
+    const v = abans.find(x => x.id === f.id);
+    if (f.resposta && (!v || v.resposta !== f.resposta || v.estat !== f.estat) && f.estat !== 'error') resposta(f.resposta, f.estat);
+  }
+  const ult = FE.llista.find(f => f.resposta && f.estat !== 'error'); if (ult) S.last = S.last || ult.resposta;
+  pintaFeines();
+  const vives = FE.llista.filter(viva);
+  if (vives.length) FE.t = setTimeout(carregaFeines, vives.some(f => Date.now() - Date.parse(f.act) < 5 * 60e3) ? 5000 : 20000);
+  else if (!S.rec) alliberaPantalla();
 }
-const noves0 = (d, e) => (d.respostes || []).some(x => x.h > e.des);
-/* Fa poc que has tocat la corona a XatiClaut de Claude, que és el que les desperta. */
-function despertant(){ let t = 0; try { t = Number(localStorage.getItem('xc.desperta') || 0); } catch (e) {} return Date.now() - t < 6 * 60e3; }
-/* Vens de «Converses»: les converses es desperten. Mirem si ja escolten i t'avisem quan ho facin. */
-async function venDeConverses(){
-  try { localStorage.setItem('xc.desperta', String(Date.now())); } catch (e) {}
-  contextConv();
-  $('pista').textContent = "Toca la corona i parla: ho enviaré a les converses.";
-  if (!S.bot) return;
-  try {
-    const r = await fetch(S.url + '?accio=respostes&clau=' + encodeURIComponent(S.clau) + '&des=' + Date.now(), {cache:'no-store'});
-    const d = await r.json();
-    S.escolta = !!d.escolta;
-    if (!d.escolta && S.state === 'idle' && !S.cd) $('pista').textContent = "Les converses s'estan despertant: tarden un parell de minuts. Ja pots parlar; ho rebran quan es despertin.";
-    const e = espera();
-    if (!e || Date.now() > e.fins) desaEspera({des:(d.ara || Date.now()) - 1, enviat:Date.now(), fins:Date.now() + 2 * 3600e3});
-    escoltaRespostes();
-  } catch (x) {}
+function pintaFeines(){
+  const ul = $('feinesl'), l = (FE.llista || []).filter((f, i) => i < 5 && (viva(f) || Date.now() - Date.parse(f.act) < 3 * 864e5));
+  $('feines').hidden = !l.length; ul.textContent = '';
+  for (const f of l) {
+    const li = document.createElement('li'); li.className = 'feina';
+    const m = document.createElement('p'); m.className = 'meta';
+    const vella = !viva(f) && (f.estat === 'enviada' || f.estat === 'treballant');
+    const e = document.createElement('span'); e.className = 'fe'; e.dataset.e = vella ? 'error' : f.estat; e.textContent = vella ? 'Sense resposta' : NOM_FEINA[f.estat] || f.estat;
+    const t = document.createElement('time'); t.textContent = quan(f.quan); m.append(e, t);
+    const q = document.createElement('p'); q.className = 't'; q.textContent = f.dit; li.append(m, q);
+    if (f.resposta) { const r = document.createElement('p'); r.className = 'fr'; r.textContent = f.resposta; li.append(r); }
+    const ac = document.createElement('div'); ac.className = 'raccions';
+    const bt = (n, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'enllac'; b.textContent = n; b.addEventListener('click', fn); ac.append(b); };
+    if (f.resposta && f.estat !== 'error') bt("Llegeix-m'ho", () => { aturaVeu(); diu(f.resposta); });
+    if (f.estat === 'error' || vella) bt('Torna-ho a encarregar', () => { avis(''); encarrega(f.dit); });
+    if (/^session_\w+$/.test(f.sessio)) { const a = document.createElement('a'); a.className = 'enllac'; a.href = 'https://claude.ai/code/' + f.sessio; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Obre la conversa'; ac.append(a); }
+    if (ac.children.length) li.append(ac);
+    ul.append(li);
+  }
 }
-function resposta(t){
+function resposta(t, estat){
   S.last = t;
   $('ans').hidden = false; $('anst').textContent = t;
-  contextConv();
-  if (S.state === 'idle' && !S.cd) { pista(); diu(t); }
-  else S.llegeix = t;                                // ara t'està escoltant: la llegeix quan acabi
+  if (S.state === 'idle' && !S.cd) { $('pista').textContent = estat === 'pregunta' ? 'Claude et pregunta. Toca la corona i contesta-li.' : 'Claude ha respost.'; diu(t); }
+  else S.llegeix = t;                                // ara t'està escoltant o encara parla: la llegeix quan acabi
 }
-$('rep').addEventListener('click', () => { if (S.last) diu(S.last); });
+$('rep').addEventListener('click', () => { if (S.last) { aturaVeu(); diu(S.last); } });
 
 function fet(t, local, id){
   $('fett').textContent = t;
@@ -683,8 +752,7 @@ $('desfes').addEventListener('click', async () => {
 });
 function pista(){
   $('pista').textContent = ambCompartit() ? 'Si vols, toca la corona i digues per què el guardes.'
-    : Date.now() < S.convFins ? 'Toca la corona per respondre: ho enviaré a les converses.'
-    : 'Toca la corona i digues la idea. Per parlar amb les converses, comença per «vés a…».';
+    : 'Toca la corona i digues què vols: una idea per guardar o una feina per a Claude.';
 }
 function treuCompartit(){ S.compId = ''; S.compLocal = ''; S.cat = ''; S.mode = 'idea'; $('comp').hidden = true; $('perq').hidden = true; pista(); }
 
@@ -728,8 +796,14 @@ $('escriu').addEventListener('submit', async ev => {
   avis('');
   // Un enllaç enganxat a la casella és com si l'haguessis compartit.
   if (/^https?:\/\/\S+$/.test(t)) { $('txt').value = ''; $('escriu').hidden = true; $('mes').hidden = false; repCompartit({titol:'', text:t, enllac:t, blob:null, nom:''}); return; }
-  await envia(t);
-  if ($('avis').hidden) $('txt').value = '';
+  if (S.cd || S.state === 'busy') return;
+  $('txt').value = ''; S.text = t; S.forcat = ''; $('said').textContent = t;
+  if (ambCompartit()) { envia(t, 'nota'); return; }
+  setTalk('busy');
+  let d = null;
+  try { d = await api({accio:'parla', text:t}); } catch (e) {}
+  setTalk('idle');
+  decideix(t, d ? d.tipus : 'idea');
 });
 
 /* ---------- el que arriba de «Compartir → XatiClaut» ---------- */
@@ -806,7 +880,7 @@ $('enganxa').addEventListener('click', async () => {
   try { t = (await navigator.clipboard.readText()).trim(); } catch (e) {}
   if (ENLLAC.test(t)) { repCompartit({titol:'', text:t, enllac:'', blob:null, nom:''}); return; }
   $('escriu').hidden = false; $('mes').hidden = true; $('txt').focus();
-  $('pista').textContent = t ? "El que tens copiat no és cap enllaç. Copia'l i torna-ho a provar, o enganxa'l aquí." : "Enganxa l'enllaç aquí i toca «Guarda».";
+  $('pista').textContent = t ? "El que tens copiat no és cap enllaç. Copia'l i torna-ho a provar, o enganxa'l aquí." : "Enganxa l'enllaç aquí i toca «Envia».";
 });
 
 /* ---------- parlar ---------- */
@@ -854,9 +928,6 @@ $('talk').addEventListener('click', () => {
   escolta(!!S.cd);
 });
 function avis(t){ $('avis').hidden = !t; $('avis').textContent = t; }
-$('converses').addEventListener('click', e => {
-  if (window.opener) { e.preventDefault(); aturaVeu(); window.close(); setTimeout(() => { location.href = $('converses').href; }, 300); }
-});
 
 const R = {cv:$('ring'), n:90, len:new Float32Array(90), ph:[], energy:0, size:0, raf:0};
 for (let i = 0; i < R.n; i++) R.ph.push([Math.random() * 6.28, Math.random() * 6.28, .7 + Math.random() * .6]);
@@ -1346,18 +1417,16 @@ $('resumAmaga').addEventListener('click', () => {
 });
 
 /* ---------- arrencada ---------- */
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); escoltaRespostes(); if (!$('vistaCervell').hidden) carregaTot(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); carregaFeines(); if (!$('vistaCervell').hidden) carregaTot(); } });
 addEventListener('online', pujaCua);
 ringSize(); setTalk('idle');
 const q = new URLSearchParams(location.search);
 if (/instal/.test(decodeURIComponent(location.search))) $('instal').hidden = false;
 try { S.resum = JSON.parse(localStorage.getItem('xc.resum') || 'null'); } catch (e) {}
 const connectat = llegeixConfig();
-if (connectat) { setEstat(null, 'Connectant…'); carrega(); pujaCua(); escoltaRespostes(); }
+if (connectat) { setEstat(null, 'Connectant…'); carrega(); pujaCua(); carregaFeines(); }
 else { $('cfg').hidden = false; setEstat(false, 'Sense connectar'); }
 pinta(); pintaResum();
-// Vens de «Converses» (has tocat la corona a XatiClaut de Claude): el que diguis anirà a les converses.
-if (q.get('a') === 'converses') venDeConverses();
 if (q.has('comparteix')) compartit().catch(() => {});
 else if (q.has('parla') && connectat) setTimeout(() => escolta(false), 250);
 if (q.get('a') === 'cervell') history.replaceState(null, '', location.pathname + '#cervell');

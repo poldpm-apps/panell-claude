@@ -375,6 +375,7 @@ async function pujaCua(){
         if (nova) resta.push({k:x.k + 'n', quan:Date.now(), body:{accio:'nota', id:d.id, nota:nova}});
       }
       desaCua(resta);
+      if (d.tipus === 'fet' && d.idea) { aplica(d.idea.id, {estatIdea:'fet'}); desaTot(); fet('Idea marcada com a feta: ' + d.idea.nom, false, d.idea.id); S.desfesIdea = {id:d.idea.id, estatIdea:d.idea.estatIdea || ''}; }
       if (ara && d.id && d.tipus === 'enllaç' && x.body.accio === 'guarda') llegeix(d.id);
       if (d.id && S.compLocal === x.k) { S.compLocal = ''; S.compId = d.id; }
       if (d.id && S.lastLocal === x.k) { S.lastLocal = ''; S.lastId = d.id; }
@@ -447,8 +448,8 @@ function locals(){
 }
 function pinta(){
   const ul = $('items'); ul.textContent = '';
-  const tots = locals().concat(S.items).slice(0, 12);
-  $('buida').hidden = tots.length > 0;
+  const tots = locals().concat(S.items.filter(it => !ideaFeta(it))).slice(0, 12);
+  $('buida').hidden = tots.length > 0 || S.items.length > 0;
   for (const it of tots) ul.append(fila(it));
   const n = S.total != null ? S.total + locals().length : null;
   $('veureTot').textContent = n ? 'Veure-ho tot (' + n + ')' : 'Veure-ho tot';
@@ -490,6 +491,7 @@ async function escolta(continua){
   S.base = continua ? (S.text || '').trim() : '';
   S.baseDesti = continua ? S.desti : '';
   S.conversa = !!continua && S.conversa;
+  if (!continua) S.idea = null;
   cancelCount();
   if (!continua) { S.text = ''; S.forcat = ''; $('said').textContent = ''; }
   $('fet').hidden = true;
@@ -582,8 +584,8 @@ async function enten(blob){
   setTalk('idle');
   if (!d.text) { noSentit(); return; }
   const t = (S.base + ' ' + d.text).trim();
-  S.text = t; S.conversa = S.conversa || !!d.conversa; $('said').textContent = t;
-  decideix(t, S.base && S.baseDesti === 'feina' ? 'feina' : d.tipus);
+  S.text = t; S.conversa = S.conversa || !!d.conversa; S.idea = d.idea || S.idea; $('said').textContent = t;
+  decideix(t, S.base && (S.baseDesti === 'feina' || S.baseDesti === 'fet' && d.tipus !== 'feina') ? S.baseDesti : d.tipus);
 }
 
 /* ---------- què fer amb el que has dit ---------- */
@@ -597,17 +599,18 @@ function decideix(t, tipus){
     if (S.last) diu(S.last); else $('pista').textContent = 'Encara no tinc cap resposta de Claude.';
     return;
   }
-  compte(t, S.forcat || (tipus === 'feina' ? 'feina' : ambCompartit() ? 'nota' : 'idea'));
+  compte(t, S.forcat || (tipus === 'feina' ? 'feina' : tipus === 'fet' && !ambCompartit() ? 'fet' : ambCompartit() ? 'nota' : 'idea'));
 }
 /* Uns segons per afegir-hi més (tocant la corona), per canviar on va o per cancel·lar-ho. */
-function compte(t, d){
+function compte(t, d, ms = 3500){
   if (S.cd) { clearTimeout(S.cd); S.cd = null; }
   S.desti = d;
-  $('countt').textContent = {idea:'Ho guardo com a idea…', nota:'Ho afegeixo com a per què…', feina: S.conversa ? 'Ho passo a la conversa…' : 'Ho encarrego a Claude…'}[d] + ' Toca la corona per dir-ne més.';
+  $('countt').textContent = {idea:'Ho guardo com a idea…', nota:'Ho afegeixo com a per què…', fet:'Marco la idea com a feta…', feina: S.conversa ? 'Ho passo a la conversa…' : 'Ho encarrego a Claude…'}[d]
+    + (S.idea && (d === 'feina' || d === 'fet') ? ' Idea: «' + S.idea.nom + '».' : '') + ' Toca la corona per dir-ne més.';
   $('gira').textContent = d === 'feina' ? (ambCompartit() ? 'És el per què' : 'És una idea') : 'Encarrega-ho a Claude';
   $('count').hidden = false;
-  $('pista').textContent = d === 'feina' ? 'Una feina per a Claude' : d === 'nota' ? 'Per què ho guardes' : 'Una idea';
-  const bar = $('bar'), ms = 3500, t0 = performance.now();
+  $('pista').textContent = d === 'fet' ? 'Una idea feta' : d === 'feina' ? 'Una feina per a Claude' : d === 'nota' ? 'Per què ho guardes' : 'Una idea';
+  const bar = $('bar'), t0 = performance.now();
   bar.style.transform = 'scaleX(1)';
   const pas = now => { if (!S.cd) return; const k = Math.max(0, 1 - (now - t0) / ms); bar.style.transform = 'scaleX(' + k + ')'; if (k > 0) requestAnimationFrame(pas); };
   S.cd = setTimeout(() => { S.cd = null; $('count').hidden = true; envia(t, d); }, ms);
@@ -622,7 +625,8 @@ function cancelCount(){ if (S.cd) { clearTimeout(S.cd); S.cd = null; } $('count'
 $('cancel').addEventListener('click', () => { cancelCount(); S.text = ''; $('said').textContent = ''; $('pista').textContent = S.desti === 'feina' ? "D'acord, no ho encarrego." : "D'acord, no ho guardo."; });
 
 async function envia(t, d){
-  if (d === 'feina') return encarrega(t);
+  if (d === 'feina') return encarrega(t, S.idea);
+  if (d === 'fet') return marcaFeta(S.idea);
   setTalk('busy');
   if (d === 'nota') {
     try {
@@ -653,13 +657,52 @@ async function envia(t, d){
   }
 }
 
+/* ---------- les idees que ja tens guardades ---------- */
+/* Des de la fitxa: torna a la corona i t'hi deixa afegir el que vulguis abans d'encarregar-ho. */
+function treballaIdea(it){
+  if (S.rec || S.state === 'busy') return;
+  if (S.cd) cancelCount();
+  aturaVeu(); avis('');
+  S.fitxaPush = false; S.cervellPush = false;
+  history.replaceState(null, '', location.pathname + location.search); ruta();
+  scrollTo(0, 0);
+  if (ambCompartit()) treuCompartit();
+  S.idea = {id:it.id, nom:nomIdea(it), estatIdea:it.estatIdea || ''};
+  S.conversa = false; S.forcat = ''; S.text = 'Treballem amb la meva idea «' + nomIdea(it) + '».';
+  $('said').textContent = S.text;
+  compte(S.text, 'feina', 6000);
+}
+async function marcaFeta(idea){
+  if (!idea) {
+    S.text = ''; pista();
+    avis('No sé quina idea dius que ja està feta. Torna-m\'ho a dir amb el nom, o obre-la a «Veure-ho tot» i toca «Fet».');
+    diu('No sé quina idea vols dir.');
+    return;
+  }
+  setTalk('busy');
+  const abans = idea.estatIdea || '', k = 'e' + Date.now().toString(36), body = {accio:'edita', id:idea.id, estatIdea:'fet'};
+  let local = '';
+  try { await api(body); }
+  catch (e) {
+    if (e instanceof ErrServidor || !desaCua(cua().concat([{k, quan:Date.now(), body}]))) { setTalk('idle'); pista(); avis('No l\'he pogut marcar com a feta: ' + (e instanceof ErrServidor ? e.message : 'no hi ha connexió.')); return; }
+    local = k;
+  }
+  aplica(idea.id, {estatIdea:'fet'}); desaTot(); refresca(); pintaFeines();
+  S.text = ''; $('said').textContent = '';
+  fet((local ? 'Sense connexió: ho desaré quan n\'hi hagi. ' : '') + 'Idea marcada com a feta: ' + idea.nom, !!local, local || idea.id);
+  S.desfesIdea = {id:idea.id, estatIdea:abans};
+  diu('Marcada com a feta.'); pista();
+}
+
 /* ---------- les feines que encarregues a Claude ---------- */
-async function encarrega(t){
+async function encarrega(t, idea){
   setTalk('busy');
   $('pista').textContent = "Ho passo a Claude…";
   const k = 'l' + Date.now().toString(36), body = {accio:'encarrega', text:t, clauLocal:k, conversa:!!S.conversa};
+  if (idea) body.idea = idea.id;
   try {
     await api(body);
+    if (idea) { aplica(idea.id, {estatIdea:'en marxa'}); desaTot(); refresca(); }
     S.text = ''; $('said').textContent = '';
     fet('Encarregat a Claude: ' + t, false, '');
     $('pista').textContent = "Claude ja ho té. Quan respongui, t'ho llegiré.";
@@ -688,7 +731,10 @@ async function carregaFeines(){
   // El que ha canviat mentre tenies l'app oberta, t'ho llegeix.
   if (abans) for (const f of FE.llista.slice().reverse()) {
     const v = abans.find(x => x.id === f.id);
-    if (f.resposta && (!v || v.resposta !== f.resposta || v.estat !== f.estat) && f.estat !== 'error') resposta(f.resposta, f.estat);
+    if (f.resposta && (!v || v.resposta !== f.resposta || v.estat !== f.estat) && f.estat !== 'error') {
+      const it = f.estat === 'feta' && f.idea ? troba(f.idea) : null;
+      resposta(f.resposta + (it && !ideaFeta(it) ? ' Vols que marqui la idea com a feta?' : ''), it && !ideaFeta(it) ? 'pregunta' : f.estat);
+    }
   }
   const ult = FE.llista.find(f => f.resposta && f.estat !== 'error'); if (ult) S.last = S.last || ult.resposta;
   pintaFeines();
@@ -710,7 +756,9 @@ function pintaFeines(){
     const ac = document.createElement('div'); ac.className = 'raccions';
     const bt = (n, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'enllac'; b.textContent = n; b.addEventListener('click', fn); ac.append(b); };
     if (f.resposta && f.estat !== 'error') bt("Llegeix-m'ho", () => { aturaVeu(); diu(f.resposta); });
-    if (f.estat === 'error' || vella) bt('Torna-ho a encarregar', () => { avis(''); encarrega(f.dit); });
+    if (f.estat === 'error' || vella) bt('Torna-ho a encarregar', () => { avis(''); encarrega(f.dit, f.idea ? {id:f.idea} : null); });
+    const it = f.idea ? troba(f.idea) : null;
+    if (it && f.estat === 'feta' && !ideaFeta(it)) bt('Marca la idea com a feta', () => { if (S.rec || S.cd || S.state === 'busy') return; aturaVeu(); avis(''); marcaFeta({id:it.id, nom:nomIdea(it), estatIdea:it.estatIdea}); });
     if (/^session_\w+$/.test(f.sessio)) { const a = document.createElement('a'); a.className = 'enllac'; a.href = 'https://claude.ai/code/' + f.sessio; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Obre la conversa'; ac.append(a); }
     if (ac.children.length) li.append(ac);
     ul.append(li);
@@ -728,6 +776,7 @@ function fet(t, local, id){
   $('fett').textContent = t;
   $('fet').className = 'fet' + (local ? ' local' : '');
   $('fet').hidden = false;
+  S.desfesIdea = null;
   S.lastId = local ? '' : id; S.lastLocal = local ? id : '';
   $('desfes').hidden = !id;
   clearTimeout(S.fetT);
@@ -736,6 +785,14 @@ function fet(t, local, id){
 }
 $('desfes').addEventListener('click', async () => {
   $('desfes').hidden = true;
+  if (S.desfesIdea) {
+    // Una idea marcada com a feta: desfer-ho la torna on era, no l'esborra.
+    const i = S.desfesIdea, k = S.lastLocal; S.desfesIdea = null; S.lastId = ''; S.lastLocal = '';
+    if (k && cua().some(x => x.k === k)) desaCua(cua().filter(x => x.k !== k));
+    else try { await api({accio:'edita', id:i.id, estatIdea:i.estatIdea}); } catch (e) { avis("No ho he pogut desfer. Obre la idea i tria en quin punt és."); return; }
+    aplica(i.id, {estatIdea:i.estatIdea}); desaTot(); refresca(); pintaFeines();
+    $('fett').textContent = 'Desfet.'; return;
+  }
   if (S.lastLocal) {
     const k = S.lastLocal; S.lastLocal = '';
     desaCua(cua().filter(x => x.k !== k));
@@ -804,7 +861,7 @@ $('escriu').addEventListener('submit', async ev => {
   let d = null;
   try { d = await api({accio:'parla', text:t}); } catch (e) {}
   setTalk('idle');
-  S.conversa = !!(d && d.conversa);
+  S.conversa = !!(d && d.conversa); S.idea = (d && d.idea) || null;
   decideix(t, d ? d.tipus : 'idea');
 });
 
@@ -1029,6 +1086,8 @@ const NOM_ESTAT = {'en brut':'En brut', 'definint':'Definint', 'en marxa':'En ma
 const DES_DE = {veu:'la corona', comparteix:'Compartir', telegram:'Telegram'};
 const ICONA_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l4.5-4.5 4 4 3-3L20 17"/></svg>';
 const esIdea = it => !!it.estatIdea || (it.queEs ? norm(it.queEs) === 'idea' : it.tipus === 'idea');
+const ideaFeta = it => esIdea(it) && it.estatIdea === 'fet';
+const nomIdea = it => { const t = String(it.titol || it.text || it.resum || domini(it.enllac) || 'Sense text').replace(/\s+/g, ' ').trim(); return t.length <= 90 ? t : t.slice(0, 90).replace(/\s+\S*$/, '') + '…'; };
 const teDubte = it => /(^|,\s*)dubte\b/i.test(it.etiquetes || '');
 const estats = () => S.estats || ESTATS0;
 function principal(it){
@@ -1120,6 +1179,8 @@ function passaTipus(it, t){
 }
 function passa(it){
   if (!passaTipus(it, F.tipus)) return false;
+  // Les idees fetes no fan nosa entre les pendents: són al filtre «Fet» i a «Tot».
+  if (F.tipus === 'idea' && !F.segon && ideaFeta(it)) return false;
   if (F.segon) {
     if (F.tipus === 'idea' ? (it.estatIdea || 'en brut') !== F.segon : (it.categoria || '') !== F.segon) return false;
   }
@@ -1155,7 +1216,8 @@ function pintaCervell(){
   // què vols veure, amb quantes n'hi ha de cada
   const compta = t => tots.filter(it => passaTipus(it, t)).length;
   const tipus = [['tot', 'Tot'], ['idea', 'Idees'], ['enllaç', 'Enllaços'], ['captura', 'Captures'], ['nota de veu', 'Notes de veu'], ['dubte', 'Dubtes']]
-    .map(([v, nom]) => [v, nom, compta(v)]).filter(([v, , n]) => v === 'tot' || n > 0 || v === F.tipus);
+    .map(([v, nom]) => [v, nom, compta(v)]).filter(([v, , n]) => v === 'tot' || n > 0 || v === F.tipus)
+    .map(([v, nom, n]) => [v, nom, v === 'idea' ? n - tots.filter(ideaFeta).length : n]);
   xips($('ftipus'), tipus.map(([v, nom, n]) => [v, nom, v === 'tot' ? null : n]), F.tipus, v => { F.tipus = v; F.segon = ''; F.max = 120; pintaCervell(); });
   // la segona fila: en quin punt són les idees, o per què ho vas guardar
   const delTipus = tots.filter(it => passaTipus(it, F.tipus));
@@ -1170,7 +1232,7 @@ function pintaCervell(){
     $('fsegon').setAttribute('aria-label', 'Per què ho vas guardar');
   }
   $('fsegon').hidden = !segon.length;
-  if (segon.length) xips($('fsegon'), [['', 'Totes', null]].concat(segon), F.segon, v => { F.segon = v; F.max = 120; pintaCervell(); });
+  if (segon.length) xips($('fsegon'), [['', F.tipus === 'idea' ? 'Pendents' : 'Totes', null]].concat(segon), F.segon, v => { F.segon = v; F.max = 120; pintaCervell(); });
   // la llista, per dies
   const fets = tots.filter(passa);
   $('cbuida').hidden = fets.length > 0;
@@ -1287,7 +1349,8 @@ function mostraFitxa(it){
       fm.append(b);
     }
     const acc = $('facc'); acc.textContent = '';
-    if (it.enllac) { const a = document.createElement('a'); a.className = 'main'; a.href = it.enllac; a.target = '_blank'; a.rel = 'noopener'; a.textContent = "Obre l'enllaç"; acc.append(a); }
+    if (!it.local && esIdea(it)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'main'; b.textContent = 'Treballa-hi amb Claude'; b.addEventListener('click', () => treballaIdea(it)); acc.append(b); }
+    if (it.enllac) { const a = document.createElement('a'); a.className = !it.local && esIdea(it) ? 'ghost' : 'main'; a.href = it.enllac; a.target = '_blank'; a.rel = 'noopener'; a.textContent = "Obre l'enllaç"; acc.append(a); }
     if (it.enllac && !it.local && it.lectura && it.lectura !== 'pendent') {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = it.lectura === 'llegida' ? 'Torna-la a mirar' : 'Torna-ho a provar';
       b.addEventListener('click', () => { llegeix(it.id, true); aplica(it.id, {lectura:'pendent'}); refresca(); S.vigila = setTimeout(carrega, 20000); });

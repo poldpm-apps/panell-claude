@@ -59,6 +59,8 @@ function fitxa(it) {
   if (it.text) o.text = curt(it.text, 400);
   if (it.enllac) o.enllac = it.enllac;
   if (it.resum) o.resum = curt(it.resum, 240);
+  if (it.contingut) o.queHiSurt = curt(it.contingut, 700);
+  if (it.lectura) o.lectura = it.lectura;
   if (it.nota) o.nota = curt(it.nota, 240);
   if (it.fitxer) o.teFitxer = true;
   return o;
@@ -93,7 +95,7 @@ if (ordre === 'llegeix') {
   const sortides = new Set(resums.filter(r => dies(r.quan) <= 30).flatMap(r => r.ids || []));
   const darrer = resums.length ? Date.parse(resums[0].quan) : Date.now() - 864e5;
   const desDe = Math.min(darrer, Date.now() - 864e5);
-  const prioritat = it => (['M\'inspira', 'Per provar', 'Per mirar amb calma'].includes(it.categoria) ? 2 : 0) + (it.estatIdea === 'en brut' ? 2 : 0) + (it.resum ? 1 : 0);
+  const prioritat = it => (['M\'agrada el disseny', 'M\'agrada la idea', 'Ho vull investigar', 'M\'inspira', 'Per provar', 'Per mirar amb calma'].includes(it.categoria) ? 2 : 0) + (it.estatIdea === 'en brut' ? 2 : 0) + (it.resum ? 1 : 0);
   const candidats = items.filter(it => dies(it.quan) > 7 && !sortides.has(it.id) && it.estatIdea !== 'fet')
     .sort((a, b) => prioritat(b) - prioritat(a) || Date.parse(a.quan) - Date.parse(b.quan)).slice(0, 15).map(fitxa);
   const temes = {};

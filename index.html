@@ -358,11 +358,25 @@ async function pujaCua(){
         if (nova) resta.push({k:x.k + 'n', quan:Date.now(), body:{accio:'nota', id:d.id, nota:nova}});
       }
       desaCua(resta);
+      if (ara && d.id && d.tipus === 'enllaç' && x.body.accio === 'guarda') llegeix(d.id);
       if (d.id && S.compLocal === x.k) { S.compLocal = ''; S.compId = d.id; }
       if (d.id && S.lastLocal === x.k) { S.lastLocal = ''; S.lastId = d.id; }
     }
   } finally { S.pujant = false; }
   carrega();
+}
+
+/* Demana que es llegeixi la publicació ara mateix. No cal esperar-ho: si l'app es tanca, el Drive hi torna sol. */
+function llegeix(id, torna){
+  return fetch(S.url, {method:'POST', keepalive:true, body: JSON.stringify({clau:S.clau, accio:'llegeix', id, torna:!!torna})}).then(r => r.json()).then(d => { carrega(); return d; }).catch(() => null);
+}
+/* Mentre se'n llegeix alguna i tens l'app oberta, ho anem mirant. */
+let lectT = 0;
+function vigilaLectures(){
+  clearTimeout(lectT);
+  const ara = Date.now();
+  if (document.hidden || !S.items.some(it => it.lectura === 'pendent' && ara - Date.parse(it.quan) < 15 * 60e3)) return;
+  lectT = setTimeout(carrega, 15000);
 }
 
 /* La categoria o la frase de la cosa que acabes de compartir. Si encara és al mòbil, s'hi afegeix allà. */
@@ -436,6 +450,10 @@ async function carrega(){
       if (!$('perq').hidden && abans !== JSON.stringify(cats())) mostraXips();
     }
     setEstat(true, 'Connectat al teu Drive');
+    // Si una publicació ja s'ha llegit, també ha de sortir al dia a «El teu cervell».
+    if (S.tot) for (const n of S.items) { const v = S.tot.find(x => x.id === n.id); if (v && v.lectura !== n.lectura) { Object.assign(v, n); PALLER.delete(v); } }
+    vigilaLectures();
+    if (S.fitxa && !S.fitxa.local) { const v = troba(S.fitxa.id); if (v && $('fdesa').hidden) mostraFitxa(v); }
     // Tot el que has guardat, per tenir «El teu cervell» a punt.
     if (!S.tot || Date.now() - S.totH > 60e3) setTimeout(carregaTot, 800);
   } catch (e) {
@@ -948,7 +966,7 @@ function fila(it, nomesHora){
   const li = document.createElement('li');
   const b = document.createElement('button'); b.type = 'button'; b.className = 'cosa';
   b.addEventListener('click', () => obreFitxa(it));
-  if (it.tipus === 'captura') {
+  if (it.tipus === 'captura' || (it.tipus === 'enllaç' && it.fitxer)) {
     const m = document.createElement('span'); m.className = 'mini'; m.innerHTML = ICONA_IMG;
     if (it.local && it.fitxer && it.fitxer.base64) { m.style.backgroundImage = 'url("data:' + it.fitxer.mime + ';base64,' + it.fitxer.base64 + '")'; m.classList.add('ple'); }
     else if (!it.local && it.id) { m.dataset.id = it.id; if (obsMini) obsMini.observe(m); else posaMini(m); }
@@ -1158,7 +1176,8 @@ $('fitxa').addEventListener('close', () => {
 });
 function fitxaAvis(t){ $('favis').hidden = !t; $('favis').textContent = t || ''; }
 function mostraFitxa(it){
-  const nova = !S.fitxa || S.fitxa.id !== it.id;
+  const nova = !S.fitxa || S.fitxa.id !== it.id || S.fitxaLect !== it.lectura;
+  S.fitxaLect = it.lectura;
   S.fitxa = it;
   const dt = new Date(it.quan);
   $('fmeta').textContent = '';
@@ -1169,13 +1188,13 @@ function mostraFitxa(it){
   const main = it.tipus === 'idea' ? (it.text || it.resum || 'Sense text') : (it.titol || it.text || it.resum || domini(it.enllac) || (it.tipus === 'captura' ? 'Captura de pantalla' : it.tipus === 'nota de veu' ? 'Nota de veu' : 'Sense text'));
   $('fitxah').textContent = main;
   $('fresum').hidden = !it.resum || it.resum === main;
-  if (!$('fresum').hidden) { $('fresum').textContent = ''; const b = document.createElement('b'); b.textContent = 'Resum de Claude'; $('fresum').append(b, it.resum); }
+  if (!$('fresum').hidden) { $('fresum').textContent = ''; const b = document.createElement('b'); b.textContent = it.lectura === 'llegida' ? 'Resum' : 'Resum de Claude'; $('fresum').append(b, it.resum); }
   $('fcont').hidden = !it.contingut; $('fcontt').textContent = it.contingut || '';
   // la captura, la nota de veu i l'enllaç
   if (nova) {
     const fm = $('fmedia'); fm.textContent = '';
-    if (it.tipus === 'captura') {
-      const img = document.createElement('img'); img.alt = 'La captura que vas guardar';
+    if (it.tipus === 'captura' || (it.tipus === 'enllaç' && it.fitxer)) {
+      const img = document.createElement('img'); img.alt = it.tipus === 'captura' ? 'La captura que vas guardar' : 'La portada de la publicació';
       if (it.local && it.fitxer && it.fitxer.base64) img.src = 'data:' + it.fitxer.mime + ';base64,' + it.fitxer.base64;
       else if (!it.local) {
         miniatura(it.id).then(u => { if (!img.dataset.gran) img.src = u; }).catch(() => {});
@@ -1196,7 +1215,12 @@ function mostraFitxa(it){
     }
     const acc = $('facc'); acc.textContent = '';
     if (it.enllac) { const a = document.createElement('a'); a.className = 'main'; a.href = it.enllac; a.target = '_blank'; a.rel = 'noopener'; a.textContent = "Obre l'enllaç"; acc.append(a); }
-    if (it.fitxerUrl) { const a = document.createElement('a'); a.className = 'ghost'; a.href = it.fitxerUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Obre-la al Drive'; acc.append(a); }
+    if (it.enllac && !it.local && it.lectura && it.lectura !== 'pendent') {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = it.lectura === 'llegida' ? 'Torna-la a mirar' : 'Torna-ho a provar';
+      b.addEventListener('click', () => { llegeix(it.id, true); aplica(it.id, {lectura:'pendent'}); refresca(); S.vigila = setTimeout(carrega, 20000); });
+      acc.append(b);
+    }
+    if (it.fitxerUrl && it.tipus !== 'enllaç') { const a = document.createElement('a'); a.className = 'ghost'; a.href = it.fitxerUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Obre-la al Drive'; acc.append(a); }
     fitxaAvis('');
     $('fnota').value = it.nota || ''; $('fdesa').hidden = true; $('fdesat').textContent = '';
     $('fesborra').classList.remove('segur'); $('fesborra').textContent = it.local ? 'Treu-la del mòbil' : 'Esborra-la';
@@ -1215,7 +1239,8 @@ function mostraFitxa(it){
     if (it.autor) peu.push('Publicat per ' + it.autor + '.');
     if (it.lectura === 'pendent') peu.push("Estic llegint la publicació: d'aquí a uns minuts hi sortirà el resum.");
     else if (/^no/.test(it.lectura || '')) peu.push("No he pogut llegir la publicació (" + it.lectura.replace(/^no:?\s*/, '') + "). L'enllaç i el per què sí que hi són.");
-    if (it.lectura !== 'pendent') peu.push(it.estat === 'endreçat' ? 'Claude ja l\'ha endreçada' + (it.queEs ? ' (' + it.queEs + ')' : '') + '.' : 'Claude l\'endreçarà demà al matí.');
+    if (it.lectura === 'llegida') peu.push('Publicació llegida i classificada' + (it.queEs ? ' (' + it.queEs + ')' : '') + '.');
+    else if (it.lectura !== 'pendent') peu.push(it.estat === 'endreçat' ? 'Claude ja l\'ha endreçada' + (it.queEs ? ' (' + it.queEs + ')' : '') + '.' : 'Claude l\'endreçarà demà al matí.');
     if (/\(deduït\)\s*$/.test(it.nota || '')) peu.push('El per què l\'ha deduït Claude: si no és així, canvia\'l.');
     const et = String(it.etiquetes || '').split(/\s*,\s*/).filter(x => x && x !== 'dubte');
     if (et.length) peu.push('Etiquetes: ' + et.join(', ') + '.');

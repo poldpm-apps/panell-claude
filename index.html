@@ -536,7 +536,7 @@ async function escolta(continua){
 function paraEscoltar(sol){
   const g = S.rec; if (!g || g.mr.state === 'inactive') return;
   g.tocat = !sol; clearInterval(g.iv);
-  setTalk('busy'); $('pista').textContent = 'Un moment, ho estic entenent…';
+  setTalk('busy'); $('pista').textContent = 'Un moment, miro què has dit…';
   g.mr.stop();
 }
 function noSentit(){

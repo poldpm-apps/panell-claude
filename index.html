@@ -574,7 +574,7 @@ async function escolta(continua){
   }, 70);
   mr.start(500);
   setTalk('listening'); mantePantalla();
-  $('pista').textContent = 'Parla. Quan callis, ja ho enviaré. També pots tornar a tocar la corona.';
+  $('pista').textContent = 'Parla. Quan callis, ja ho enviaré. També pots tornar a ' + (TECLAT ? "prémer l'espai." : 'tocar la corona.');
 }
 function paraEscoltar(sol){
   const g = S.rec; if (!g || g.mr.state === 'inactive') return;
@@ -646,7 +646,7 @@ function compte(t, d, ms = 3500){
   if (S.cd) { clearTimeout(S.cd); S.cd = null; }
   S.desti = d;
   $('countt').textContent = {idea:'Ho guardo com a idea…', nota:'Ho afegeixo com a per què…', fet:'Marco la idea com a feta…', feina: S.conversa ? 'Ho passo a la conversa…' : 'Ho encarrego a Claude…'}[d]
-    + (S.idea && (d === 'feina' || d === 'fet') ? ' Idea: «' + S.idea.nom + '».' : '') + ' Toca la corona per dir-ne més.';
+    + (S.idea && (d === 'feina' || d === 'fet') ? ' Idea: «' + S.idea.nom + '».' : '') + (TECLAT ? " Prem l'espai per dir-ne més, o Esc per cancel·lar." : ' Toca la corona per dir-ne més.');
   $('gira').textContent = d === 'feina' ? (ambCompartit() ? 'És el per què' : 'És una idea') : 'Encarrega-ho a Claude';
   $('count').hidden = false;
   $('pista').textContent = d === 'fet' ? 'Una idea feta' : d === 'feina' ? 'Una feina per a Claude' : d === 'nota' ? 'Per què ho guardes' : 'Una idea';
@@ -850,7 +850,7 @@ $('desfes').addEventListener('click', async () => {
 });
 function pista(){
   $('pista').textContent = ambCompartit() ? 'Si vols, toca la corona i digues per què el guardes.'
-    : 'Toca la corona i digues què vols: una idea per guardar o una feina per a Claude.';
+    : (TECLAT ? "Prem la barra d'espai o toca la corona" : 'Toca la corona') + ' i digues què vols: una idea per guardar o una feina per a Claude.';
 }
 function treuCompartit(){ S.compId = ''; S.compLocal = ''; S.cat = ''; S.mode = 'idea'; $('comp').hidden = true; $('perq').hidden = true; pista(); }
 
@@ -1026,6 +1026,28 @@ $('talk').addEventListener('click', () => {
   if (S.state === 'busy') return;
   escolta(!!S.cd);
 });
+/* Amb teclat, la barra d'espai és com tocar la corona, i Esc cancel·la el que està a punt d'enviar-se.
+   Quan escrius, l'espai és un espai; amb la fitxa oberta o a «El teu cervell», fa el de sempre.
+   Si et mous amb el tabulador, l'espai prem el botó on ets. */
+const TECLAT = matchMedia('(hover:hover) and (pointer:fine)').matches;
+let ambTab = false, espai = false;
+if (TECLAT) pista();
+addEventListener('pointerdown', () => { ambTab = false; }, true);
+function espaiDeCorona(e){
+  if (e.code !== 'Space' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.isComposing) return false;
+  if ($('vistaInici').hidden || $('fitxa').open) return false;
+  const el = document.activeElement;
+  if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return false;
+  return !(ambTab && el && el !== $('talk') && /^(BUTTON|A)$/.test(el.tagName));
+}
+addEventListener('keydown', e => {
+  if (e.key === 'Tab') ambTab = true;
+  if (e.key === 'Escape' && S.cd && !$('fitxa').open) { $('cancel').click(); return; }
+  if (!espaiDeCorona(e)) return;
+  e.preventDefault();
+  if (!e.repeat) { espai = true; $('talk').click(); }        // si la deixes premuda, compta un sol cop
+});
+addEventListener('keyup', e => { if (e.code === 'Space' && espai) { espai = false; e.preventDefault(); } });
 function avis(t){ $('avis').hidden = !t; $('avis').textContent = t; }
 
 /* La corona són carenes tancades, l'una darrere l'altra: la de davant és la teva veu ara; les de

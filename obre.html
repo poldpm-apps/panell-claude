@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XatiClaut</title>
+<meta name="theme-color" content="#121211">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121211;color:#F3F1EA;font:600 19px/1.5 system-ui,sans-serif}a{color:inherit;padding:16px 28px;border-radius:28px;background:#2E2E2B;text-decoration:none}</style>
+<script>
+// La porta dels widgets: obre.html?app=nutri obre Nutrició.
+// L'Android només deixa que UNA app obri els enllaços de cada domini, i al de poldpm-apps
+// és XatiClaut. Els enllaços de les altres anaven a parar al navegador, sense la connexió desada.
+// Entrant per aquí s'obren amb la connexió. Només les d'aquesta llista: cap altra adreça no hi val.
+const APPS = {nutri:['Nutrició', '/nutri/'], cos:['El cos', '/seguimentFitFat/'], finances:['Finances', '/financesapp/']};
+const nom = new URLSearchParams(location.search).get('app');
+const app = Object.hasOwn(APPS, nom || '') ? APPS[nom] : ['XatiClaut', './'];
+addEventListener('DOMContentLoaded', () => { const a = document.querySelector('a'); a.href = app[1]; a.textContent = 'Obre ' + app[0]; });
+location.replace(app[1]);
+</script>
+</head>
+<body>
+<a href="./">Obre XatiClaut</a>
+</body>
+</html>

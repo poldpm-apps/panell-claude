@@ -7,23 +7,23 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#121211",
-  "theme_color": "#121211",
+  "background_color": "#e8eef0",
+  "theme_color": "#e8eef0",
   "icons": [
     {
-      "src": "icona-192.png",
+      "src": "icona-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icona-512.png",
+      "src": "icona-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icona-mascara-512.png",
+      "src": "icona-mascara-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -36,7 +36,7 @@
       "url": "./?parla=1",
       "icons": [
         {
-          "src": "icona-192.png",
+          "src": "icona-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }

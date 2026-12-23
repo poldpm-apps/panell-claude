@@ -4,233 +4,262 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>XatiClaut</title>
-<meta name="theme-color" content="#121211">
+<meta name="theme-color" content="#e8eef0">
 <meta name="application-name" content="XatiClaut">
 <meta name="apple-mobile-web-app-title" content="XatiClaut">
-<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* XatiClaut: el segon cervell. Toques la corona, dius la idea i queda guardada al teu Drive.
-   També hi arriba el que comparteixes des de qualsevol app (Compartir → XatiClaut). */
+   També hi arriba el que comparteixes des de qualsevol app (Compartir → XatiClaut).
+
+   El mateix món que les germanes (Nutrició, El cos i Finances): un catàleg sobre el camp pàl·lid.
+   Regles i alineació, cap targeta; versaletes gravades; cantonades rectes; una sola font.
+   La peça pròpia és LA CORONA: la teva veu en carenes tancades, la d'ara davant i fosca,
+   i les d'abans que s'eixamplen i s'aclareixen. Les normes són a DESIGN.md. */
+@font-face{font-family:"Hanken Grotesk";src:url("fonts/hanken-grotesk.woff2") format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
 :root{
-  color-scheme:dark;
-  --bg:#121211;--card:#1A1A18;--line:#2C2B28;--ink:#F3F1EA;--dim:#A3A199;--faint:#6E6C66;
-  --wait:#F2A88F;--work:#B5D69A;
-  --sans:"Instrument Sans",system-ui,sans-serif;
-  --serif:"Source Serif 4",Georgia,serif;
+  color-scheme:light;
+  --camp:#e8eef0;--camp-alt:#f3f6f7;--blanc:#fbfcfc;
+  --t1:#bcced4;--t2:#7ab5c1;--t3:#1c8496;--t4:#054a57;
+  --tinta:#0d191e;--tinta-2:#3d5560;--fil:#9fb4bb;
+  --ocre:#85580f;
+  --font:"Hanken Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gutter:16px;
+  --surt:cubic-bezier(.23,1,.32,1);
 }
-*{box-sizing:border-box;min-width:0}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:var(--camp)}
 html,body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+body{margin:0;background:var(--camp);color:var(--tinta);font:16px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:2px solid var(--t4);outline-offset:2px}
 [hidden]{display:none!important}
 
-.app{min-height:100vh;display:flex;flex-direction:column;gap:12px;padding:max(18px,env(safe-area-inset-top)) max(5vw,18px) max(24px,env(safe-area-inset-bottom));max-width:1200px;margin:0 auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px 16px}
-.top>div{flex:1 1 auto}
-.top .ghost{flex:none}
-.top h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.estat{margin:4px 0 0;color:var(--dim);font-size:15px;line-height:1.3;display:flex;align-items:baseline;gap:8px}
-.estat i{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none;transform:translateY(-1px)}
-.estat.on i{background:var(--work)}
-.estat.off i{background:var(--wait)}
-.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid #3A3936;background:none;color:var(--ink);text-decoration:none;font:500 16px var(--sans)}
-.main{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);text-decoration:none;font:600 17px var(--sans)}
+/* el gravat del catàleg: rètols, seccions i metadades */
+.marca,.estat,.llista h2,.resum h2,.resum header span,.ans header span,.comp .k,.perq p,.fbloc h3,.dia,.escriu label,.meta,.fresum b,.ftipus .xip{font-size:12px;font-weight:600;letter-spacing:.14em;line-height:1.35;text-transform:uppercase;color:var(--tinta-2)}
+
+.app{min-height:100vh;min-height:100dvh;max-width:1120px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) var(--gutter) calc(40px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.marca{display:flex;align-items:center;gap:8px;margin:0;color:var(--tinta)}
+.marca svg{width:26px;height:26px;flex:none;color:var(--t4)}
+
+/* botons: rectangles de filet; el principal, ple de tinta */
+.ghost,.main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--tinta);background:transparent;color:var(--tinta);font:600 14px/1.2 var(--font);letter-spacing:.02em;text-align:center;text-decoration:none;transition:transform .12s var(--surt),background-color .15s}
+.main{background:var(--tinta);color:var(--blanc)}
+.ghost:active,.main:active,.xip:active{transform:scale(.97)}
+.enllac,.esborra{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--tinta);font:600 14px/1.2 var(--font);text-align:left;text-decoration:underline;text-decoration-color:var(--fil);text-underline-offset:4px}
+@media (hover:hover) and (pointer:fine){
+  .ghost:hover,.xip:hover{background:var(--camp-alt)}
+  .main:hover{background:#1d2c32}
+  .enllac:hover,.esborra:hover{text-decoration-color:currentColor}
+  .cosa:hover{background:var(--camp-alt)}
+}
+
+/* l'inici: el veredicte, la corona i, a sota o al costat, el que hi ha guardat */
+.curs,.columna{display:flex;flex-direction:column}
+.stage{display:flex;flex-direction:column;padding-top:18px}
+.estat{margin:0;display:flex;align-items:center;gap:8px}
+.estat i{width:8px;height:8px;flex:none;border:1px solid var(--tinta-2)}
+.estat.on i{background:var(--t3);border-color:var(--t3)}
+.estat.off{color:var(--ocre)}
+.estat.off i{background:var(--ocre);border-color:var(--ocre)}
+.stage h1{margin:8px 0 0;font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.05}
+.spark{height:min(92vw,46vh);container-type:size;display:grid;place-items:center;margin:4px 0 8px}
+#talk{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:0;padding:0;background:none;border-radius:50%;position:relative}
+#talk canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.words{display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--tinta);padding-top:14px}
+.pista{margin:0;color:var(--tinta-2);text-wrap:pretty}
+.said{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.25;text-wrap:pretty;overflow-wrap:anywhere}
+.said:empty{display:none}
+.count{display:flex;align-items:center;gap:12px 8px;flex-wrap:wrap}
+.count span{flex:1 0 100%;color:var(--tinta-2)}
+.count .bar{flex:1 0 100%;height:2px;background:var(--fil)}
+.count .bar i{display:block;height:100%;width:100%;background:var(--t4);transform-origin:left}
+.fet{display:flex;align-items:center;gap:8px 16px;padding:10px 0;border-top:1px solid var(--fil);border-bottom:1px solid var(--fil)}
+.fet span{flex:1 1 160px;font-weight:600;overflow-wrap:anywhere}
+.fet span::before{content:"";display:inline-block;width:8px;height:8px;background:var(--t3);margin-right:10px;vertical-align:1px}
+.fet.local span::before{background:var(--ocre)}
+.avis,.favis{margin:0;padding:8px 0 8px 12px;border-left:2px solid var(--ocre);color:var(--ocre);font-size:15px;font-weight:600;line-height:1.4}
+.ans{border-top:1px solid var(--tinta);padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.ans header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ans p{margin:0;font-size:20px;font-weight:500;letter-spacing:-.005em;line-height:1.4;white-space:pre-wrap;text-wrap:pretty;overflow-wrap:anywhere}
+.cfg{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cfg p{margin:0;color:var(--tinta-2);max-width:52ch}
+.cfg b{color:var(--tinta);font-weight:600}
+.cfg ol{margin:0;padding-left:1.2em}
+.mes{display:flex;flex-wrap:wrap;gap:8px}
+.mes .ghost{flex:1 0 auto;white-space:nowrap}
+.escriu{display:flex;flex-direction:column;gap:8px}
+.escriu textarea,.fbloc textarea,.cerca input{width:100%;border:1px solid var(--tinta);background:var(--blanc);color:var(--tinta);font:500 17px/1.4 var(--font);padding:10px 12px}
+.escriu textarea,.fbloc textarea{min-height:104px;resize:vertical;display:block}
+.escriu textarea:focus-visible,.fbloc textarea:focus-visible,.cerca input:focus-visible{outline-offset:-1px}
+.escriu div{display:flex;gap:8px;flex-wrap:wrap}
 
 /* el que has compartit */
-.comp{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px}
+.comp{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding:14px 0;border-top:1px solid var(--tinta);border-bottom:1px solid var(--fil)}
 .comp .cap{display:flex;gap:14px;align-items:center}
-.comp img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#000}
-.comp .k{display:block;color:var(--dim);font-size:14px}
+.comp img{width:64px;height:64px;object-fit:cover;flex:none;background:var(--t1)}
+.comp .k{display:block;margin-bottom:4px}
 .comp p{margin:0;overflow-wrap:anywhere}
-.comp .tit{font:400 18px/1.35 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.comp .dom{color:var(--dim);font-size:15px}
-.perq{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
-.perq p{margin:0;font-weight:500}
+.comp .tit{font-size:17px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.comp .dom{color:var(--tinta-2);font-size:14px}
+.perq{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--fil);padding-top:12px}
+
+/* triar-ne una */
 .xips{display:flex;flex-wrap:wrap;gap:8px}
-.xip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #3A3936;background:none;font:500 16px/1.2 var(--sans);text-align:left;transition:background-color .18s,color .18s,border-color .18s}
-.xip.no{color:var(--dim)}
-.xip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-@media (prefers-reduced-motion:reduce){.xip{transition:none}}
+.xip{min-height:44px;padding:8px 12px;border:1px solid var(--fil);background:none;font:600 14px/1.2 var(--font);text-align:left;transition:transform .12s var(--surt),background-color .15s,color .15s,border-color .15s}
+.xip.no{color:var(--tinta-2)}
+.xip[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--blanc)}
+.xip small{margin-left:7px;font-size:13px;font-weight:500;color:var(--tinta-2)}
+.xip[aria-pressed="true"] small{color:var(--t1)}
 
-.stage{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px}
-.spark{height:min(84vw,50vh);container-type:size;display:grid;place-items:center}
-#talk{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:0;padding:0;background:none;border-radius:50%;position:relative;display:grid;place-items:center;touch-action:manipulation}
-#talk canvas{position:absolute;inset:0;width:100%;height:100%}
-#talk span{position:absolute;left:0;right:0;top:61.5%;font:italic 400 clamp(15px,1.8vw,19px)/1.2 var(--serif);color:var(--dim);text-align:center}
-
-.words{display:flex;flex-direction:column;gap:14px;max-width:720px;width:100%;justify-self:center}
-.pista{margin:0;color:var(--dim);text-align:center}
-.said{margin:0;font:italic 400 clamp(22px,2.6vw,30px)/1.35 var(--serif);text-wrap:pretty;overflow-wrap:anywhere}
-.said:empty{display:none}
-.count{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
-.count span{flex:1 0 100%;color:var(--dim)}
-.count .bar{flex:1 0 100%;order:3;height:2px;background:var(--line)}
-.count .bar i{display:block;height:100%;background:var(--ink);width:100%;transform-origin:left}
-.fet{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
-.fet span{flex:1 1 160px;overflow-wrap:anywhere}
-.fet span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--work);margin-right:10px;vertical-align:middle}
-.fet.local span::before{background:var(--wait)}
-.avis{margin:0;border:1px solid var(--wait);border-radius:14px;padding:12px 16px;line-height:1.45}
-.ans{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
-.ans header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ans header span{color:var(--dim);font-size:15px}
-.ans p{margin:0;font:400 clamp(19px,2.1vw,22px)/1.5 var(--serif);white-space:pre-wrap;text-wrap:pretty;overflow-wrap:anywhere}
-.cfg{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
-.cfg p{margin:0;color:var(--dim);max-width:46ch}
-.cfg b{color:var(--ink);font-weight:600}
-.cfg ol{margin:0;padding-left:1.2em}
-.mes{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
-.escriu{display:flex;flex-direction:column;gap:10px}
-.escriu label{color:var(--dim);font-size:15px}
-.escriu textarea{width:100%;min-height:112px;resize:vertical;background:var(--card);border:1px solid #3A3936;border-radius:14px;padding:12px 14px;font:400 19px/1.45 var(--serif);color:var(--ink)}
-.escriu div{display:flex;gap:10px;flex-wrap:wrap}
+/* una secció: el rètol gravat sobre una regla de tinta */
+.llista,.resum{margin-top:28px}
+.llista header,.resum header{display:flex;align-items:center;justify-content:space-between;gap:0 16px;min-height:44px;border-bottom:1px solid var(--tinta)}
+.llista h2,.resum h2{margin:0;color:var(--tinta)}
+.buida{color:var(--tinta-2);margin:0;padding:14px 0}
 
 /* una cosa guardada: a la llista de l'inici, a «El teu cervell» i al resum del matí */
 .coses{list-style:none;margin:0;padding:0}
-.coses li{border-bottom:1px solid var(--line)}
-.coses li:last-child{border-bottom:0}
-.cosa{display:flex;gap:14px;align-items:flex-start;width:100%;min-height:44px;padding:12px 0;border:0;border-radius:6px;background:none;color:inherit;text-align:left;font:inherit;transition:background-color .18s}
-.cosa:active{background:rgba(243,241,234,.04)}
-.cosa .cos{flex:1 1 auto;display:flex;flex-direction:column;gap:4px}
-.mini{width:56px;height:56px;flex:none;border-radius:10px;border:1px solid var(--line);background:#000 center/cover no-repeat;display:grid;place-items:center;color:var(--faint)}
+.coses li{border-bottom:1px solid var(--fil)}
+.cosa{display:flex;gap:14px;align-items:flex-start;width:100%;min-height:56px;padding:12px 0;border:0;background:none;color:inherit;text-align:left;font:inherit;transition:background-color .15s}
+.cosa:active{background:var(--camp-alt)}
+.cosa .cos{flex:1 1 auto;display:flex;flex-direction:column;gap:5px}
+.mini{width:56px;height:56px;flex:none;background:var(--t1) center/cover no-repeat;display:grid;place-items:center;color:var(--t4)}
 .mini svg{width:22px;height:22px}
 .mini.ple svg{display:none}
-.meta{display:flex;gap:4px 10px;align-items:baseline;color:var(--dim);font-size:14px;flex-wrap:wrap}
-.tip{color:var(--ink);font-weight:500}
-.meta .cat{color:var(--ink)}
-.meta .loc,.meta .dubte{color:var(--wait)}
-.ei{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
-.ei::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint);transform:translateY(-1px)}
-.ei[data-e="definint"]::before{background:var(--wait)}
-.ei[data-e="en marxa"]::before{background:var(--work)}
-.ei[data-e="fet"]::before{background:var(--ink)}
-.ei[data-e="aparcada"]::before{background:none;box-shadow:inset 0 0 0 1px var(--faint)}
-.cosa .t{margin:0;font:400 18px/1.4 var(--serif);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.cosa .per{margin:0;color:var(--dim);font-size:15px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media (prefers-reduced-motion:reduce){.cosa{transition:none}}
+.meta{display:flex;gap:3px 12px;align-items:baseline;flex-wrap:wrap;letter-spacing:.1em}
+.tip{color:var(--tinta)}
+.meta .loc,.meta .dubte{color:var(--ocre)}
+.ei{display:inline-flex;align-items:center;gap:6px;color:var(--tinta)}
+/* de vell a ara: com més avançada és la idea, més fosc */
+.ei::before{content:"";width:8px;height:8px;background:var(--t1);box-shadow:inset 0 0 0 1px var(--t3)}
+.ei[data-e="definint"]::before{background:var(--t2)}
+.ei[data-e="en marxa"]::before{background:var(--t3)}
+.ei[data-e="fet"]::before{background:var(--t4);box-shadow:none}
+.ei[data-e="aparcada"]::before{background:none;box-shadow:inset 0 0 0 1px var(--tinta-2)}
+.cosa .t,.feina .t{margin:0;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.cosa .t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cosa .per{color:var(--tinta-2);font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* el que has guardat darrerament */
-.llista{border-top:1px solid var(--line);padding-top:16px;max-width:720px;width:100%;margin:8px auto 0}
-.llista header{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
-.llista h2{margin:0;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:.01em}
-.enllac{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:500 15px var(--sans);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:4px}
-.buida{color:var(--dim);margin:6px 0 0}
+/* les feines per a Claude */
+.coses .feina{padding:12px 0 4px}
+.feina p{margin:0}
+.feina .t{margin-top:5px}
+.feina .fr{margin-top:4px;color:var(--tinta-2);font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+.raccions{display:flex;gap:0 20px;flex-wrap:wrap;align-items:center}
+.feina:not(:has(.raccions)){padding-bottom:12px}
+.fe{color:var(--tinta)}
+.fe[data-e="treballant"],.fe[data-e="enviada"]{color:#136c7c}
+.fe[data-e="pregunta"],.fe[data-e="error"]{color:var(--ocre)}
 
 /* el resum del matí */
-.resum{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 18px 12px;display:flex;flex-direction:column;gap:10px;max-width:720px;width:100%;margin:0 auto}
-.resum header{display:flex;align-items:baseline;gap:2px 12px;flex-wrap:wrap}
-.resum h2{margin:0;font-size:15px;font-weight:500;color:var(--dim)}
-.resum header span{color:var(--faint);font-size:14px}
-.rtext{margin:0;font:400 clamp(18px,2vw,20px)/1.5 var(--serif);white-space:pre-line;text-wrap:pretty;overflow-wrap:anywhere}
-.resum.plegat .rtext{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rtext{margin:0;padding:14px 0;font-size:17px;line-height:1.45;white-space:pre-line;text-wrap:pretty;overflow-wrap:anywhere}
+.resum.plegat .rtext{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:0;margin-bottom:14px}
 .resum.plegat .coses{display:none}
-.resum .coses{border-top:1px solid var(--line)}
-.raccions{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+.resum .coses{border-top:1px solid var(--fil);margin-bottom:12px}
 
 /* «El teu cervell»: tot el que has guardat */
-.inici{display:contents}
-.cervell{display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto}
-.ctop{display:flex;align-items:center;gap:14px}
-.ctop h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.ctop p{margin:3px 0 0;color:var(--dim);font-size:15px;line-height:1.3}
-.rodo{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #3A3936;background:none;color:var(--ink);display:grid;place-items:center;padding:0}
-.rodo svg{width:20px;height:20px}
-.cerca{position:relative}
-.cerca svg{position:absolute;left:17px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--dim);pointer-events:none}
-.cerca input{width:100%;min-height:48px;background:var(--card);border:1px solid #3A3936;border-radius:999px;padding:10px 18px 10px 46px;font:400 17px var(--sans);color:var(--ink);-webkit-appearance:none;appearance:none}
-.cerca input::placeholder{color:var(--faint)}
-.filtres{display:flex;flex-direction:column;gap:8px}
+.cervell{display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+.ctop{display:flex;align-items:center;flex-wrap:wrap;min-height:56px}
+.ctop>div{flex:1 0 100%;padding-top:12px}
+.ctop h1{margin:0;font-size:30px;font-weight:600;letter-spacing:-.015em;line-height:1.1}
+.ctop div p{margin:6px 0 0;color:var(--tinta-2);font-size:14px}
+.rodo{width:44px;height:44px;flex:none;border:0;background:none;color:var(--tinta);display:grid;place-items:center;padding:0;transition:transform .12s var(--surt)}
+.rodo:active{transform:scale(.94)}
+.rodo svg{width:24px;height:24px;stroke-width:1.6}
+.ctop .rodo{margin-left:-10px;margin-right:6px}
+.cerca{position:relative;margin-top:18px}
+.cerca svg{position:absolute;left:12px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--tinta-2);pointer-events:none}
+.cerca input{min-height:48px;padding-left:42px;-webkit-appearance:none;appearance:none}
+.cerca input::placeholder{color:var(--tinta-2);font-weight:400;opacity:1}
 /* al mòbil, cada fila de filtres és una sola línia que es fa córrer amb el dit */
-.filtres .xips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(5vw,18px));padding:0 max(5vw,18px);scroll-padding:0 max(5vw,18px)}
+.filtres .xips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter));padding:0 var(--gutter);scroll-padding:0 var(--gutter)}
 .filtres .xips::-webkit-scrollbar{display:none}
 .filtres .xip{flex:none;white-space:nowrap}
-@media (min-width:760px){.filtres .xips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
-.xip small{margin-left:7px;font-size:14px;font-weight:400;color:var(--dim)}
-.xip[aria-pressed="true"] small{color:#5A5954}
-.cavis{margin:0;color:var(--dim);font-size:15px}
-.dia{margin:20px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:14px;font-weight:500;color:var(--dim)}
-.dia:first-child{margin-top:4px}
-.mesbtn{align-self:center;margin-top:6px}
+.filtres .ftipus{gap:20px;margin-top:8px}
+.ftipus .xip{padding:0;border:0;min-height:48px}
+.ftipus .xip:hover{background:none;color:var(--tinta)}
+.ftipus .xip:focus-visible{outline-offset:-2px}
+.ftipus .xip small{letter-spacing:0;font-size:12px}
+.ftipus .xip[aria-pressed="true"]{background:none;color:var(--tinta);box-shadow:inset 0 -2px 0 var(--t4)}
+.ftipus .xip[aria-pressed="true"] small{color:var(--tinta-2)}
+#fsegon{padding-top:12px;padding-bottom:2px}
+.cavis{margin:12px 0 0;color:var(--ocre);font-size:14px;font-weight:600}
+.dia{margin:28px 0 0;padding-bottom:10px;border-bottom:1px solid var(--tinta);color:var(--tinta)}
+.dia:first-child{margin-top:24px}
+.mesbtn{margin-top:16px}
 
-/* la fitxa d'una cosa */
+/* la fitxa d'una cosa: el full que puja */
 html:has(dialog[open]){overflow:hidden}
-.fitxa{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:92vh;max-height:92dvh;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
-.fitxa::backdrop{background:rgba(8,8,7,.74)}
-.fitxa .dins{padding:14px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
-.fcap{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.fcap .meta{padding-top:12px}
+.fitxa{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:90vh;max-height:90dvh;background:var(--camp);color:var(--tinta);overflow:auto;overscroll-behavior:contain}
+.fitxa::backdrop{background:rgba(13,25,30,.45)}
+.fitxa[open]{animation:puja .32s cubic-bezier(.32,.72,0,1)}
+@keyframes puja{from{transform:translateY(40px);opacity:0}}
+.fitxa .dins{padding:0 var(--gutter) max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.fcap{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 calc(-1*var(--gutter));padding:6px 6px 6px var(--gutter);background:var(--camp);border-bottom:1px solid var(--tinta)}
+.fcap .meta{margin:0}
 .ftext:focus{outline:none}
-.ftext{margin:0;font:400 clamp(21px,2.4vw,24px)/1.4 var(--serif);white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty}
-.fresum{margin:-6px 0 0;color:var(--dim);font:400 17px/1.5 var(--serif);overflow-wrap:anywhere}
-.fresum b{font:500 14px var(--sans);color:var(--faint);display:block;margin-bottom:2px}
-.fcont{margin:0;font:400 17px/1.55 var(--serif);white-space:pre-line;overflow-wrap:anywhere}
-.feina{padding:14px 0;border-bottom:1px solid var(--line)}
-.feina p{margin:0}
-.feina .t{margin-top:4px;font:400 18px/1.4 var(--serif);overflow-wrap:anywhere}
-.feina .fr{margin-top:6px;color:var(--dim);font:400 17px/1.5 var(--serif);white-space:pre-line;overflow-wrap:anywhere}
-.feina .raccions{margin-top:4px;gap:4px 18px}
-.fe{color:var(--dim);font-weight:500}
-.fe[data-e="pregunta"],.fe[data-e="error"]{color:var(--wait)}
-.fe[data-e="treballant"],.fe[data-e="enviada"]{color:var(--ink)}
+.ftext{margin:4px 0 0;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.25;white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty}
+.fresum{margin:-4px 0 0;overflow-wrap:anywhere}
+.fresum b{display:block;margin-bottom:4px}
+.fcont{margin:0;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .fmedia:empty{display:none}
-.fmedia img{display:block;max-width:100%;max-height:50vh;border-radius:12px;border:1px solid var(--line);background:#000}
+.fmedia img{display:block;max-width:100%;max-height:50vh;background:var(--t1)}
 .fmedia audio{width:100%}
-.facc{display:flex;gap:10px;flex-wrap:wrap}
+.facc{display:flex;gap:8px;flex-wrap:wrap}
 .facc:empty{display:none}
-.fbloc{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px}
-.fbloc h3{margin:0;font-size:15px;font-weight:500;color:var(--dim)}
-.fbloc textarea{width:100%;min-height:92px;resize:vertical;background:var(--bg);border:1px solid #3A3936;border-radius:14px;padding:12px 14px;font:400 18px/1.45 var(--serif);color:var(--ink)}
+.facc .main:first-child{flex:1 0 100%}
+.fbloc{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--fil);padding-top:14px}
+.fbloc h3{margin:0}
 .fdesa{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
-.fdesa span{color:var(--dim);font-size:15px}
-.favis{margin:0;border:1px solid var(--wait);border-radius:12px;padding:10px 14px;font-size:15px}
-.fpeu{margin:0;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;line-height:1.55}
-.esborra{align-self:flex-start;min-height:44px;padding:8px 0;border:0;background:none;color:var(--dim);font:500 15px var(--sans);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:4px}
-.esborra.segur{color:var(--wait);text-decoration-color:var(--wait)}
-@media (min-width:700px){
-  .fitxa{margin:auto;border-radius:20px;max-height:86vh}
-  .fitxa .dins{padding:20px 28px 28px}
-}
+.fdesa span{color:var(--tinta-2);font-size:14px}
+.fpeu{margin:0;padding-top:14px;border-top:1px solid var(--fil);color:var(--tinta-2);font-size:14px;line-height:1.5}
+.esborra{align-self:flex-start;color:var(--tinta-2)}
+.esborra.segur{color:var(--ocre);text-decoration-color:var(--ocre)}
+@media (min-width:700px){.fitxa{margin:auto;max-height:86vh}.filtres .xips{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0}}
 
-@media (min-width:900px) and (orientation:landscape){
-  .stage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4vw}
-  .spark{height:min(64vh,44vw)}
-  .words{justify-self:stretch}
+/* al mòbil, el que has compartit i el resum del matí van a dalt de tot */
+@media (max-width:899px){.columna{display:contents}.comp{order:-2}.resum{order:-1;margin-top:8px}}
+
+/* a l'ordinador i a la tauleta de costat: la corona a l'esquerra i les llistes a la dreta */
+@media (min-width:900px){
+  :root{--gutter:28px}
+  .curs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:56px;align-items:start}
+  .columna:first-child{position:sticky;top:0}
+  .columna:last-child{padding-top:4px}
+  .llista,.resum{margin:0 0 28px}
+  .spark{height:min(50vh,40vw)}
 }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <main class="app">
   <header class="top" id="top">
-    <div>
-      <h1>XatiClaut</h1>
-      <p class="estat" id="estat"><i></i><span id="estatt">Connectant…</span></p>
-    </div>
+    <p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5l8 11M16 6.5l-8 11"/><path d="M4 6.5L8 12l-4 5.5M20 6.5L16 12l4 5.5" opacity=".5"/></svg>XatiClaut</p>
     <a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a>
   </header>
 
   <div class="inici" id="vistaInici">
-  <section class="resum plegat" id="resum" hidden aria-labelledby="resumh">
-    <header><h2 id="resumh">Resum del matí</h2><span id="resumd"></span></header>
-    <p class="rtext" id="resumt"></p>
-    <ul class="coses" id="resumc"></ul>
-    <div class="raccions"><button class="ghost" id="resumLlegeix" type="button">Llegeix-me'l</button><button class="enllac" id="resumSencer" type="button" aria-expanded="false">Sencer</button><button class="enllac" id="resumAmaga" type="button">Amaga'l</button></div>
-  </section>
-
+  <div class="curs">
+  <div class="columna">
   <section class="comp" id="comp" hidden aria-label="El que has compartit">
     <div class="cap"><img id="compimg" alt="" hidden><div><span class="k">Has compartit</span><p class="tit" id="comptit"></p><p class="dom" id="compdom"></p></div></div>
     <div class="perq" id="perq" hidden><p id="perqt">Per què el guardes?</p><div class="xips" id="xips" role="group" aria-labelledby="perqt"></div></div>
   </section>
 
   <section class="stage">
-    <div class="spark"><button id="talk" type="button" aria-label="Parla"><canvas id="ring" aria-hidden="true"></canvas><span id="tstate"></span></button></div>
+    <p class="estat" id="estat"><i></i><span id="estatt">Connectant…</span></p>
+    <h1 id="tstate">Què tens al cap?</h1>
+    <div class="spark"><button id="talk" type="button" aria-label="Parla"><canvas id="ring" aria-hidden="true"></canvas></button></div>
     <div class="words">
       <p class="pista" id="pista">Toca la corona i digues què vols: una idea per guardar o una feina per a Claude.</p>
       <p class="said" id="said"></p>
@@ -257,6 +286,14 @@ html:has(dialog[open]){overflow:hidden}
       <div class="mes" id="mes"><button class="ghost" id="enganxa" type="button">Enganxa un enllaç</button><button class="ghost" id="obreEscriu" type="button">Prefereixo escriure-ho</button></div>
     </div>
   </section>
+  </div>
+  <div class="columna">
+  <section class="resum plegat" id="resum" hidden aria-labelledby="resumh">
+    <header><h2 id="resumh">Resum del matí</h2><span id="resumd"></span></header>
+    <p class="rtext" id="resumt"></p>
+    <ul class="coses" id="resumc"></ul>
+    <div class="raccions"><button class="ghost" id="resumLlegeix" type="button">Llegeix-me'l</button><button class="enllac" id="resumSencer" type="button" aria-expanded="false">Sencer</button><button class="enllac" id="resumAmaga" type="button">Amaga'l</button></div>
+  </section>
 
   <section class="llista" id="feines" hidden aria-labelledby="feinesh">
     <header><h2 id="feinesh">Feines per a Claude</h2></header>
@@ -269,15 +306,18 @@ html:has(dialog[open]){overflow:hidden}
     <p class="buida" id="buida" hidden>Encara no hi ha res. La primera idea que diguis sortirà aquí.</p>
   </section>
   </div>
+  </div>
+  </div>
 
   <section class="cervell" id="vistaCervell" hidden aria-labelledby="cervellh">
     <header class="ctop">
       <button class="rodo" id="enrere" type="button" aria-label="Torna a la corona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5l8 11M16 6.5l-8 11"/><path d="M4 6.5L8 12l-4 5.5M20 6.5L16 12l4 5.5" opacity=".5"/></svg>XatiClaut</p>
       <div><h1 id="cervellh">El teu cervell</h1><p id="ctotal" aria-live="polite"></p></div>
     </header>
     <div class="cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="cerca" placeholder="Busca una paraula" aria-label="Busca al teu cervell" autocomplete="off" enterkeyhint="search"></div>
     <div class="filtres">
-      <div class="xips" id="ftipus" role="group" aria-label="Què vols veure"></div>
+      <div class="xips ftipus" id="ftipus" role="group" aria-label="Què vols veure"></div>
       <div class="xips" id="fsegon" role="group" hidden></div>
     </div>
     <p class="cavis" id="cavis" hidden></p>
@@ -970,7 +1010,7 @@ function alliberaPantalla(){ try { if (wl) wl.release(); } catch (e) {} wl = nul
 /* ---------- la corona ---------- */
 function setTalk(st){
   S.state = st;
-  const L = {idle:['', 'Parla'], listening:["T'escolto", 'Ja he acabat'], busy:['Un moment', 'Parla'], speaking:['', 'Talla i parla']}[st];
+  const L = {idle:['Què tens al cap?', 'Parla'], listening:["T'escolto", 'Ja he acabat'], busy:['Un moment…', 'Parla'], speaking:['Escolta', 'Talla i parla']}[st];
   $('tstate').textContent = L[0]; $('talk').setAttribute('aria-label', L[1]);
   if (st === 'listening') R.energy = .35;
   ringWake();
@@ -988,8 +1028,15 @@ $('talk').addEventListener('click', () => {
 });
 function avis(t){ $('avis').hidden = !t; $('avis').textContent = t; }
 
-const R = {cv:$('ring'), n:90, len:new Float32Array(90), ph:[], energy:0, size:0, raf:0};
-for (let i = 0; i < R.n; i++) R.ph.push([Math.random() * 6.28, Math.random() * 6.28, .7 + Math.random() * .6]);
+/* La corona són carenes tancades, l'una darrere l'altra: la de davant és la teva veu ara; les de
+   darrere, la d'uns instants abans, més amples
+   i més clares. A sota és un cercle; els cims són a dalt, i li donen el nom. PICS: [on és, quant puja, com és d'ampla]. */
+const PICS = [[-2.66,.3,.08],[-2.3,.5,.08],[-1.97,.74,.08],[-1.6,1,.09],[-1.2,.66,.08],[-.86,.8,.08],[-.5,.4,.08]];
+const TONS = ['#054a57','#1c8496','#1c8496','#7ab5c1','#7ab5c1','#bcced4','#bcced4'];
+const R = {cv:$('ring'), n:300, ones:[], energy:0, hist:new Float32Array(64), size:0, raf:0};
+for (const _ of TONS) R.ones.push(new Float32Array(R.n));
+/* Quant puja cada pic en cada punt: es calcula un cop. */
+const BASE = PICS.map(([c, m, w]) => Float32Array.from({length:R.n}, (_, i) => { const a = i / R.n * 2 * Math.PI, d = Math.atan2(Math.sin(a - c), Math.cos(a - c)); return m * Math.exp(-d * d / (2 * w * w)); }));
 function ringSize(){
   const r = R.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
   R.size = r.width; R.cv.width = Math.round(r.width * dpr); R.cv.height = Math.round(r.height * dpr);
@@ -999,77 +1046,52 @@ const redibuixa = () => { ringSize(); drawRing(performance.now(), true); };
 if (window.ResizeObserver) new ResizeObserver(redibuixa).observe(R.cv); else addEventListener('resize', redibuixa);
 function drawRing(t, snap){
   const c = R.ctx, s = R.size; if (!c || !s) return;
-  const st = S.state, still = reduced.matches;
-  const r0 = s * (st === 'idle' ? .31 : .25), base = s * .055, TAU = Math.PI * 2;
+  const st = S.state, still = reduced.matches, TAU = Math.PI * 2, cx = s / 2, cy = s * .535;
   R.energy *= .955;
-  c.clearRect(0, 0, s, s); c.lineCap = 'round'; c.lineWidth = Math.max(2, s * .0105);
-  const cx = s / 2, cy = s / 2;
-  for (let i = 0; i < R.n; i++) {
-    const a = i / R.n * TAU - Math.PI / 2, p1 = R.ph[i][0], p2 = R.ph[i][1], sp = R.ph[i][2];
-    let target, alpha = .82;
-    if (st === 'listening') {
-      const n = .5 + .5 * Math.sin(t / 170 * sp + p1) * Math.sin(t / 93 + p2);
-      const env = .55 + .45 * Math.sin(a * 3 + t / 700);
-      target = base * .7 + s * .19 * (.15 + R.energy) * n * env + (still ? s * .06 : 0);
-      alpha = .5 + .5 * n;
-    } else if (st === 'busy') {
-      const k = Math.max(0, Math.cos(a - t / 320)); target = base * .8 + s * .09 * Math.pow(k, 10); alpha = .35 + .65 * Math.pow(k, 4);
-      if (still) { target = base; alpha = .6; }
-    } else if (st === 'speaking') {
-      const w = .5 + .5 * Math.sin(t / 210 - a * 3), g = .6 + .4 * Math.sin(t / 530);
-      target = base + s * .11 * w * g; alpha = .55 + .45 * w;
-      if (still) { target = base * 1.6; alpha = .9; }
-    } else {
-      target = base * (1 + (still ? 0 : .1 * Math.sin(t / 1500 + a * 2)));
+  R.hist.copyWithin(1, 0); R.hist[0] = R.energy;
+  c.clearRect(0, 0, s, s); c.lineJoin = 'round';
+  // De darrere a davant: cada carena tapa el que té al darrere.
+  for (let j = TONS.length - 1; j >= 0; j--) {
+    const y = R.ones[j], r0 = s * (.225 + j * .027), vell = t - j * 130, e = R.hist[Math.min(63, j * 5)];
+    c.beginPath();
+    for (let i = 0; i < R.n; i++) {
+      const a = i / R.n * TAU;
+      let h = 0;
+      if (st === 'busy' && !still) {
+        // Un sol pols que hi dona la volta, i els ecos que el segueixen.
+        const d = Math.atan2(Math.sin(a - vell / 420), Math.cos(a - vell / 420)); h = .085 * Math.exp(-d * d / .06);
+      } else {
+        for (let k = 0; k < PICS.length; k++) {
+          const f = still ? 1 : st === 'listening' ? .35 + 2.1 * e * (.55 + .45 * Math.sin(vell / 140 + k * 2.1))
+            : st === 'speaking' ? .75 + .6 * Math.sin(vell / 210 + k * 1.7) : .8 + .2 * Math.sin(vell / 1300 + k * 1.3);
+          // Cap instant no és igual que l'anterior: cada carena té els seus cims.
+          h += BASE[k][i] * f * (j ? .62 + .38 * Math.sin(j * 1.9 + k * 2.7) : 1);
+        }
+        h *= .075;
+      }
+      y[i] = snap ? h : y[i] + (h - y[i]) * .25;
+      const r = r0 + s * Math.min(y[i], .112);
+      if (i) c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
     }
-    R.len[i] = snap ? target : R.len[i] + (target - R.len[i]) * .22;
-    const l = R.len[i], cs = Math.cos(a), sn = Math.sin(a);
-    c.strokeStyle = 'rgba(243,241,234,' + alpha.toFixed(3) + ')';
-    c.beginPath(); c.moveTo(cx + cs * r0, cy + sn * r0); c.lineTo(cx + cs * (r0 + l), cy + sn * (r0 + l)); c.stroke();
+    c.closePath(); c.fillStyle = '#e8eef0'; c.fill();
+    c.strokeStyle = TONS[j]; c.lineWidth = j ? Math.max(1.1, s * .0035) : Math.max(2.4, s * .0085); c.stroke();
   }
-  c.lineWidth = 1.2; c.strokeStyle = 'rgba(243,241,234,' + (st === 'listening' ? .85 : .22) + ')';
-  c.beginPath(); c.arc(cx, cy, r0 - s * .045, 0, TAU); c.stroke();
   drawSpark(c, cx, cy, s, t, st, still);
 }
-
-/* L'espurna de Claude al mig de la corona: blanca i una mica difuminada. Es dibuixa un cop i després només s'escala o es gira. */
-const SPK = {len:[1,.8,.93,.74,.98,.82,.9,.72,1,.84,.91,.77], jit:[0,.05,-.035,.07,-.05,.035,-.07,.05,.02,-.05,.035,-.035], img:null, key:''};
-function sparkImage(Rr){
-  const dpr = Math.min(window.devicePixelRatio||1, 2), key = Rr.toFixed(1)+'@'+dpr;
-  if(SPK.key === key) return SPK.img;
-  const side = Rr*3.2, cv = document.createElement('canvas');
-  cv.width = cv.height = Math.ceil(side*dpr);
-  const c = cv.getContext('2d'); c.scale(dpr, dpr);
-  const m = side/2, w0 = Rr*.36, w1 = Rr*.17, TAU = Math.PI*2;
-  c.fillStyle = '#ECEAE3';
-  c.shadowColor = 'rgba(243,241,234,.6)'; c.shadowBlur = Rr*.45;
-  if('filter' in c) c.filter = 'blur('+Math.max(.6, Rr*.04).toFixed(2)+'px)';
-  for(let i=0;i<12;i++){
-    const a = i/12*TAU + SPK.jit[i] - Math.PI/2, L = Rr*SPK.len[i];
-    const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
-    c.beginPath();
-    c.moveTo(m + px*w0/2, m + py*w0/2);
-    c.lineTo(m + ca*L + px*w1/2, m + sa*L + py*w1/2);
-    c.arc(m + ca*L, m + sa*L, w1/2, a + Math.PI/2, a - Math.PI/2, true);
-    c.lineTo(m - px*w0/2, m - py*w0/2);
-    c.closePath(); c.fill();
-  }
-  c.beginPath(); c.arc(m, m, w0*.95, 0, TAU); c.fill();
-  SPK.img = {cv, side}; SPK.key = key;
-  return SPK.img;
-}
+/* L'espurna de Claude al mig: dotze traços fins, com les icones de les germanes. */
+const SPK = [1,.8,.93,.74,.98,.82,.9,.72,1,.84,.91,.77];
 function drawSpark(c, cx, cy, s, t, st, still){
   let k = 1, rot = 0;
-  if(!still){
-    if(st==='listening') k = .92 + .22*Math.min(1, R.energy);
-    else if(st==='busy') rot = t/900;
-    else if(st==='speaking') k = 1 + .07*Math.sin(t/210);
-    else k = 1 + .03*Math.sin(t/1500);
+  if (!still) {
+    if (st === 'listening') k = .92 + .25 * Math.min(1, R.energy);
+    else if (st === 'busy') rot = t / 900;
+    else if (st === 'speaking') k = 1 + .07 * Math.sin(t / 210);
   }
-  const im = sparkImage(s*.082);
-  c.save(); c.translate(cx, cy); c.rotate(rot); c.scale(k, k);
-  c.drawImage(im.cv, -im.side/2, -im.side/2, im.side, im.side);
-  c.restore();
+  const L = s * .075 * k;
+  c.strokeStyle = '#054a57'; c.lineWidth = Math.max(2, s * .0085); c.lineCap = 'round';
+  c.beginPath();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2 + rot, x = Math.cos(a), y = Math.sin(a); c.moveTo(cx + x * L * .22, cy + y * L * .22); c.lineTo(cx + x * L * SPK[i], cy + y * L * SPK[i]); }
+  c.stroke();
 }
 function ringLoop(t){
   R.raf = 0;

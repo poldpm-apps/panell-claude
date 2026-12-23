@@ -599,11 +599,25 @@ async function aWav(blob){
   for (let i = 0; i < n; i++) { let v = 0; for (let k = 0; k < c; k++) v += canals[k][i]; v = Math.max(-1, Math.min(1, v / c)); d.setInt16(44 + i * 2, v * 32767, true); }
   return new Blob([d.buffer], {type:'audio/wav'});
 }
+/* Hi ha veu, a la gravació? Si s'envia silenci o soroll seguit, qui transcriu es pot inventar una frase.
+   Compta els trossos de 30 ms que sobresurten del soroll de fons: en calen 8 (un quart de segon). */
+async function teVeu(wav){
+  const d = new DataView(await wav.arrayBuffer()), F = 480, nivells = [];
+  for (let o = 44; o + F * 2 <= d.byteLength; o += F * 2) {
+    let q = 0; for (let i = 0; i < F; i++) { const v = d.getInt16(o + i * 2, true) / 32768; q += v * v; }
+    nivells.push(Math.sqrt(q / F));
+  }
+  const fons = nivells.slice().sort((a, b) => a - b)[Math.floor(nivells.length * .1)] || 0;
+  return nivells.filter(v => v > Math.max(.006, fons * 2)).length >= 8;
+}
 async function enten(blob){
   setTalk('busy');
   let audio;
-  try { audio = {base64: await base64(await aWav(blob)), mime:'audio/wav'}; }
-  catch (e) { noSentit(); return; }
+  try {
+    const wav = await aWav(blob);
+    if (!await teVeu(wav)) { noSentit(); return; }
+    audio = {base64: await base64(wav), mime:'audio/wav'};
+  } catch (e) { noSentit(); return; }
   const mode = ambCompartit() ? 'nota' : '';
   let d;
   try { d = await api({accio:'parla', audio, mode}); }

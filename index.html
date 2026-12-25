@@ -1724,7 +1724,10 @@ function pintaTauler(){
   // El que fa més de 24 hores que s'ha acabat desapareix; el que t'espera o queda pendent, mai.
   // Una conversa de l'ordinador que també és al núvol només hi surt un cop.
   // Una conversa solta no és de cap projecte: té la seva pròpia bombolla.
-  const totes = (T.d || []).map(p => ({...p, fils:p.fils.filter(f => f && GRUPS[f.estat] && !(f.estat === 'acabat' && ara - Date.parse(f.t) > 24 * 3600e3))}));
+  // Si l'ordinador fa més d'una hora que no diu res, deu ser apagat: el que hi treballava ha quedat aturat.
+  const apagat = p => p.id === 'ordinador' && !(ara - Date.parse(p.actualitzat) < 3600e3);
+  const aturat = f => f && f.estat === 'treballant' ? {...f, estat:'pendent', que:"S'ha quedat a mitges: l'ordinador és apagat o dorm."} : f;
+  const totes = (T.d || []).map(p => ({...p, fils:(apagat(p) ? p.fils.map(aturat) : p.fils).filter(f => f && GRUPS[f.estat] && !(f.estat === 'acabat' && ara - Date.parse(f.t) > 24 * 3600e3))}));
   const alNuvol = new Set(totes.filter(p => p.id !== 'ordinador').flatMap(p => p.fils.map(f => norm(String(f.titol)))));
   const ps = totes.flatMap(p => p.id !== 'converses-soltes' && p.id !== 'ordinador' ? [p] : p.fils.filter(f => p.id !== 'ordinador' || !alNuvol.has(norm(String(f.titol)))).map(f => ({id:'solta ' + (f.enllac || f.titol), nom:f.titol, solta:true, fils:[f]})));
   const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, pid:String(p.id), h:Date.parse(f.t) || 0}))).sort((a, b) => b.h - a.h);
@@ -1737,7 +1740,7 @@ function pintaTauler(){
   const vell = T.h && ara - T.h > 90e3, peu = T.mal ? T.mal + (T.d ? ' El que veus és de ' + fa(ara - T.h) + '.' : '') : T.d ? (vell ? 'El que veus és de ' + fa(ara - T.h) + '.' : '') : S.bot ? 'Un moment…' : 'Encara no puc veure els projectes.';
   if ($('tpeu').textContent !== peu) $('tpeu').textContent = peu;
   $('tpeu').classList.toggle('sol', !T.d);
-  const mut = f => f.estat === 'treballant' && f.h && ara - f.h > 3 * 3600e3;
+  const mut = f => f.estat === 'treballant' && !/^claude:/.test(f.enllac || '') && f.h && ara - f.h > 3 * 3600e3;
   // Si no ha canviat res, no es redibuixa: així no es perd el lloc on eres llegint.
   const sig = JSON.stringify([ps.map(p => [p.id, p.nom]), fils.map(f => [f.pid, f.titol, f.estat, f.que, f.falta, f.enllac, nou(f), mut(f) && fa(ara - f.h)]), T.tria, T.tot]);
   if (sig === T.sig) return; T.sig = sig;

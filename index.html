@@ -1634,6 +1634,7 @@ const GRAN = matchMedia('(min-width:1000px)');
 const T = {d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map()};
 // Les converses de l'ordinador s'obren a l'app de Claude, amb claude://.
 const OBRE_CLAUDE = /^(https:\/\/claude\.ai\/|claude:\/\/claude\.ai\/epitaxy\/local_[\w-]+$)/;
+const SOLTES = ['converses-soltes', 'ordinador', 'xats'];          // no són projectes: cada conversa, una bombolla
 const GRUPS = {espera:"t'espera", treballant:'treballant', acabat:'acabat', pendent:'pendent'};
 /* La icona surt del nom del projecte; si cap no hi escau, la inicial. */
 const ICONES = [
@@ -1667,7 +1668,7 @@ async function carregaTauler(){
     T.mal = e instanceof ErrServidor ? e.message : e.message === 'resposta' ? "Falta posar el codi nou a l'Apps Script." : 'Sense connexió.';
   }
   pintaTauler();
-  clearTimeout(T.t); T.t = setTimeout(carregaTauler, 15000);
+  clearTimeout(T.t); T.t = setTimeout(carregaTauler, 5000);
 }
 function fa(ms){
   const m = Math.round(ms / 60e3);
@@ -1732,7 +1733,7 @@ function pintaTauler(){
   const aturat = f => f && f.estat === 'treballant' ? {...f, estat:'pendent', que:"S'ha quedat a mitges: l'ordinador és apagat o dorm."} : f;
   const totes = (T.d || []).map(p => ({...p, fils:(apagat(p) ? p.fils.map(aturat) : p.fils).filter(f => f && GRUPS[f.estat] && !(f.estat === 'acabat' && ara - Date.parse(f.t) > 24 * 3600e3))}));
   const alNuvol = new Set(totes.filter(p => p.id !== 'ordinador').flatMap(p => p.fils.map(f => norm(String(f.titol)))));
-  const ps = totes.flatMap(p => p.id !== 'converses-soltes' && p.id !== 'ordinador' ? [p] : p.fils.filter(f => p.id !== 'ordinador' || !alNuvol.has(norm(String(f.titol)))).map(f => ({id:'solta ' + (f.enllac || f.titol), nom:f.titol, solta:true, fils:[f]})));
+  const ps = totes.flatMap(p => !SOLTES.includes(p.id) ? [p] : p.fils.filter(f => p.id !== 'ordinador' || !alNuvol.has(norm(String(f.titol)))).map(f => ({id:'solta ' + (f.enllac || f.titol), nom:f.titol, solta:true, fils:[f]})));
   const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, pid:String(p.id), h:Date.parse(f.t) || 0}))).sort((a, b) => b.h - a.h);
   const nou = f => f.estat === 'acabat' && f.h;
   if (T.tria && !ps.some(p => String(p.id) === T.tria)) T.tria = '';

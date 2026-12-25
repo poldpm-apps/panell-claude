@@ -238,6 +238,89 @@ html:has(dialog[open]){overflow:hidden}
   .llista,.resum{margin:0 0 28px}
   .spark{height:min(50vh,40vw)}
 }
+/* a l'ordinador, el panell de control: la corona en una cantonada i, a la resta, una corona per projecte */
+.tauler,.nomesgran{display:none}
+@media (min-width:1000px){
+  .app{max-width:none;padding-bottom:0}
+  .nomesgran{display:inline-flex}
+  .top nav{display:flex;gap:20px;align-items:center}
+  .curs{grid-template-columns:270px minmax(0,1fr);column-gap:20px;height:calc(100vh - 64px - env(safe-area-inset-top,0px));align-items:stretch}
+  .curs>.columna:first-child{position:relative;top:auto;grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;overflow:auto;padding:0 2px 18px}
+  .stage{display:flex;flex-direction:column}
+  .stage .spark{order:9;height:min(262px,36vh);margin-top:12px}
+  .stage h1{font-size:30px}
+  .stage:has(#estat.on) #estat,.stage.quieta h1,.stage .pista,.stage #enganxa{display:none}
+  .words{gap:10px;padding:0;border:0}
+  .stage #obreEscriu{border:0;padding:0;min-height:44px;color:var(--tinta-2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--fil)}
+  .said{font-size:19px}
+  .ans p{font-size:16px;max-height:34vh;overflow:auto}
+  .mes .ghost{flex:0 0 auto}
+  .resum,#llista{display:none}
+  .curs>.columna:nth-child(2){display:none}
+  .curs.encarrecs>.columna:nth-child(2){display:block;grid-column:1;grid-row:1;z-index:2;background:var(--camp);overflow:auto;padding:8px 2px 20px}
+  .top:has(~ * #feines[hidden]) #obreFeines{display:none}
+  .tauler{display:block;position:relative;grid-column:2;grid-row:1;min-height:0;overflow:hidden}
+}
+.ocult{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tpeu{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;font-size:15px;font-weight:600;color:var(--ocre)}
+.tpeu.sol{bottom:50%;color:var(--tinta-2);font-size:19px}
+.tpeu:empty{display:none}
+/* cada projecte és una corona. L'ocre vol dir «et toca a tu»; les ones turqueses, que hi treballa algú */
+.pcor{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;color:var(--tinta);font:600 24px/1.15 var(--font);transition:transform .5s cubic-bezier(.32,.72,0,1)}
+.pcor .cos{position:absolute;left:calc(var(--r)*-1.1px);top:calc(var(--r)*-1.1px);width:calc(var(--r)*2.2px);height:calc(var(--r)*2.2px);transition:all .5s cubic-bezier(.32,.72,0,1)}
+.pcor svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none}
+.pcor path,.pcor circle{vector-effect:non-scaling-stroke}
+.pcor .nucli{fill:#d3dfe3;transition:fill .3s}
+.pcor .anell{stroke:var(--fil);stroke-width:1.5}
+.pcor .ico{inset:31%;width:38%;height:38%;color:var(--t4);stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pcor .ico path,.pcor .ico circle,.pcor .ico rect{vector-effect:none}
+.pcor .ico text{fill:currentColor;stroke:none;font:600 13px var(--font);text-anchor:middle}
+.pcor[data-e="espera"] .nucli{fill:var(--ocre)}
+.pcor[data-e="treballant"] .nucli{fill:var(--t3)}
+.pcor[data-e="espera"] .ico,.pcor[data-e="treballant"] .ico{color:var(--blanc)}
+.pcor .pics{stroke:var(--ocre)}
+.pcor .ona{stroke:var(--t3);animation:volta 26s linear infinite}
+.pcor .ona:nth-of-type(even){animation-direction:reverse;animation-duration:34s}
+@keyframes volta{to{transform:rotate(360deg)}}
+.pcor .num{position:absolute;left:76%;top:24%;transform:translate(-50%,-50%);display:grid;place-items:center;width:max(26px,calc(var(--r)*.46px));height:max(26px,calc(var(--r)*.46px));border-radius:50%;background:var(--tinta);color:var(--blanc);font-size:max(15px,calc(var(--r)*.25px));line-height:1;transition:all .5s cubic-bezier(.32,.72,0,1)}
+.pcor .num.fet{background:var(--t4);width:28px;height:28px}
+.pcor .num svg{position:static;width:16px;height:16px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pcor .nom{position:absolute;top:calc(var(--r)*1.1px + 8px);left:0;transform:translateX(-50%);width:max-content;max-width:210px;text-align:center;transition:opacity .2s}
+.pcor[data-e=""] .nom,.pcor[data-e="acabat"] .nom,.pcor[data-e="treballant"] .nom{font-size:20px;color:var(--tinta-2)}
+.pcor[data-solta] .nom{font-size:17px!important;max-width:var(--w)}
+.pcor:hover .nucli{filter:brightness(1.12)}
+.pcor:focus-visible{outline:none}
+.pcor:focus-visible .cos{outline:3px solid var(--tinta);outline-offset:3px;border-radius:50%}
+.pcor.petita svg path{stroke-width:1.2}
+.pcor.petita .nom{opacity:0;font-size:15px!important;z-index:3;background:var(--camp);padding:0 4px}
+.pcor.petita:is(:hover,:focus-visible){z-index:3}
+.pcor.petita:is(:hover,:focus-visible) .nom{opacity:1}
+.pcor.oberta .nom{opacity:0}
+/* el projecte obert: les seves converses, al costat de la corona */
+.tdet{position:absolute;right:0;bottom:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fil) transparent;padding:0 8px 24px 0;animation:entra .35s .12s backwards}
+@keyframes entra{from{opacity:0;transform:translateX(16px)}}
+.tdet header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px}
+.tdet h2{margin:0;font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.05;overflow-wrap:anywhere}
+.tdet ul{list-style:none;margin:0;padding:0}
+.tfil{display:flex;align-items:center;gap:18px;padding:18px 0;border-top:1px solid var(--fil);color:inherit;text-decoration:none}
+.tfil>span:nth-child(2){flex:1;min-width:0}
+.tfil b{display:block;font-size:21px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.tfil em{display:block;margin-top:4px;font-style:normal;font-size:17px;line-height:1.4;color:var(--tinta-2);overflow-wrap:anywhere;text-wrap:pretty}
+.tfil .vell{color:var(--ocre);font-weight:600}
+.tfil .go{flex:none;border:1px solid var(--tinta);padding:10px 16px;font-weight:600;font-size:16px;transition:background-color .15s,color .15s}
+a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
+.tfil.curt{padding:12px 0}
+.tfil.curt b{font-size:17px}
+.q{width:16px;height:16px;flex:none;border-radius:50%;background:var(--t1)}
+.q[data-e="espera"]{background:var(--ocre)}
+.q[data-e="treballant"]{background:var(--t3);animation:batec 1.8s ease-in-out infinite}
+.q[data-e="acabat"]{background:var(--t4)}
+.q[data-e="pendent"]{background:none;box-shadow:inset 0 0 0 1.5px var(--t2)}
+@keyframes batec{50%{opacity:.35}}
+.tdet .solt{margin:0 0 24px;padding-top:18px;border-top:1px solid var(--fil);font-size:21px;line-height:1.45;text-wrap:pretty}
+.tdet .solt.vell{color:var(--ocre);font-weight:600}
+.tdet .main{display:inline-flex;text-decoration:none}
+.tdet .mesfils{margin-top:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -245,7 +328,7 @@ html:has(dialog[open]){overflow:hidden}
 <main class="app">
   <header class="top" id="top">
     <p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5l8 11M16 6.5l-8 11"/><path d="M4 6.5L8 12l-4 5.5M20 6.5L16 12l4 5.5" opacity=".5"/></svg>XatiClaut</p>
-    <a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a>
+    <nav><button class="enllac nomesgran" id="obreFeines" type="button" aria-expanded="false">Encàrrecs de veu</button><a class="enllac nomesgran" id="obreIdees" href="#cervell">Idees guardades</a><a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a></nav>
   </header>
 
   <div class="inici" id="vistaInici">
@@ -306,6 +389,12 @@ html:has(dialog[open]){overflow:hidden}
     <p class="buida" id="buida" hidden>Encara no hi ha res. La primera idea que diguis sortirà aquí.</p>
   </section>
   </div>
+  <section class="tauler" id="tauler" aria-label="Panell de control de Claude">
+    <h1 class="ocult" id="ttit">Un moment…</h1>
+    <div id="tproj" role="group" aria-label="Projectes: tria'n un per veure'n les converses"></div>
+    <div class="tdet" id="tdet" hidden></div>
+    <p class="tpeu" id="tpeu" role="status"></p>
+  </section>
   </div>
   </div>
 
@@ -1024,6 +1113,7 @@ function alliberaPantalla(){ try { if (wl) wl.release(); } catch (e) {} wl = nul
 /* ---------- la corona ---------- */
 function setTalk(st){
   S.state = st;
+  document.querySelector('.stage').classList.toggle('quieta', st === 'idle');
   const L = {idle:['Què tens al cap?', 'Parla'], listening:["T'escolto", 'Ja he acabat'], busy:['Un moment…', 'Parla'], speaking:['Escolta', 'Talla i parla']}[st];
   $('tstate').textContent = L[0]; $('talk').setAttribute('aria-label', L[1]);
   if (st === 'listening') R.energy = .35;
@@ -1539,8 +1629,189 @@ $('resumAmaga').addEventListener('click', () => {
   $('resum').hidden = true;
 });
 
+/* ---------- el panell de control: com va cada conversa de Claude (només a l'ordinador) ---------- */
+const GRAN = matchMedia('(min-width:1000px)');
+const T = {d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map()};
+// Les converses de l'ordinador s'obren a l'app de Claude, amb claude://.
+const OBRE_CLAUDE = /^(https:\/\/claude\.ai\/|claude:\/\/claude\.ai\/epitaxy\/local_[\w-]+$)/;
+const SOLTES = ['converses-soltes', 'ordinador', 'xats'];          // no són projectes: cada conversa, una bombolla
+const GRUPS = {espera:"t'espera", treballant:'treballant', acabat:'acabat', pendent:'pendent'};
+/* La icona surt del nom del projecte; si cap no hi escau, la inicial. */
+const ICONES = [
+  [/xarxes|xxss|insta|foto/, '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01"/>'],
+  [/3d|impr/, '<path d="M12 2.500l8.5 4.800v9.400L12 21.500l-8.5-4.800V7.300zM3.5 7.300L12 12l8.5-4.700M12 12v9.5"/>'],
+  [/personal/, '<circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c1-5 4.5-7 8.5-7s7.5 2 8.5 7"/>'],
+  [/llibre|biblio|kdp|conte/, '<path d="M12 6c-2.5-2-6-2.3-9.5-2v14.500c3.5-.3 7 0 9.5 2 2.5-2 6-2.3 9.5-2V4C18 3.7 14.5 4 12 6zM12 6v14.5"/>'],
+  [/automat|v[ií]deo/, '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 8.700v6.600l5.5-3.300z"/>'],
+  [/poble|casa/, '<path d="M2.5 11L9 5l6.5 6M4.5 9.500V20h9V9.500M7.5 20v-5h3v5M13.5 9l3-2.7 5 4.700M19.5 9.500V20h-6"/>'],
+  [/goss|gos\b/, '<circle cx="5.5" cy="11" r="1.9"/><circle cx="9.5" cy="6" r="2"/><circle cx="14.5" cy="6" r="2"/><circle cx="18.5" cy="11" r="1.9"/><path d="M12 11.500c-2.8 0-5.5 3-5.5 5.5 0 2.2 1.8 2.8 3.2 2.4 1.6-.5 3-.5 4.6 0 1.4.4 3.2-.2 3.2-2.4 0-2.5-2.7-5.5-5.5-5.500z"/>'],
+  [/itiner|ruta/, '<path d="M12 21.500c-4-4.5-6.5-8-6.5-11.500a6.5 6.5 0 0 1 13 0c0 3.5-2.5 7-6.5 11.500z"/><circle cx="12" cy="10" r="2.5"/>'],
+  [/tutor/, '<circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c1-5 4.5-7 8.5-7s7.5 2 8.5 7"/>'],
+  [/pantall|pissarr|taulell/, '<rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M12 17v4M8 21h8"/>'],
+  [/panell|tauler/, '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'],
+  [/an[àa]lisi|revis/, '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.500L21 21"/>'],
+  [/coordin/, '<circle cx="12" cy="5" r="2.7"/><circle cx="5" cy="18" r="2.7"/><circle cx="19" cy="18" r="2.7"/><path d="M10.7 7.500L6.3 15.500M13.3 7.500l4.4 8M7.7 18h8.6"/>'],
+  [/timbre|avís|avisos/, '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l2 2H4zM10 21h4M12 5V3"/>'],
+  [/fam[ií]li/, '<circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M1.500 20c.7-4.500 3-6.500 6.500-6.500s5.800 2 6.500 6.500M15.500 14.700c3.500-.9 6 1 6.700 4.800"/>'],
+  [/robo/, '<rect x="4" y="8" width="16" height="12" rx="2.5"/><path d="M12 8V4M9 13v1.500M15 13v1.500M1.500 13v3M22.500 13v3"/><circle cx="12" cy="3" r="1"/>'],
+  [/convers|solt/, '<path d="M3 4h12v9H8l-3.5 3v-3H3zM18 8.500h3v9h-1.500v3l-3.5-3H10V15.5"/>'],
+];
+try { const c = JSON.parse(localStorage.getItem('xc.tauler') || 'null'); if (c && Array.isArray(c.d)) { T.d = c.d; T.h = c.h; } } catch (e) {}
+async function carregaTauler(){
+  clearTimeout(T.t);
+  if (!GRAN.matches || document.hidden) return;
+  if (S.bot) try {
+    const d = await consulta('accio=tauler');
+    T.d = (d.projectes || []).filter(p => p && Array.isArray(p.fils)); T.h = Date.now(); T.mal = '';
+    try { localStorage.setItem('xc.tauler', JSON.stringify({d:T.d, h:T.h})); } catch (e) {}
+  } catch (e) {
+    T.mal = e instanceof ErrServidor ? e.message : e.message === 'resposta' ? "Falta posar el codi nou a l'Apps Script." : 'Sense connexió.';
+  }
+  pintaTauler();
+  clearTimeout(T.t); T.t = setTimeout(carregaTauler, 5000);
+}
+function fa(ms){
+  const m = Math.round(ms / 60e3);
+  return m < 1 ? 'ara mateix' : m < 60 ? 'fa ' + m + ' min' : m < 36 * 60 ? 'fa ' + Math.round(m / 60) + ' h' : 'fa ' + Math.round(m / 1440) + ' dies';
+}
+/* Els dibuixos: la carena amb els cims de la corona gran i l'ona del que treballa. El nucli fa 62 de radi. */
+const tancat = r => { let d = ''; for (let i = 0; i < 180; i++) { const a = i / 180 * 2 * Math.PI, q = r(a, i); d += (i ? 'L' : 'M') + (q * Math.cos(a)).toFixed(1) + ' ' + (q * Math.sin(a)).toFixed(1); } return d + 'Z'; };
+const CARENES = [68, 79, 92].map(r => tancat(a => r + 13 * PICS.reduce((h, [c, m, w]) => { const x = Math.atan2(Math.sin(a - c), Math.cos(a - c)); return h + m * Math.exp(-x * x / (2 * w * w)); }, 0)));
+const ONES = [72, 88, 104].map(r => tancat(a => r + 5 * Math.sin(11 * a)));
+const SVG = (dins, vb, c) => '<svg viewBox="' + vb + '"' + (c ? ' class="' + c + '"' : '') + ' aria-hidden="true">' + dins + '</svg>';
+function dibuixCorona(espera, treballa){
+  return (espera && !treballa ? CARENES.map((d, i) => `<path class="pics" d="${d}" stroke-width="${2.4 - i * .6}" opacity="${.9 - i * .27}"/>`).join('')
+    : treballa ? ONES.map((d, i) => `<path class="ona" d="${d}" stroke-width="${2.8 - i * .6}" opacity="${1 - i * .25}"/>`).join('')
+    : '<circle class="anell" r="80"/>') + '<circle class="nucli" r="62"/>';
+}
+/* Cada bombolla té sempre el mateix lloc: el que canvia és la mida. Files alternades, com un rusc. */
+function llocsCorones(n, W, H, peu, dalt, minW = 0){
+  let bo = null;
+  for (let files = 1; files <= n; files++) {
+    const cols = Math.ceil(n / files), w = W / (cols + (files > 1 && n % files === 0 ? .5 : 0)), h = H / files, r = Math.min(w / 2.2, (h - peu) / 2.2);
+    if (w < minW && files < n) continue;                 // el nom hi ha de cabre sense trepitjar el del costat
+    if (!bo || r > bo.r) bo = {files, cols, w, h, r};
+  }
+  const {files, h, r} = bo, base = Math.floor(n / files), sobren = n % files, llocs = [];
+  for (let f = 0; f < files; f++) {
+    const k = base + (f < sobren ? 1 : 0), ple = !sobren && files > 1, w = ple ? bo.w : W / bo.cols, x0 = ple ? (f % 2 ? w / 2 : 0) : (W - k * w) / 2;
+    for (let i = 0; i < k; i++) llocs.push([x0 + w * (i + .5), dalt + h * (f + .5) - peu / 2 + (minW ? 0 : i % 2 ? 1 : -1) * Math.max(0, Math.min(24, (h - peu - 2.2 * r) / 2))]);
+  }
+  return {llocs, r:Math.min(r, 170), w:bo.w};
+}
+function collocaCorones(){
+  const c = $('tauler'), W = c.clientWidth, H = c.clientHeight, l = [...T.cor.values()]; if (!W || !l.length) return;
+  // Els projectes, grans i a dalt; les converses soltes, més petites i a sota.
+  const det = $('tdet'), P = l.filter(b => !b.dataset.solta), C = l.filter(b => b.dataset.solta);
+  const tros = !C.length ? 0 : !P.length ? H : Math.min(H * .46, Math.ceil(C.length / Math.max(1, Math.floor(W / 142 - .5))) * 150);
+  const mides = [[P, llocsCorones(P.length || 1, W, H - tros, 48, 0)], [C, llocsCorones(C.length || 1, W, tros || H, 52, H - tros, 142)]];
+  const pas = Math.min(92, W / l.length), gran = Math.min(H * .34, W * .2), esq = W * .47;
+  let k = l.length - 1;
+  l.forEach(b => {
+    const [grup, {llocs, r}] = mides[b.dataset.solta ? 1 : 0], i = grup.indexOf(b);
+    if (b.dataset.solta) b.style.setProperty('--w', Math.round(mides[1][1].w - 12) + 'px');
+    const e = b.dataset.e, n = +b.dataset.n, ob = T.tria === b.dataset.p, pet = !!T.tria && !ob;
+    const m = b.dataset.solta ? (e === 'espera' || e === 'treballant' ? 1 : .74) : e === 'espera' ? [.74, .86, 1][Math.min(n, 3) - 1] : e === 'treballant' ? .72 : .5;
+    const [x, y, q] = ob ? [W * .22, H * .55, gran] : pet ? [W - pas * (--k + .5), 44, pas * (e === 'espera' || e === 'treballant' ? .38 : .32)] : [...llocs[i], r * m];
+    b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.setProperty('--r', q.toFixed(1));
+    b.classList.toggle('petita', pet); b.classList.toggle('oberta', ob); b.setAttribute('aria-expanded', String(ob));
+  });
+  det.style.left = esq + 'px'; det.style.top = Math.max(112, H * .2) + 'px';
+}
+function triaProjecte(p){
+  const abans = T.tria; T.tria = p === T.tria ? '' : p; T.tot = false; pintaTauler();
+  if (!T.tria && abans && T.cor.get(abans)) T.cor.get(abans).focus({preventScroll:true});
+}
+function pintaTauler(){
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; };
+  const ara = Date.now();
+  // El que fa més de 24 hores que s'ha acabat desapareix; el que t'espera o queda pendent, mai.
+  // Una conversa de l'ordinador que també és al núvol només hi surt un cop.
+  // Una conversa solta no és de cap projecte: té la seva pròpia bombolla.
+  // Si l'ordinador fa més d'una hora que no diu res, deu ser apagat: el que hi treballava ha quedat aturat.
+  const apagat = p => p.id === 'ordinador' && !(ara - Date.parse(p.actualitzat) < 3600e3);
+  const aturat = f => f && f.estat === 'treballant' ? {...f, estat:'pendent', que:"S'ha quedat a mitges: l'ordinador és apagat o dorm."} : f;
+  const totes = (T.d || []).map(p => ({...p, fils:(apagat(p) ? p.fils.map(aturat) : p.fils).filter(f => f && GRUPS[f.estat] && !(f.estat === 'acabat' && ara - Date.parse(f.t) > 24 * 3600e3))}));
+  const alNuvol = new Set(totes.filter(p => p.id !== 'ordinador').flatMap(p => p.fils.map(f => norm(String(f.titol)))));
+  const ps = totes.flatMap(p => !SOLTES.includes(p.id) ? [p] : p.fils.filter(f => p.id !== 'ordinador' || !alNuvol.has(norm(String(f.titol)))).map(f => ({id:'solta ' + (f.enllac || f.titol), nom:f.titol, solta:true, fils:[f]})));
+  const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, pid:String(p.id), h:Date.parse(f.t) || 0}))).sort((a, b) => b.h - a.h);
+  const nou = f => f.estat === 'acabat' && f.h;
+  if (T.tria && !ps.some(p => String(p.id) === T.tria)) T.tria = '';
+  const esp = fils.filter(f => f.estat === 'espera').length;
+  document.title = (esp ? '(' + esp + ') ' : '') + 'XatiClaut';
+  $('ttit').textContent = !T.d ? 'Projectes' : esp ? esp + (esp === 1 ? " conversa t'espera" : " converses t'esperen") : "No t'espera ningú";
+  // Si tot va bé, no hi ha cap lletra; només parla quan el que veus pot no ser d'ara.
+  const vell = T.h && ara - T.h > 90e3, peu = T.mal ? T.mal + (T.d ? ' El que veus és de ' + fa(ara - T.h) + '.' : '') : T.d ? (vell ? 'El que veus és de ' + fa(ara - T.h) + '.' : '') : S.bot ? 'Un moment…' : 'Encara no puc veure els projectes.';
+  if ($('tpeu').textContent !== peu) $('tpeu').textContent = peu;
+  $('tpeu').classList.toggle('sol', !T.d);
+  const mut = f => f.estat === 'treballant' && !/^claude:/.test(f.enllac || '') && f.h && ara - f.h > 3 * 3600e3;
+  // Si no ha canviat res, no es redibuixa: així no es perd el lloc on eres llegint.
+  const sig = JSON.stringify([ps.map(p => [p.id, p.nom]), fils.map(f => [f.pid, f.titol, f.estat, f.que, f.falta, f.enllac, nou(f), mut(f) && fa(ara - f.h)]), T.tria, T.tot]);
+  if (sig === T.sig) return; T.sig = sig;
+  const ordre = new Map();
+  for (const p of ps) {
+    const id = String(p.id), seus = fils.filter(f => f.pid === id), q = e => seus.filter(f => f.estat === e).length;
+    const n = q('espera'), t = q('treballant'), fet = seus.some(nou), e = n ? 'espera' : t ? 'treballant' : fet ? 'acabat' : '';
+    let b = T.cor.get(id);
+    if (ordre.has(id)) continue;
+    if (!b) { b = el('button', 'pcor'); b.type = 'button'; b.dataset.p = id; if (p.solta) b.dataset.solta = '1'; b.addEventListener('click', () => triaProjecte(id)); }
+    const nom = String(p.nom || 'Projecte'), cara = [nom, n, !!t, fet].join('|');
+    if (b.dataset.cara !== cara) {
+      b.dataset.cara = cara; b.dataset.e = e; b.dataset.n = n;
+      const ic = (ICONES.find(([r]) => r.test(nom.toLowerCase())) || [])[1], cos = el('span', 'cos');
+      cos.innerHTML = SVG(dibuixCorona(!!n, !!t), '-110 -110 220 220') + SVG(ic || '<text x="12" y="16.5"></text>', '0 0 24 24', 'ico');
+      if (!ic) cos.querySelector('text').textContent = nom.trim().slice(0, 1).toUpperCase();
+      if (n && !p.solta) cos.append(el('span', 'num', n)); else if (!t && fet) { const v = el('span', 'num fet'); v.innerHTML = SVG('<path d="M5 12.500l4.500 4.500L19 7.500" fill="none"/>', '0 0 24 24'); cos.append(v); }
+      b.replaceChildren(cos, el('span', 'nom', nom));
+    }
+    b.setAttribute('aria-label', nom + ': ' + (Object.keys(GRUPS).map(g => [q(g), GRUPS[g]]).filter(x => x[0]).map(x => x[0] + ' ' + x[1]).join(', ') || 'res'));
+    ordre.set(id, b);
+  }
+  T.cor = ordre;
+  const ara0 = [...$('tproj').children], nous = [...ordre.values()];
+  if (ara0.length !== nous.length || ara0.some((x, i) => x !== nous[i])) $('tproj').replaceChildren(...nous);
+  pintaProjecte(fils.filter(f => f.pid === T.tria), ps.find(p => String(p.id) === T.tria), el, mut, ara);
+  collocaCorones();
+}
+function pintaProjecte(fils, p, el, mut, ara){
+  const det = $('tdet'); if (!p) { det.hidden = true; det.replaceChildren(); return; }
+  const lloc = det.dataset.p === T.tria ? det.scrollTop : 0;
+  const fila = f => {
+    const bo = OBRE_CLAUDE.test(f.enllac || ''), a = el(bo ? 'a' : 'div', 'tfil' + (f.estat === 'espera' || f.estat === 'treballant' ? '' : ' curt'));
+    if (bo) { a.href = f.enllac; a.target = '_blank'; a.rel = 'noopener'; }
+    const q = el('i', 'q'), t = el('span'); q.dataset.e = f.estat; q.setAttribute('aria-hidden', 'true');
+    t.append(el('span', 'ocult', GRUPS[f.estat] + ': '), el('b', '', f.titol));
+    // Una feina «treballant» que fa hores que no diu res pot haver quedat encallada.
+    if (mut(f)) t.append(el('em', 'vell', 'Sense notícies ' + fa(ara - f.h) + '.'));
+    else if (f.estat === 'espera' && f.falta) t.append(el('em', '', f.falta)); else if (f.estat === 'treballant' && f.que) t.append(el('em', '', f.que));
+    a.append(q, t); if (bo) a.append(el('span', 'go', 'Obre'));
+    const li = el('li'); li.append(a); return li;
+  };
+  const ara1 = ['espera', 'treballant'].flatMap(e => fils.filter(f => f.estat === e)), altres = ['acabat', 'pendent'].flatMap(e => fils.filter(f => f.estat === e));
+  if (p.solta) {
+    const f = fils[0], cap = el('header'), tanca = el('button', 'ghost', 'Torna'); tanca.type = 'button'; tanca.addEventListener('click', () => triaProjecte(T.tria));
+    cap.append(el('h2', '', p.nom), tanca); det.replaceChildren(cap);
+    if (mut(f)) det.append(el('p', 'solt vell', 'Sense notícies ' + fa(ara - f.h) + '.'));
+    if (f.estat === 'espera' && f.falta) det.append(el('p', 'solt', f.falta)); else if (f.que) det.append(el('p', 'solt', f.que));
+    if (OBRE_CLAUDE.test(f.enllac || '')) { const a = el('a', 'main', f.enllac.startsWith('claude:') ? "Obre-la a l'app de l'ordinador" : 'Obre la conversa'); a.href = f.enllac; a.target = '_blank'; a.rel = 'noopener'; det.append(a); }
+    det.hidden = false; det.dataset.p = T.tria; det.scrollTop = lloc; return;
+  }
+  const tot = T.tot || !ara1.length, cap = el('header'), tanca = el('button', 'ghost', 'Torna'), ul = el('ul');
+  tanca.type = 'button'; tanca.addEventListener('click', () => triaProjecte(T.tria));
+  cap.append(el('h2', '', p.nom), tanca); ul.append(...ara1.map(fila), ...(tot ? altres.map(fila) : []));
+  det.replaceChildren(cap, ul);
+  if (!tot && altres.length) { const b = el('button', 'enllac mesfils', altres.length === 1 ? 'Una més, tranquil·la' : altres.length + ' més, tranquil·les'); b.type = 'button'; b.addEventListener('click', () => { T.tot = true; pintaTauler(); }); det.append(b); }
+  det.hidden = false; det.dataset.p = T.tria; det.scrollTop = lloc;
+}
+if (window.ResizeObserver) new ResizeObserver(collocaCorones).observe($('tauler')); else addEventListener('resize', collocaCorones);
+$('tauler').addEventListener('click', e => { if (T.tria && (e.target === $('tauler') || e.target === $('tproj'))) triaProjecte(T.tria); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && T.tria && !S.cd && S.state === 'idle' && GRAN.matches && !$('vistaInici').hidden && !$('fitxa').open) triaProjecte(T.tria); });
+$('obreFeines').addEventListener('click', () => $('obreFeines').setAttribute('aria-expanded', String(document.querySelector('.curs').classList.toggle('encarrecs'))));
+GRAN.addEventListener('change', carregaTauler);
+$('obreIdees').addEventListener('click', e => { e.preventDefault(); S.cervellPush = true; location.hash = 'cervell'; });
+
 /* ---------- arrencada ---------- */
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); carregaFeines(); if (!$('vistaCervell').hidden) carregaTot(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); carregaFeines(); carregaTauler(); if (!$('vistaCervell').hidden) carregaTot(); } });
 addEventListener('online', pujaCua);
 ringSize(); setTalk('idle');
 const q = new URLSearchParams(location.search);
@@ -1549,7 +1820,7 @@ try { S.resum = JSON.parse(localStorage.getItem('xc.resum') || 'null'); } catch 
 const connectat = llegeixConfig();
 if (connectat) { setEstat(null, 'Connectant…'); carrega(); pujaCua(); carregaFeines(); }
 else { $('cfg').hidden = false; setEstat(false, 'Sense connectar'); }
-pinta(); pintaResum();
+pinta(); pintaResum(); if (GRAN.matches) pintaTauler(); carregaTauler();
 if (q.has('comparteix')) compartit().catch(() => {});
 else if (q.has('parla') && connectat) setTimeout(() => escolta(false), 250);
 if (q.get('a') === 'cervell') history.replaceState(null, '', location.pathname + '#cervell');

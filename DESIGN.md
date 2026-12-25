@@ -23,3 +23,9 @@ que és propi de XatiClaut. Abans de canviar res, mira les germanes: s'han de re
   «Un moment…», «Escolta».
 - **L'estat d'una idea** és un quadradet de la rampa: com més avançada, més fosc.
 - **La icona:** la X en ecos, que surten cap als dos costats.
+- **El panell de control** (només a l'ordinador): cada projecte és una corona i sempre és al mateix lloc. Ocre i gran, amb
+  el número, vol dir «et toca a tu»; les ones turqueses que es mouen, que hi treballa algú; petita i pàl·lida, tranquil (amb
+  un vist si s'ha acabat alguna cosa fa poc). A la vista general no hi ha més lletra que el nom. En tocar-ne una, es fa gran
+  i surten les seves converses. Cada conversa solta té la seva bombolla,
+  més petita, a sota dels projectes. El que fa més de 24 hores que
+  s'ha acabat desapareix; el que espera o queda pendent, mai. La primera versió, amb columnes de text, saturava: no hi tornis.

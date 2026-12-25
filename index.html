@@ -238,6 +238,67 @@ html:has(dialog[open]){overflow:hidden}
   .llista,.resum{margin:0 0 28px}
   .spark{height:min(50vh,40vw)}
 }
+/* a l'ordinador, el panell de control: la corona en una cantonada i tot el que fa Claude a la resta */
+.tauler,.nomesgran{display:none}
+@media (min-width:1000px){
+  .app{max-width:none;padding-bottom:0}
+  .nomesgran{display:inline-flex}
+  .top nav{display:flex;gap:20px;align-items:center}
+  .curs{grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:36px;height:calc(100vh - 64px - env(safe-area-inset-top,0px))}
+  .curs>.columna{grid-column:1;padding-right:2px}
+  .curs>.columna:first-child{position:static}
+  .curs>.columna:nth-child(2){overflow:auto;padding-top:20px;align-self:stretch}
+  .curs>.columna:first-child:has(.comp:not([hidden])),.curs:has(#escriu:not([hidden])) .columna:first-child{max-height:calc(100vh - 80px);overflow:auto}
+  .stage{padding-top:4px}
+  .stage h1{font-size:30px}
+  .spark{height:min(268px,36vh)}
+  .words{gap:10px;padding-top:10px}
+  .pista{font-size:14px;line-height:1.4}
+  .said{font-size:19px}
+  .ans p{font-size:16px;max-height:24vh;overflow:auto}
+  .mes .ghost{flex:0 0 auto}
+  .resum,#llista{display:none}
+  .tauler{display:flex;flex-direction:column;grid-column:2;grid-row:1/3;min-height:0;height:100%}
+}
+.tcap{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+.tcap h1{margin:0;font-size:44px;font-weight:600;letter-spacing:-.025em;line-height:1.05}
+.tcap p{margin:0;color:var(--tinta-2);font-size:15px}
+.tcap p.mal{color:var(--ocre);font-weight:600}
+/* un projecte per casella; cada quadradet és una conversa */
+.tproj{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));border-top:1px solid var(--tinta);border-bottom:1px solid var(--fil);margin:16px 0 20px;flex:none}
+.tproj button{display:flex;flex-direction:column;gap:8px;min-height:64px;padding:10px 10px 12px;border:0;border-left:1px solid var(--fil);background:none;text-align:left;font:600 15px/1.25 var(--font);transition:background-color .15s}
+.tproj button:first-child{border-left:0}
+.tproj button>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.tproj button[aria-pressed="true"]{background:var(--tinta);color:var(--blanc)}
+.tproj .qs{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.q{width:11px;height:11px;flex:none;background:var(--t1)}
+.q[data-e="espera"]{background:var(--ocre)}
+.q[data-e="treballant"]{background:var(--t3);animation:batec 1.8s ease-in-out infinite}
+.q[data-e="acabat"]{background:var(--t4)}
+.q[data-e="pendent"]{background:none;box-shadow:inset 0 0 0 1.5px var(--t2)}
+.tproj button[aria-pressed="true"] .q[data-e="acabat"]{background:var(--t2)}
+.tproj button[aria-pressed="true"] .q[data-e="espera"]{background:#e0a640}
+@keyframes batec{50%{opacity:.35}}
+.tcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr);gap:0 32px;flex:1;min-height:0}
+.tcol{overflow:auto;overscroll-behavior:contain;padding-bottom:28px;scrollbar-width:thin;scrollbar-color:var(--fil) transparent}
+.tcol h2{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:9px;margin:0;padding:6px 0 9px;background:var(--camp);border-bottom:1px solid var(--tinta);font-size:15px;font-weight:600;line-height:1.3}
+.tcol h2 small{margin-left:auto;font-size:15px;font-weight:600}
+.tcol ul+h2{margin-top:26px}
+.tcol ul{list-style:none;margin:0;padding:0}
+.tcol li{border-bottom:1px solid var(--fil)}
+.tfil{display:block;padding:12px 6px 13px 0;color:inherit;text-decoration:none;transition:background-color .15s}
+a.tfil:hover{background:var(--camp-alt)}
+a.tfil:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.tfil .m{display:flex;justify-content:space-between;gap:12px;color:var(--tinta-2);font-size:13px;line-height:1.35}
+.tfil .m .vell{color:var(--ocre);font-weight:600}
+.tfil b{display:block;margin-top:2px;font-size:17px;font-weight:600;letter-spacing:-.005em;line-height:1.3;overflow-wrap:anywhere}
+.tfil p{margin:5px 0 0;font-size:15px;line-height:1.4;color:var(--tinta-2);overflow-wrap:anywhere;text-wrap:pretty}
+.tfil p.falta{color:var(--tinta);font-weight:500}
+.tcol .curt .tfil{padding:9px 6px 10px 0}
+.tcol .curt b{font-size:15px}
+.tcol .curt p{font-size:14px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tbuit{margin:0;padding:14px 0;color:var(--tinta-2);font-size:15px}
+@media (min-width:1000px) and (max-width:1279px){.curs{grid-template-columns:260px minmax(0,1fr);column-gap:26px}.tcols{gap:0 22px}.tcap h1{font-size:36px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -245,7 +306,7 @@ html:has(dialog[open]){overflow:hidden}
 <main class="app">
   <header class="top" id="top">
     <p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5l8 11M16 6.5l-8 11"/><path d="M4 6.5L8 12l-4 5.5M20 6.5L16 12l4 5.5" opacity=".5"/></svg>XatiClaut</p>
-    <a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a>
+    <nav><a class="enllac nomesgran" id="obreIdees" href="#cervell">Idees guardades</a><a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a></nav>
   </header>
 
   <div class="inici" id="vistaInici">
@@ -306,6 +367,11 @@ html:has(dialog[open]){overflow:hidden}
     <p class="buida" id="buida" hidden>Encara no hi ha res. La primera idea que diguis sortirà aquí.</p>
   </section>
   </div>
+  <section class="tauler" id="tauler" aria-label="Panell de control de Claude">
+    <header class="tcap"><h1 id="ttit">Un moment…</h1><p id="tpeu" role="status"></p></header>
+    <div class="tproj" id="tproj" role="group" aria-label="Projectes: tria'n un per veure només el seu"></div>
+    <div class="tcols" id="tcols"></div>
+  </section>
   </div>
   </div>
 
@@ -1539,8 +1605,83 @@ $('resumAmaga').addEventListener('click', () => {
   $('resum').hidden = true;
 });
 
+/* ---------- el panell de control: com va cada conversa de Claude (només a l'ordinador) ---------- */
+const GRAN = matchMedia('(min-width:1000px)');
+const T = {d:null, h:0, tria:'', t:0, mal:'', sig:''};
+const GRUPS = {espera:["T'esperen a tu", "Ara mateix no t'espera ningú."], treballant:['Treballant ara', 'Ara mateix no hi treballa cap conversa.'], acabat:['Acabats de fa poc', ''], pendent:['Pendents', '']};
+try { const c = JSON.parse(localStorage.getItem('xc.tauler') || 'null'); if (c && Array.isArray(c.d)) { T.d = c.d; T.h = c.h; } } catch (e) {}
+async function carregaTauler(){
+  clearTimeout(T.t);
+  if (!GRAN.matches || document.hidden) return;
+  if (S.bot) try {
+    const d = await consulta('accio=tauler');
+    T.d = (d.projectes || []).filter(p => p && Array.isArray(p.fils)); T.h = Date.now(); T.mal = '';
+    try { localStorage.setItem('xc.tauler', JSON.stringify({d:T.d, h:T.h})); } catch (e) {}
+  } catch (e) {
+    T.mal = e instanceof ErrServidor ? e.message : e.message === 'resposta' ? "Falta posar el codi nou a l'Apps Script." : 'Sense connexió.';
+  }
+  pintaTauler();
+  clearTimeout(T.t); T.t = setTimeout(carregaTauler, 15000);
+}
+function fa(ms){
+  const m = Math.round(ms / 60e3);
+  return m < 1 ? 'ara mateix' : m < 60 ? 'fa ' + m + ' min' : m < 36 * 60 ? 'fa ' + Math.round(m / 60) + ' h' : 'fa ' + Math.round(m / 1440) + ' dies';
+}
+function pintaTauler(){
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; };
+  const quadre = e => { const q = el('i', 'q'); q.dataset.e = e; q.setAttribute('aria-hidden', 'true'); return q; };
+  const n = (k, u, m) => k + ' ' + (k === 1 ? u : m);
+  const ara = Date.now(), ps = T.d || [];
+  const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, proj:String(p.nom), pid:String(p.id), h:Date.parse(f.t) || 0})))
+    .filter(f => !(f.estat === 'acabat' && f.h && ara - f.h > 36 * 3600e3)).sort((a, b) => b.h - a.h);
+  if (T.tria && !fils.some(f => f.pid === T.tria)) T.tria = '';
+  const de = e => fils.filter(f => f.estat === e && (!T.tria || f.pid === T.tria));
+  const esp = fils.filter(f => f.estat === 'espera').length, tre = fils.filter(f => f.estat === 'treballant').length;
+  document.title = (esp && T.d ? '(' + esp + ') ' : '') + 'XatiClaut';
+  $('ttit').textContent = !T.d ? (T.mal || !S.bot ? 'Encara no puc veure els projectes' : 'Un moment…') : esp ? n(esp, "conversa t'espera", "converses t'esperen") : "No t'espera ningú";
+  const vell = T.h && ara - T.h > 90e3;
+  $('tpeu').className = T.mal || vell ? 'mal' : '';
+  $('tpeu').textContent = T.mal ? T.mal + (T.d ? ' El que veus és de ' + fa(ara - T.h) + '.' : '') : !T.d ? '' : n(tre, 'treballant ara', 'treballant ara') + ' · ' + n(ps.length, 'projecte', 'projectes') + ' · ' + (vell ? 'dades de ' + fa(ara - T.h) : 'al dia');
+  // Si no ha canviat res, no es redibuixa: així no es perd el lloc on eres llegint.
+  const sig = JSON.stringify([fils.map(f => [f.pid, f.proj, f.titol, f.estat, f.que, f.falta, f.enllac, f.h && fa(ara - f.h)]), T.tria]);
+  if (sig === T.sig) return; T.sig = sig;
+  const dins = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null;
+  $('tproj').replaceChildren(...ps.map(p => {
+    const seus = Object.keys(GRUPS).flatMap(e => fils.filter(f => f.pid === String(p.id) && f.estat === e));
+    const b = el('button'); b.type = 'button'; b.dataset.p = p.id; b.setAttribute('aria-pressed', String(T.tria === String(p.id)));
+    b.append(el('span', '', p.nom)); b.title = p.nom;
+    const q = el('span', 'qs'); q.append(...seus.map(f => quadre(f.estat))); b.append(q);
+    b.setAttribute('aria-label', p.nom + ': ' + Object.entries(GRUPS).map(([e, g]) => [seus.filter(f => f.estat === e).length, g[0]]).filter(x => x[0]).map(x => x[0] + ' ' + x[1].toLowerCase()).join(', '));
+    b.addEventListener('click', () => { T.tria = T.tria === String(p.id) ? '' : String(p.id); pintaTauler(); });
+    return b;
+  }));
+  if (dins) { const b = [...$('tproj').children].find(x => x.dataset.p === dins); if (b) b.focus(); }
+  const llocs = [...$('tcols').children].map(c => c.scrollTop);
+  const grup = (e, curt) => {
+    const l = de(e), h = el('h2'); h.append(quadre(e), el('span', '', GRUPS[e][0]), el('small', '', l.length));
+    if (!l.length) return GRUPS[e][1] ? [h, el('p', 'tbuit', GRUPS[e][1])] : [];
+    const ul = el('ul', curt ? 'curt' : '');
+    for (const f of l) {
+      const bo = /^https:\/\/claude\.ai\//.test(f.enllac || ''), a = el(bo ? 'a' : 'div', 'tfil');
+      if (bo) { a.href = f.enllac; a.target = '_blank'; a.rel = 'noopener'; }
+      const m = el('span', 'm'); m.append(el('span', '', f.proj));
+      // Una feina «treballant» que fa hores que no diu res pot haver quedat encallada.
+      if (f.h) { const mut = e === 'treballant' && ara - f.h > 3 * 3600e3; m.append(el('span', mut ? 'vell' : '', (mut ? 'sense notícies ' : '') + fa(ara - f.h))); }
+      a.append(m, el('b', '', f.titol));
+      if (e === 'espera' && f.falta) a.append(el('p', 'falta', f.falta)); else if (f.que) a.append(el('p', '', f.que));
+      const li = el('li'); li.append(a); ul.append(li);
+    }
+    return [h, ul];
+  };
+  const col = (...x) => { const c = el('div', 'tcol'); c.append(...x.flat()); return c; };
+  $('tcols').replaceChildren(col(grup('espera')), col(grup('treballant'), grup('pendent', true)), col(grup('acabat', true)));
+  [...$('tcols').children].forEach((c, i) => { c.scrollTop = llocs[i] || 0; });
+}
+GRAN.addEventListener('change', carregaTauler);
+$('obreIdees').addEventListener('click', e => { e.preventDefault(); S.cervellPush = true; location.hash = 'cervell'; });
+
 /* ---------- arrencada ---------- */
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); carregaFeines(); if (!$('vistaCervell').hidden) carregaTot(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ringWake(); pujaCua(); carrega(); carregaFeines(); carregaTauler(); if (!$('vistaCervell').hidden) carregaTot(); } });
 addEventListener('online', pujaCua);
 ringSize(); setTalk('idle');
 const q = new URLSearchParams(location.search);
@@ -1549,7 +1690,7 @@ try { S.resum = JSON.parse(localStorage.getItem('xc.resum') || 'null'); } catch 
 const connectat = llegeixConfig();
 if (connectat) { setEstat(null, 'Connectant…'); carrega(); pujaCua(); carregaFeines(); }
 else { $('cfg').hidden = false; setEstat(false, 'Sense connectar'); }
-pinta(); pintaResum();
+pinta(); pintaResum(); if (GRAN.matches) pintaTauler(); carregaTauler();
 if (q.has('comparteix')) compartit().catch(() => {});
 else if (q.has('parla') && connectat) setTimeout(() => escolta(false), 250);
 if (q.get('a') === 'cervell') history.replaceState(null, '', location.pathname + '#cervell');

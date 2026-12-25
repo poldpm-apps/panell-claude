@@ -1635,6 +1635,13 @@ const T = {d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map()};
 // Les converses de l'ordinador s'obren a l'app de Claude, amb claude://.
 const OBRE_CLAUDE = /^(https:\/\/claude\.ai\/|claude:\/\/claude\.ai\/epitaxy\/local_[\w-]+$)/;
 const SOLTES = ['converses-soltes', 'ordinador', 'xats'];          // no són projectes: cada conversa, una bombolla
+// A l'ordinador, tot s'obre directament a l'app de Claude: si passés per claude.ai, també s'obriria una pestanya al navegador.
+const AMB_APP = /Win|Mac/.test(navigator.platform) && matchMedia('(hover:hover)').matches;
+function posaEnllac(a, url){
+  const s = url.match(/^https:\/\/claude\.ai\/code\/(session_\w+)/);
+  a.href = !AMB_APP ? url : s ? 'claude://claude.ai/epitaxy/' + s[1] : url.replace(/^https:/, 'claude:');
+  if (a.protocol !== 'claude:') { a.target = '_blank'; a.rel = 'noopener'; }
+}
 const GRUPS = {espera:"t'espera", treballant:'treballant', acabat:'acabat', pendent:'pendent'};
 /* La icona surt del nom del projecte; si cap no hi escau, la inicial. */
 const ICONES = [
@@ -1778,7 +1785,7 @@ function pintaProjecte(fils, p, el, mut, ara){
   const lloc = det.dataset.p === T.tria ? det.scrollTop : 0;
   const fila = f => {
     const bo = OBRE_CLAUDE.test(f.enllac || ''), a = el(bo ? 'a' : 'div', 'tfil' + (f.estat === 'espera' || f.estat === 'treballant' ? '' : ' curt'));
-    if (bo) { a.href = f.enllac; a.target = '_blank'; a.rel = 'noopener'; }
+    if (bo) posaEnllac(a, f.enllac);
     const q = el('i', 'q'), t = el('span'); q.dataset.e = f.estat; q.setAttribute('aria-hidden', 'true');
     t.append(el('span', 'ocult', GRUPS[f.estat] + ': '), el('b', '', f.titol));
     // Una feina «treballant» que fa hores que no diu res pot haver quedat encallada.
@@ -1793,7 +1800,7 @@ function pintaProjecte(fils, p, el, mut, ara){
     cap.append(el('h2', '', p.nom), tanca); det.replaceChildren(cap);
     if (mut(f)) det.append(el('p', 'solt vell', 'Sense notícies ' + fa(ara - f.h) + '.'));
     if (f.estat === 'espera' && f.falta) det.append(el('p', 'solt', f.falta)); else if (f.que) det.append(el('p', 'solt', f.que));
-    if (OBRE_CLAUDE.test(f.enllac || '')) { const a = el('a', 'main', f.enllac.startsWith('claude:') ? "Obre-la a l'app de l'ordinador" : 'Obre la conversa'); a.href = f.enllac; a.target = '_blank'; a.rel = 'noopener'; det.append(a); }
+    if (OBRE_CLAUDE.test(f.enllac || '')) { const a = el('a', 'main', 'Obre la conversa'); posaEnllac(a, f.enllac); det.append(a); }
     det.hidden = false; det.dataset.p = T.tria; det.scrollTop = lloc; return;
   }
   const tot = T.tot || !ara1.length, cap = el('header'), tanca = el('button', 'ghost', 'Torna'), ul = el('ul');

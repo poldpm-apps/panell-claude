@@ -287,6 +287,7 @@ html:has(dialog[open]){overflow:hidden}
 .pcor .num svg{position:static;width:16px;height:16px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .pcor .nom{position:absolute;top:calc(var(--r)*1.1px + 8px);left:0;transform:translateX(-50%);width:max-content;max-width:210px;text-align:center;transition:opacity .2s}
 .pcor[data-e=""] .nom,.pcor[data-e="acabat"] .nom,.pcor[data-e="treballant"] .nom{font-size:20px;color:var(--tinta-2)}
+.pcor[data-solta] .nom{font-size:17px!important;max-width:var(--w)}
 .pcor:hover .nucli{filter:brightness(1.12)}
 .pcor:focus-visible{outline:none}
 .pcor:focus-visible .cos{outline:3px solid var(--tinta);outline-offset:3px;border-radius:50%}
@@ -316,6 +317,9 @@ a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
 .q[data-e="acabat"]{background:var(--t4)}
 .q[data-e="pendent"]{background:none;box-shadow:inset 0 0 0 1.5px var(--t2)}
 @keyframes batec{50%{opacity:.35}}
+.tdet .solt{margin:0 0 24px;padding-top:18px;border-top:1px solid var(--fil);font-size:21px;line-height:1.45;text-wrap:pretty}
+.tdet .solt.vell{color:var(--ocre);font-weight:600}
+.tdet .main{display:inline-flex;text-decoration:none}
 .tdet .mesfils{margin-top:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -1632,12 +1636,19 @@ const GRUPS = {espera:"t'espera", treballant:'treballant', acabat:'acabat', pend
 /* La icona surt del nom del projecte; si cap no hi escau, la inicial. */
 const ICONES = [
   [/xarxes|xxss|insta|foto/, '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01"/>'],
-  [/3d|impr/, '<path d="M12 2.500l8.500 4.800v9.400L12 21.500l-8.500-4.800V7.300zM3.500 7.300L12 12l8.500-4.700M12 12v9.500"/>'],
-  [/personal/, '<circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c1-5 4.500-7 8.500-7s7.500 2 8.500 7"/>'],
-  [/llibre|kdp|conte/, '<path d="M12 6c-2.500-2-6-2.300-9.500-2v14.500c3.500-.3 7 0 9.500 2 2.500-2 6-2.300 9.500-2V4C18 3.700 14.500 4 12 6zM12 6v14.500"/>'],
-  [/automat|v[ií]deo/, '<rect x="2.500" y="4.500" width="19" height="15" rx="2.500"/><path d="M10 8.700v6.600l5.500-3.300z"/>'],
-  [/poble|casa/, '<path d="M2.500 11L9 5l6.500 6M4.500 9.500V20h9V9.500M7.500 20v-5h3v5M13.500 9l3-2.700 5 4.700M19.500 9.500V20h-6"/>'],
-  [/convers|solt/, '<path d="M3 4h12v9H8l-3.500 3v-3H3zM18 8.500h3v9h-1.500v3l-3.500-3H10V15.500"/>'],
+  [/3d|impr/, '<path d="M12 2.500l8.5 4.800v9.400L12 21.500l-8.5-4.800V7.300zM3.5 7.300L12 12l8.5-4.700M12 12v9.5"/>'],
+  [/personal/, '<circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c1-5 4.5-7 8.5-7s7.5 2 8.5 7"/>'],
+  [/llibre|kdp|conte/, '<path d="M12 6c-2.5-2-6-2.3-9.5-2v14.500c3.5-.3 7 0 9.5 2 2.5-2 6-2.3 9.5-2V4C18 3.7 14.5 4 12 6zM12 6v14.5"/>'],
+  [/automat|v[ií]deo/, '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 8.700v6.600l5.5-3.300z"/>'],
+  [/poble|casa/, '<path d="M2.5 11L9 5l6.5 6M4.5 9.500V20h9V9.500M7.5 20v-5h3v5M13.5 9l3-2.7 5 4.700M19.5 9.500V20h-6"/>'],
+  [/goss|gos\b/, '<circle cx="5.5" cy="11" r="1.9"/><circle cx="9.5" cy="6" r="2"/><circle cx="14.5" cy="6" r="2"/><circle cx="18.5" cy="11" r="1.9"/><path d="M12 11.500c-2.8 0-5.5 3-5.5 5.5 0 2.2 1.8 2.8 3.2 2.4 1.6-.5 3-.5 4.6 0 1.4.4 3.2-.2 3.2-2.4 0-2.5-2.7-5.5-5.5-5.500z"/>'],
+  [/itiner|ruta/, '<path d="M12 21.500c-4-4.5-6.5-8-6.5-11.500a6.5 6.5 0 0 1 13 0c0 3.5-2.5 7-6.5 11.500z"/><circle cx="12" cy="10" r="2.5"/>'],
+  [/tutor/, '<circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c1-5 4.5-7 8.5-7s7.5 2 8.5 7"/>'],
+  [/pantall|pissarr|taulell/, '<rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M12 17v4M8 21h8"/>'],
+  [/panell|tauler/, '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'],
+  [/an[àa]lisi|revis/, '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.500L21 21"/>'],
+  [/coordin/, '<circle cx="12" cy="5" r="2.7"/><circle cx="5" cy="18" r="2.7"/><circle cx="19" cy="18" r="2.7"/><path d="M10.7 7.500L6.3 15.500M13.3 7.500l4.4 8M7.7 18h8.6"/>'],
+  [/convers|solt/, '<path d="M3 4h12v9H8l-3.5 3v-3H3zM18 8.500h3v9h-1.500v3l-3.5-3H10V15.5"/>'],
 ];
 try { const c = JSON.parse(localStorage.getItem('xc.tauler') || 'null'); if (c && Array.isArray(c.d)) { T.d = c.d; T.h = c.h; } } catch (e) {}
 async function carregaTauler(){
@@ -1667,29 +1678,35 @@ function dibuixCorona(espera, treballa){
     : treballa ? ONES.map((d, i) => `<path class="ona" d="${d}" stroke-width="${2.8 - i * .6}" opacity="${1 - i * .25}"/>`).join('')
     : '<circle class="anell" r="80"/>') + '<circle class="nucli" r="62"/>';
 }
-/* Cada projecte té sempre el mateix lloc: el que canvia és la mida. Files alternades, com un rusc. */
-function llocsCorones(n, W, H){
+/* Cada bombolla té sempre el mateix lloc: el que canvia és la mida. Files alternades, com un rusc. */
+function llocsCorones(n, W, H, peu, dalt, minW = 0){
   let bo = null;
   for (let files = 1; files <= n; files++) {
-    const cols = Math.ceil(n / files), w = W / (cols + (files > 1 && n % files === 0 ? .5 : 0)), h = H / files, r = Math.min(w / 2.2, (h - 46) / 2.2);
+    const cols = Math.ceil(n / files), w = W / (cols + (files > 1 && n % files === 0 ? .5 : 0)), h = H / files, r = Math.min(w / 2.2, (h - peu) / 2.2);
+    if (w < minW && files < n) continue;                 // el nom hi ha de cabre sense trepitjar el del costat
     if (!bo || r > bo.r) bo = {files, cols, w, h, r};
   }
   const {files, h, r} = bo, base = Math.floor(n / files), sobren = n % files, llocs = [];
   for (let f = 0; f < files; f++) {
     const k = base + (f < sobren ? 1 : 0), ple = !sobren && files > 1, w = ple ? bo.w : W / bo.cols, x0 = ple ? (f % 2 ? w / 2 : 0) : (W - k * w) / 2;
-    for (let i = 0; i < k; i++) llocs.push([x0 + w * (i + .5), h * (f + .5) - 24 + (i % 2 ? 1 : -1) * Math.max(0, Math.min(24, (h - 46 - 2.2 * r) / 2))]);
+    for (let i = 0; i < k; i++) llocs.push([x0 + w * (i + .5), dalt + h * (f + .5) - peu / 2 + (minW ? 0 : i % 2 ? 1 : -1) * Math.max(0, Math.min(24, (h - peu - 2.2 * r) / 2))]);
   }
-  return {llocs, r:Math.min(r, 170)};
+  return {llocs, r:Math.min(r, 170), w:bo.w};
 }
 function collocaCorones(){
   const c = $('tauler'), W = c.clientWidth, H = c.clientHeight, l = [...T.cor.values()]; if (!W || !l.length) return;
-  const {llocs, r} = llocsCorones(l.length, W, H), det = $('tdet');
-  const pas = Math.min(92, W * .6 / l.length), gran = Math.min(H * .34, W * .2), esq = W * .47;
+  // Els projectes, grans i a dalt; les converses soltes, més petites i a sota.
+  const det = $('tdet'), P = l.filter(b => !b.dataset.solta), C = l.filter(b => b.dataset.solta);
+  const tros = !C.length ? 0 : !P.length ? H : Math.min(H * .46, Math.ceil(C.length / Math.max(1, Math.floor(W / 142 - .5))) * 150);
+  const mides = [[P, llocsCorones(P.length || 1, W, H - tros, 48, 0)], [C, llocsCorones(C.length || 1, W, tros || H, 52, H - tros, 142)]];
+  const pas = Math.min(92, W / l.length), gran = Math.min(H * .34, W * .2), esq = W * .47;
   let k = l.length - 1;
-  l.forEach((b, i) => {
+  l.forEach(b => {
+    const [grup, {llocs, r}] = mides[b.dataset.solta ? 1 : 0], i = grup.indexOf(b);
+    if (b.dataset.solta) b.style.setProperty('--w', Math.round(mides[1][1].w - 12) + 'px');
     const e = b.dataset.e, n = +b.dataset.n, ob = T.tria === b.dataset.p, pet = !!T.tria && !ob;
-    const m = e === 'espera' ? [.74, .86, 1][Math.min(n, 3) - 1] : e === 'treballant' ? .72 : .5;
-    const [x, y, q] = ob ? [W * .22, H * .53, gran] : pet ? [W - 8 - pas * (--k + .5), 46, pas * (e ? .36 : .3)] : [...llocs[i], r * m];
+    const m = b.dataset.solta ? (e === 'espera' || e === 'treballant' ? 1 : .74) : e === 'espera' ? [.74, .86, 1][Math.min(n, 3) - 1] : e === 'treballant' ? .72 : .5;
+    const [x, y, q] = ob ? [W * .22, H * .55, gran] : pet ? [W - pas * (--k + .5), 44, pas * (e === 'espera' || e === 'treballant' ? .38 : .32)] : [...llocs[i], r * m];
     b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.setProperty('--r', q.toFixed(1));
     b.classList.toggle('petita', pet); b.classList.toggle('oberta', ob); b.setAttribute('aria-expanded', String(ob));
   });
@@ -1701,7 +1718,9 @@ function triaProjecte(p){
 }
 function pintaTauler(){
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; };
-  const ara = Date.now(), ps = T.d || [];
+  const ara = Date.now();
+  // Una conversa solta no és de cap projecte: té la seva pròpia bombolla.
+  const ps = (T.d || []).flatMap(p => p.id !== 'converses-soltes' ? [p] : p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({id:'solta ' + (f.enllac || f.titol), nom:f.titol, solta:true, fils:[f]})));
   const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, pid:String(p.id), h:Date.parse(f.t) || 0}))).sort((a, b) => b.h - a.h);
   const nou = f => f.estat === 'acabat' && f.h && ara - f.h < 36 * 3600e3;
   if (T.tria && !ps.some(p => String(p.id) === T.tria)) T.tria = '';
@@ -1721,14 +1740,15 @@ function pintaTauler(){
     const id = String(p.id), seus = fils.filter(f => f.pid === id), q = e => seus.filter(f => f.estat === e).length;
     const n = q('espera'), t = q('treballant'), fet = seus.some(nou), e = n ? 'espera' : t ? 'treballant' : fet ? 'acabat' : '';
     let b = T.cor.get(id);
-    if (!b) { b = el('button', 'pcor'); b.type = 'button'; b.dataset.p = id; b.addEventListener('click', () => triaProjecte(id)); }
+    if (ordre.has(id)) continue;
+    if (!b) { b = el('button', 'pcor'); b.type = 'button'; b.dataset.p = id; if (p.solta) b.dataset.solta = '1'; b.addEventListener('click', () => triaProjecte(id)); }
     const nom = String(p.nom || 'Projecte'), cara = [nom, n, !!t, fet].join('|');
     if (b.dataset.cara !== cara) {
       b.dataset.cara = cara; b.dataset.e = e; b.dataset.n = n;
       const ic = (ICONES.find(([r]) => r.test(nom.toLowerCase())) || [])[1], cos = el('span', 'cos');
       cos.innerHTML = SVG(dibuixCorona(!!n, !!t), '-110 -110 220 220') + SVG(ic || '<text x="12" y="16.5"></text>', '0 0 24 24', 'ico');
       if (!ic) cos.querySelector('text').textContent = nom.trim().slice(0, 1).toUpperCase();
-      if (n) cos.append(el('span', 'num', n)); else if (!t && fet) { const v = el('span', 'num fet'); v.innerHTML = SVG('<path d="M5 12.500l4.500 4.500L19 7.500" fill="none"/>', '0 0 24 24'); cos.append(v); }
+      if (n && !p.solta) cos.append(el('span', 'num', n)); else if (!t && fet) { const v = el('span', 'num fet'); v.innerHTML = SVG('<path d="M5 12.500l4.500 4.500L19 7.500" fill="none"/>', '0 0 24 24'); cos.append(v); }
       b.replaceChildren(cos, el('span', 'nom', nom));
     }
     b.setAttribute('aria-label', nom + ': ' + (Object.keys(GRUPS).map(g => [q(g), GRUPS[g]]).filter(x => x[0]).map(x => x[0] + ' ' + x[1]).join(', ') || 'res'));
@@ -1755,6 +1775,14 @@ function pintaProjecte(fils, p, el, mut, ara){
     const li = el('li'); li.append(a); return li;
   };
   const ara1 = ['espera', 'treballant'].flatMap(e => fils.filter(f => f.estat === e)), altres = ['acabat', 'pendent'].flatMap(e => fils.filter(f => f.estat === e));
+  if (p.solta) {
+    const f = fils[0], cap = el('header'), tanca = el('button', 'ghost', 'Torna'); tanca.type = 'button'; tanca.addEventListener('click', () => triaProjecte(T.tria));
+    cap.append(el('h2', '', p.nom), tanca); det.replaceChildren(cap);
+    if (mut(f)) det.append(el('p', 'solt vell', 'Sense notícies ' + fa(ara - f.h) + '.'));
+    if (f.estat === 'espera' && f.falta) det.append(el('p', 'solt', f.falta)); else if (f.que) det.append(el('p', 'solt', f.que));
+    if (/^https:\/\/claude\.ai\//.test(f.enllac || '')) { const a = el('a', 'main', 'Obre la conversa'); a.href = f.enllac; a.target = '_blank'; a.rel = 'noopener'; det.append(a); }
+    det.hidden = false; det.dataset.p = T.tria; det.scrollTop = lloc; return;
+  }
   const tot = T.tot || !ara1.length, cap = el('header'), tanca = el('button', 'ghost', 'Torna'), ul = el('ul');
   tanca.type = 'button'; tanca.addEventListener('click', () => triaProjecte(T.tria));
   cap.append(el('h2', '', p.nom), tanca); ul.append(...ara1.map(fila), ...(tot ? altres.map(fila) : []));

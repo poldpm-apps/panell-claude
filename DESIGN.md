@@ -26,4 +26,5 @@ que és propi de XatiClaut. Abans de canviar res, mira les germanes: s'han de re
 - **El panell de control** (només a l'ordinador): cada projecte és una corona i sempre és al mateix lloc. Ocre i gran, amb
   el número, vol dir «et toca a tu»; les ones turqueses que es mouen, que hi treballa algú; petita i pàl·lida, tranquil (amb
   un vist si s'ha acabat alguna cosa fa poc). A la vista general no hi ha més lletra que el nom. En tocar-ne una, es fa gran
-  i surten les seves converses. La primera versió, amb columnes de text, saturava: no hi tornis.
+  i surten les seves converses. Cada conversa solta té la seva bombolla,
+  més petita, a sota dels projectes. La primera versió, amb columnes de text, saturava: no hi tornis.

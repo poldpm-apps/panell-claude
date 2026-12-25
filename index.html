@@ -238,67 +238,85 @@ html:has(dialog[open]){overflow:hidden}
   .llista,.resum{margin:0 0 28px}
   .spark{height:min(50vh,40vw)}
 }
-/* a l'ordinador, el panell de control: la corona en una cantonada i tot el que fa Claude a la resta */
+/* a l'ordinador, el panell de control: la corona en una cantonada i, a la resta, una corona per projecte */
 .tauler,.nomesgran{display:none}
 @media (min-width:1000px){
   .app{max-width:none;padding-bottom:0}
   .nomesgran{display:inline-flex}
   .top nav{display:flex;gap:20px;align-items:center}
-  .curs{grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:36px;height:calc(100vh - 64px - env(safe-area-inset-top,0px))}
-  .curs>.columna{grid-column:1;padding-right:2px}
-  .curs>.columna:first-child{position:static}
-  .curs>.columna:nth-child(2){overflow:auto;padding-top:20px;align-self:stretch}
-  .curs>.columna:first-child:has(.comp:not([hidden])),.curs:has(#escriu:not([hidden])) .columna:first-child{max-height:calc(100vh - 80px);overflow:auto}
-  .stage{padding-top:4px}
+  .curs{grid-template-columns:270px minmax(0,1fr);column-gap:20px;height:calc(100vh - 64px - env(safe-area-inset-top,0px));align-items:stretch}
+  .curs>.columna:first-child{position:relative;top:auto;grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;overflow:auto;padding:0 2px 18px}
+  .stage{display:flex;flex-direction:column}
+  .stage .spark{order:9;height:min(262px,36vh);margin-top:12px}
   .stage h1{font-size:30px}
-  .spark{height:min(268px,36vh)}
-  .words{gap:10px;padding-top:10px}
-  .pista{font-size:14px;line-height:1.4}
+  .stage:has(#estat.on) #estat,.stage.quieta h1,.stage .pista,.stage #enganxa{display:none}
+  .words{gap:10px;padding:0;border:0}
+  .stage #obreEscriu{border:0;padding:0;min-height:44px;color:var(--tinta-2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--fil)}
   .said{font-size:19px}
-  .ans p{font-size:16px;max-height:24vh;overflow:auto}
+  .ans p{font-size:16px;max-height:34vh;overflow:auto}
   .mes .ghost{flex:0 0 auto}
   .resum,#llista{display:none}
-  .tauler{display:flex;flex-direction:column;grid-column:2;grid-row:1/3;min-height:0;height:100%}
+  .curs>.columna:nth-child(2){display:none}
+  .curs.encarrecs>.columna:nth-child(2){display:block;grid-column:1;grid-row:1;z-index:2;background:var(--camp);overflow:auto;padding:8px 2px 20px}
+  .top:has(~ * #feines[hidden]) #obreFeines{display:none}
+  .tauler{display:block;position:relative;grid-column:2;grid-row:1;min-height:0;overflow:hidden}
 }
-.tcap{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
-.tcap h1{margin:0;font-size:44px;font-weight:600;letter-spacing:-.025em;line-height:1.05}
-.tcap p{margin:0;color:var(--tinta-2);font-size:15px}
-.tcap p.mal{color:var(--ocre);font-weight:600}
-/* un projecte per casella; cada quadradet és una conversa */
-.tproj{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));border-top:1px solid var(--tinta);border-bottom:1px solid var(--fil);margin:16px 0 20px;flex:none}
-.tproj button{display:flex;flex-direction:column;gap:8px;min-height:64px;padding:10px 10px 12px;border:0;border-left:1px solid var(--fil);background:none;text-align:left;font:600 15px/1.25 var(--font);transition:background-color .15s}
-.tproj button:first-child{border-left:0}
-.tproj button>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
-.tproj button[aria-pressed="true"]{background:var(--tinta);color:var(--blanc)}
-.tproj .qs{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
-.q{width:11px;height:11px;flex:none;background:var(--t1)}
+.ocult{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tpeu{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;font-size:15px;font-weight:600;color:var(--ocre)}
+.tpeu.sol{bottom:50%;color:var(--tinta-2);font-size:19px}
+.tpeu:empty{display:none}
+/* cada projecte és una corona. L'ocre vol dir «et toca a tu»; les ones turqueses, que hi treballa algú */
+.pcor{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;color:var(--tinta);font:600 24px/1.15 var(--font);transition:transform .5s cubic-bezier(.32,.72,0,1)}
+.pcor .cos{position:absolute;left:calc(var(--r)*-1.1px);top:calc(var(--r)*-1.1px);width:calc(var(--r)*2.2px);height:calc(var(--r)*2.2px);transition:all .5s cubic-bezier(.32,.72,0,1)}
+.pcor svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none}
+.pcor path,.pcor circle{vector-effect:non-scaling-stroke}
+.pcor .nucli{fill:#d3dfe3;transition:fill .3s}
+.pcor .anell{stroke:var(--fil);stroke-width:1.5}
+.pcor .ico{inset:31%;width:38%;height:38%;color:var(--t4);stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pcor .ico path,.pcor .ico circle,.pcor .ico rect{vector-effect:none}
+.pcor .ico text{fill:currentColor;stroke:none;font:600 13px var(--font);text-anchor:middle}
+.pcor[data-e="espera"] .nucli{fill:var(--ocre)}
+.pcor[data-e="treballant"] .nucli{fill:var(--t3)}
+.pcor[data-e="espera"] .ico,.pcor[data-e="treballant"] .ico{color:var(--blanc)}
+.pcor .pics{stroke:var(--ocre)}
+.pcor .ona{stroke:var(--t3);animation:volta 26s linear infinite}
+.pcor .ona:nth-of-type(even){animation-direction:reverse;animation-duration:34s}
+@keyframes volta{to{transform:rotate(360deg)}}
+.pcor .num{position:absolute;left:76%;top:24%;transform:translate(-50%,-50%);display:grid;place-items:center;width:max(26px,calc(var(--r)*.46px));height:max(26px,calc(var(--r)*.46px));border-radius:50%;background:var(--tinta);color:var(--blanc);font-size:max(15px,calc(var(--r)*.25px));line-height:1;transition:all .5s cubic-bezier(.32,.72,0,1)}
+.pcor .num.fet{background:var(--t4);width:28px;height:28px}
+.pcor .num svg{position:static;width:16px;height:16px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pcor .nom{position:absolute;top:calc(var(--r)*1.1px + 8px);left:0;transform:translateX(-50%);width:max-content;max-width:210px;text-align:center;transition:opacity .2s}
+.pcor[data-e=""] .nom,.pcor[data-e="acabat"] .nom,.pcor[data-e="treballant"] .nom{font-size:20px;color:var(--tinta-2)}
+.pcor:hover .nucli{filter:brightness(1.12)}
+.pcor:focus-visible{outline:none}
+.pcor:focus-visible .cos{outline:3px solid var(--tinta);outline-offset:3px;border-radius:50%}
+.pcor.petita svg path{stroke-width:1.2}
+.pcor.petita .nom{opacity:0;font-size:15px!important;z-index:3;background:var(--camp);padding:0 4px}
+.pcor.petita:is(:hover,:focus-visible){z-index:3}
+.pcor.petita:is(:hover,:focus-visible) .nom{opacity:1}
+.pcor.oberta .nom{opacity:0}
+/* el projecte obert: les seves converses, al costat de la corona */
+.tdet{position:absolute;right:0;bottom:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fil) transparent;padding:0 8px 24px 0;animation:entra .35s .12s backwards}
+@keyframes entra{from{opacity:0;transform:translateX(16px)}}
+.tdet header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px}
+.tdet h2{margin:0;font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.05;overflow-wrap:anywhere}
+.tdet ul{list-style:none;margin:0;padding:0}
+.tfil{display:flex;align-items:center;gap:18px;padding:18px 0;border-top:1px solid var(--fil);color:inherit;text-decoration:none}
+.tfil>span:nth-child(2){flex:1;min-width:0}
+.tfil b{display:block;font-size:21px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.tfil em{display:block;margin-top:4px;font-style:normal;font-size:17px;line-height:1.4;color:var(--tinta-2);overflow-wrap:anywhere;text-wrap:pretty}
+.tfil .vell{color:var(--ocre);font-weight:600}
+.tfil .go{flex:none;border:1px solid var(--tinta);padding:10px 16px;font-weight:600;font-size:16px;transition:background-color .15s,color .15s}
+a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
+.tfil.curt{padding:12px 0}
+.tfil.curt b{font-size:17px}
+.q{width:16px;height:16px;flex:none;border-radius:50%;background:var(--t1)}
 .q[data-e="espera"]{background:var(--ocre)}
 .q[data-e="treballant"]{background:var(--t3);animation:batec 1.8s ease-in-out infinite}
 .q[data-e="acabat"]{background:var(--t4)}
 .q[data-e="pendent"]{background:none;box-shadow:inset 0 0 0 1.5px var(--t2)}
-.tproj button[aria-pressed="true"] .q[data-e="acabat"]{background:var(--t2)}
-.tproj button[aria-pressed="true"] .q[data-e="espera"]{background:#e0a640}
 @keyframes batec{50%{opacity:.35}}
-.tcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr);gap:0 32px;flex:1;min-height:0}
-.tcol{overflow:auto;overscroll-behavior:contain;padding-bottom:28px;scrollbar-width:thin;scrollbar-color:var(--fil) transparent}
-.tcol h2{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:9px;margin:0;padding:6px 0 9px;background:var(--camp);border-bottom:1px solid var(--tinta);font-size:15px;font-weight:600;line-height:1.3}
-.tcol h2 small{margin-left:auto;font-size:15px;font-weight:600}
-.tcol ul+h2{margin-top:26px}
-.tcol ul{list-style:none;margin:0;padding:0}
-.tcol li{border-bottom:1px solid var(--fil)}
-.tfil{display:block;padding:12px 6px 13px 0;color:inherit;text-decoration:none;transition:background-color .15s}
-a.tfil:hover{background:var(--camp-alt)}
-a.tfil:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.tfil .m{display:flex;justify-content:space-between;gap:12px;color:var(--tinta-2);font-size:13px;line-height:1.35}
-.tfil .m .vell{color:var(--ocre);font-weight:600}
-.tfil b{display:block;margin-top:2px;font-size:17px;font-weight:600;letter-spacing:-.005em;line-height:1.3;overflow-wrap:anywhere}
-.tfil p{margin:5px 0 0;font-size:15px;line-height:1.4;color:var(--tinta-2);overflow-wrap:anywhere;text-wrap:pretty}
-.tfil p.falta{color:var(--tinta);font-weight:500}
-.tcol .curt .tfil{padding:9px 6px 10px 0}
-.tcol .curt b{font-size:15px}
-.tcol .curt p{font-size:14px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tbuit{margin:0;padding:14px 0;color:var(--tinta-2);font-size:15px}
-@media (min-width:1000px) and (max-width:1279px){.curs{grid-template-columns:260px minmax(0,1fr);column-gap:26px}.tcols{gap:0 22px}.tcap h1{font-size:36px}}
+.tdet .mesfils{margin-top:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -306,7 +324,7 @@ a.tfil:hover b{text-decoration:underline;text-underline-offset:3px;text-decorati
 <main class="app">
   <header class="top" id="top">
     <p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5l8 11M16 6.5l-8 11"/><path d="M4 6.5L8 12l-4 5.5M20 6.5L16 12l4 5.5" opacity=".5"/></svg>XatiClaut</p>
-    <nav><a class="enllac nomesgran" id="obreIdees" href="#cervell">Idees guardades</a><a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a></nav>
+    <nav><button class="enllac nomesgran" id="obreFeines" type="button" aria-expanded="false">Encàrrecs de veu</button><a class="enllac nomesgran" id="obreIdees" href="#cervell">Idees guardades</a><a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a></nav>
   </header>
 
   <div class="inici" id="vistaInici">
@@ -368,9 +386,10 @@ a.tfil:hover b{text-decoration:underline;text-underline-offset:3px;text-decorati
   </section>
   </div>
   <section class="tauler" id="tauler" aria-label="Panell de control de Claude">
-    <header class="tcap"><h1 id="ttit">Un moment…</h1><p id="tpeu" role="status"></p></header>
-    <div class="tproj" id="tproj" role="group" aria-label="Projectes: tria'n un per veure només el seu"></div>
-    <div class="tcols" id="tcols"></div>
+    <h1 class="ocult" id="ttit">Un moment…</h1>
+    <div id="tproj" role="group" aria-label="Projectes: tria'n un per veure'n les converses"></div>
+    <div class="tdet" id="tdet" hidden></div>
+    <p class="tpeu" id="tpeu" role="status"></p>
   </section>
   </div>
   </div>
@@ -1090,6 +1109,7 @@ function alliberaPantalla(){ try { if (wl) wl.release(); } catch (e) {} wl = nul
 /* ---------- la corona ---------- */
 function setTalk(st){
   S.state = st;
+  document.querySelector('.stage').classList.toggle('quieta', st === 'idle');
   const L = {idle:['Què tens al cap?', 'Parla'], listening:["T'escolto", 'Ja he acabat'], busy:['Un moment…', 'Parla'], speaking:['Escolta', 'Talla i parla']}[st];
   $('tstate').textContent = L[0]; $('talk').setAttribute('aria-label', L[1]);
   if (st === 'listening') R.energy = .35;
@@ -1607,8 +1627,18 @@ $('resumAmaga').addEventListener('click', () => {
 
 /* ---------- el panell de control: com va cada conversa de Claude (només a l'ordinador) ---------- */
 const GRAN = matchMedia('(min-width:1000px)');
-const T = {d:null, h:0, tria:'', t:0, mal:'', sig:''};
-const GRUPS = {espera:["T'esperen a tu", "Ara mateix no t'espera ningú."], treballant:['Treballant ara', 'Ara mateix no hi treballa cap conversa.'], acabat:['Acabats de fa poc', ''], pendent:['Pendents', '']};
+const T = {d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map()};
+const GRUPS = {espera:"t'espera", treballant:'treballant', acabat:'acabat', pendent:'pendent'};
+/* La icona surt del nom del projecte; si cap no hi escau, la inicial. */
+const ICONES = [
+  [/xarxes|xxss|insta|foto/, '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01"/>'],
+  [/3d|impr/, '<path d="M12 2.500l8.500 4.800v9.400L12 21.500l-8.500-4.800V7.300zM3.500 7.300L12 12l8.500-4.700M12 12v9.500"/>'],
+  [/personal/, '<circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c1-5 4.500-7 8.500-7s7.500 2 8.500 7"/>'],
+  [/llibre|kdp|conte/, '<path d="M12 6c-2.500-2-6-2.300-9.500-2v14.500c3.500-.3 7 0 9.500 2 2.500-2 6-2.300 9.500-2V4C18 3.700 14.500 4 12 6zM12 6v14.500"/>'],
+  [/automat|v[ií]deo/, '<rect x="2.500" y="4.500" width="19" height="15" rx="2.500"/><path d="M10 8.700v6.600l5.500-3.300z"/>'],
+  [/poble|casa/, '<path d="M2.500 11L9 5l6.500 6M4.500 9.500V20h9V9.500M7.500 20v-5h3v5M13.500 9l3-2.700 5 4.700M19.500 9.500V20h-6"/>'],
+  [/convers|solt/, '<path d="M3 4h12v9H8l-3.500 3v-3H3zM18 8.500h3v9h-1.500v3l-3.500-3H10V15.500"/>'],
+];
 try { const c = JSON.parse(localStorage.getItem('xc.tauler') || 'null'); if (c && Array.isArray(c.d)) { T.d = c.d; T.h = c.h; } } catch (e) {}
 async function carregaTauler(){
   clearTimeout(T.t);
@@ -1627,56 +1657,115 @@ function fa(ms){
   const m = Math.round(ms / 60e3);
   return m < 1 ? 'ara mateix' : m < 60 ? 'fa ' + m + ' min' : m < 36 * 60 ? 'fa ' + Math.round(m / 60) + ' h' : 'fa ' + Math.round(m / 1440) + ' dies';
 }
+/* Els dibuixos: la carena amb els cims de la corona gran i l'ona del que treballa. El nucli fa 62 de radi. */
+const tancat = r => { let d = ''; for (let i = 0; i < 180; i++) { const a = i / 180 * 2 * Math.PI, q = r(a, i); d += (i ? 'L' : 'M') + (q * Math.cos(a)).toFixed(1) + ' ' + (q * Math.sin(a)).toFixed(1); } return d + 'Z'; };
+const CARENES = [68, 79, 92].map(r => tancat(a => r + 13 * PICS.reduce((h, [c, m, w]) => { const x = Math.atan2(Math.sin(a - c), Math.cos(a - c)); return h + m * Math.exp(-x * x / (2 * w * w)); }, 0)));
+const ONES = [72, 88, 104].map(r => tancat(a => r + 5 * Math.sin(11 * a)));
+const SVG = (dins, vb, c) => '<svg viewBox="' + vb + '"' + (c ? ' class="' + c + '"' : '') + ' aria-hidden="true">' + dins + '</svg>';
+function dibuixCorona(espera, treballa){
+  return (espera && !treballa ? CARENES.map((d, i) => `<path class="pics" d="${d}" stroke-width="${2.4 - i * .6}" opacity="${.9 - i * .27}"/>`).join('')
+    : treballa ? ONES.map((d, i) => `<path class="ona" d="${d}" stroke-width="${2.8 - i * .6}" opacity="${1 - i * .25}"/>`).join('')
+    : '<circle class="anell" r="80"/>') + '<circle class="nucli" r="62"/>';
+}
+/* Cada projecte té sempre el mateix lloc: el que canvia és la mida. Files alternades, com un rusc. */
+function llocsCorones(n, W, H){
+  let bo = null;
+  for (let files = 1; files <= n; files++) {
+    const cols = Math.ceil(n / files), w = W / (cols + (files > 1 && n % files === 0 ? .5 : 0)), h = H / files, r = Math.min(w / 2.2, (h - 46) / 2.2);
+    if (!bo || r > bo.r) bo = {files, cols, w, h, r};
+  }
+  const {files, h, r} = bo, base = Math.floor(n / files), sobren = n % files, llocs = [];
+  for (let f = 0; f < files; f++) {
+    const k = base + (f < sobren ? 1 : 0), ple = !sobren && files > 1, w = ple ? bo.w : W / bo.cols, x0 = ple ? (f % 2 ? w / 2 : 0) : (W - k * w) / 2;
+    for (let i = 0; i < k; i++) llocs.push([x0 + w * (i + .5), h * (f + .5) - 24 + (i % 2 ? 1 : -1) * Math.max(0, Math.min(24, (h - 46 - 2.2 * r) / 2))]);
+  }
+  return {llocs, r:Math.min(r, 170)};
+}
+function collocaCorones(){
+  const c = $('tauler'), W = c.clientWidth, H = c.clientHeight, l = [...T.cor.values()]; if (!W || !l.length) return;
+  const {llocs, r} = llocsCorones(l.length, W, H), det = $('tdet');
+  const pas = Math.min(92, W * .6 / l.length), gran = Math.min(H * .34, W * .2), esq = W * .47;
+  let k = l.length - 1;
+  l.forEach((b, i) => {
+    const e = b.dataset.e, n = +b.dataset.n, ob = T.tria === b.dataset.p, pet = !!T.tria && !ob;
+    const m = e === 'espera' ? [.74, .86, 1][Math.min(n, 3) - 1] : e === 'treballant' ? .72 : .5;
+    const [x, y, q] = ob ? [W * .22, H * .53, gran] : pet ? [W - 8 - pas * (--k + .5), 46, pas * (e ? .36 : .3)] : [...llocs[i], r * m];
+    b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.setProperty('--r', q.toFixed(1));
+    b.classList.toggle('petita', pet); b.classList.toggle('oberta', ob); b.setAttribute('aria-expanded', String(ob));
+  });
+  det.style.left = esq + 'px'; det.style.top = Math.max(112, H * .2) + 'px';
+}
+function triaProjecte(p){
+  const abans = T.tria; T.tria = p === T.tria ? '' : p; T.tot = false; pintaTauler();
+  if (!T.tria && abans && T.cor.get(abans)) T.cor.get(abans).focus({preventScroll:true});
+}
 function pintaTauler(){
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; };
-  const quadre = e => { const q = el('i', 'q'); q.dataset.e = e; q.setAttribute('aria-hidden', 'true'); return q; };
-  const n = (k, u, m) => k + ' ' + (k === 1 ? u : m);
   const ara = Date.now(), ps = T.d || [];
-  const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, proj:String(p.nom), pid:String(p.id), h:Date.parse(f.t) || 0})))
-    .filter(f => !(f.estat === 'acabat' && f.h && ara - f.h > 36 * 3600e3)).sort((a, b) => b.h - a.h);
-  if (T.tria && !fils.some(f => f.pid === T.tria)) T.tria = '';
-  const de = e => fils.filter(f => f.estat === e && (!T.tria || f.pid === T.tria));
-  const esp = fils.filter(f => f.estat === 'espera').length, tre = fils.filter(f => f.estat === 'treballant').length;
-  document.title = (esp && T.d ? '(' + esp + ') ' : '') + 'XatiClaut';
-  $('ttit').textContent = !T.d ? (T.mal || !S.bot ? 'Encara no puc veure els projectes' : 'Un moment…') : esp ? n(esp, "conversa t'espera", "converses t'esperen") : "No t'espera ningú";
-  const vell = T.h && ara - T.h > 90e3;
-  $('tpeu').className = T.mal || vell ? 'mal' : '';
-  $('tpeu').textContent = T.mal ? T.mal + (T.d ? ' El que veus és de ' + fa(ara - T.h) + '.' : '') : !T.d ? '' : n(tre, 'treballant ara', 'treballant ara') + ' · ' + n(ps.length, 'projecte', 'projectes') + ' · ' + (vell ? 'dades de ' + fa(ara - T.h) : 'al dia');
+  const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, pid:String(p.id), h:Date.parse(f.t) || 0}))).sort((a, b) => b.h - a.h);
+  const nou = f => f.estat === 'acabat' && f.h && ara - f.h < 36 * 3600e3;
+  if (T.tria && !ps.some(p => String(p.id) === T.tria)) T.tria = '';
+  const esp = fils.filter(f => f.estat === 'espera').length;
+  document.title = (esp ? '(' + esp + ') ' : '') + 'XatiClaut';
+  $('ttit').textContent = !T.d ? 'Projectes' : esp ? esp + (esp === 1 ? " conversa t'espera" : " converses t'esperen") : "No t'espera ningú";
+  // Si tot va bé, no hi ha cap lletra; només parla quan el que veus pot no ser d'ara.
+  const vell = T.h && ara - T.h > 90e3, peu = T.mal ? T.mal + (T.d ? ' El que veus és de ' + fa(ara - T.h) + '.' : '') : T.d ? (vell ? 'El que veus és de ' + fa(ara - T.h) + '.' : '') : S.bot ? 'Un moment…' : 'Encara no puc veure els projectes.';
+  if ($('tpeu').textContent !== peu) $('tpeu').textContent = peu;
+  $('tpeu').classList.toggle('sol', !T.d);
+  const mut = f => f.estat === 'treballant' && f.h && ara - f.h > 3 * 3600e3;
   // Si no ha canviat res, no es redibuixa: així no es perd el lloc on eres llegint.
-  const sig = JSON.stringify([fils.map(f => [f.pid, f.proj, f.titol, f.estat, f.que, f.falta, f.enllac, f.h && fa(ara - f.h)]), T.tria]);
+  const sig = JSON.stringify([ps.map(p => [p.id, p.nom]), fils.map(f => [f.pid, f.titol, f.estat, f.que, f.falta, f.enllac, nou(f), mut(f) && fa(ara - f.h)]), T.tria, T.tot]);
   if (sig === T.sig) return; T.sig = sig;
-  const dins = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null;
-  $('tproj').replaceChildren(...ps.map(p => {
-    const seus = Object.keys(GRUPS).flatMap(e => fils.filter(f => f.pid === String(p.id) && f.estat === e));
-    const b = el('button'); b.type = 'button'; b.dataset.p = p.id; b.setAttribute('aria-pressed', String(T.tria === String(p.id)));
-    b.append(el('span', '', p.nom)); b.title = p.nom;
-    const q = el('span', 'qs'); q.append(...seus.map(f => quadre(f.estat))); b.append(q);
-    b.setAttribute('aria-label', p.nom + ': ' + Object.entries(GRUPS).map(([e, g]) => [seus.filter(f => f.estat === e).length, g[0]]).filter(x => x[0]).map(x => x[0] + ' ' + x[1].toLowerCase()).join(', '));
-    b.addEventListener('click', () => { T.tria = T.tria === String(p.id) ? '' : String(p.id); pintaTauler(); });
-    return b;
-  }));
-  if (dins) { const b = [...$('tproj').children].find(x => x.dataset.p === dins); if (b) b.focus(); }
-  const llocs = [...$('tcols').children].map(c => c.scrollTop);
-  const grup = (e, curt) => {
-    const l = de(e), h = el('h2'); h.append(quadre(e), el('span', '', GRUPS[e][0]), el('small', '', l.length));
-    if (!l.length) return GRUPS[e][1] ? [h, el('p', 'tbuit', GRUPS[e][1])] : [];
-    const ul = el('ul', curt ? 'curt' : '');
-    for (const f of l) {
-      const bo = /^https:\/\/claude\.ai\//.test(f.enllac || ''), a = el(bo ? 'a' : 'div', 'tfil');
-      if (bo) { a.href = f.enllac; a.target = '_blank'; a.rel = 'noopener'; }
-      const m = el('span', 'm'); m.append(el('span', '', f.proj));
-      // Una feina «treballant» que fa hores que no diu res pot haver quedat encallada.
-      if (f.h) { const mut = e === 'treballant' && ara - f.h > 3 * 3600e3; m.append(el('span', mut ? 'vell' : '', (mut ? 'sense notícies ' : '') + fa(ara - f.h))); }
-      a.append(m, el('b', '', f.titol));
-      if (e === 'espera' && f.falta) a.append(el('p', 'falta', f.falta)); else if (f.que) a.append(el('p', '', f.que));
-      const li = el('li'); li.append(a); ul.append(li);
+  const ordre = new Map();
+  for (const p of ps) {
+    const id = String(p.id), seus = fils.filter(f => f.pid === id), q = e => seus.filter(f => f.estat === e).length;
+    const n = q('espera'), t = q('treballant'), fet = seus.some(nou), e = n ? 'espera' : t ? 'treballant' : fet ? 'acabat' : '';
+    let b = T.cor.get(id);
+    if (!b) { b = el('button', 'pcor'); b.type = 'button'; b.dataset.p = id; b.addEventListener('click', () => triaProjecte(id)); }
+    const nom = String(p.nom || 'Projecte'), cara = [nom, n, !!t, fet].join('|');
+    if (b.dataset.cara !== cara) {
+      b.dataset.cara = cara; b.dataset.e = e; b.dataset.n = n;
+      const ic = (ICONES.find(([r]) => r.test(nom.toLowerCase())) || [])[1], cos = el('span', 'cos');
+      cos.innerHTML = SVG(dibuixCorona(!!n, !!t), '-110 -110 220 220') + SVG(ic || '<text x="12" y="16.5"></text>', '0 0 24 24', 'ico');
+      if (!ic) cos.querySelector('text').textContent = nom.trim().slice(0, 1).toUpperCase();
+      if (n) cos.append(el('span', 'num', n)); else if (!t && fet) { const v = el('span', 'num fet'); v.innerHTML = SVG('<path d="M5 12.500l4.500 4.500L19 7.500" fill="none"/>', '0 0 24 24'); cos.append(v); }
+      b.replaceChildren(cos, el('span', 'nom', nom));
     }
-    return [h, ul];
-  };
-  const col = (...x) => { const c = el('div', 'tcol'); c.append(...x.flat()); return c; };
-  $('tcols').replaceChildren(col(grup('espera')), col(grup('treballant'), grup('pendent', true)), col(grup('acabat', true)));
-  [...$('tcols').children].forEach((c, i) => { c.scrollTop = llocs[i] || 0; });
+    b.setAttribute('aria-label', nom + ': ' + (Object.keys(GRUPS).map(g => [q(g), GRUPS[g]]).filter(x => x[0]).map(x => x[0] + ' ' + x[1]).join(', ') || 'res'));
+    ordre.set(id, b);
+  }
+  T.cor = ordre;
+  const ara0 = [...$('tproj').children], nous = [...ordre.values()];
+  if (ara0.length !== nous.length || ara0.some((x, i) => x !== nous[i])) $('tproj').replaceChildren(...nous);
+  pintaProjecte(fils.filter(f => f.pid === T.tria), ps.find(p => String(p.id) === T.tria), el, mut, ara);
+  collocaCorones();
 }
+function pintaProjecte(fils, p, el, mut, ara){
+  const det = $('tdet'); if (!p) { det.hidden = true; det.replaceChildren(); return; }
+  const lloc = det.dataset.p === T.tria ? det.scrollTop : 0;
+  const fila = f => {
+    const bo = /^https:\/\/claude\.ai\//.test(f.enllac || ''), a = el(bo ? 'a' : 'div', 'tfil' + (f.estat === 'espera' || f.estat === 'treballant' ? '' : ' curt'));
+    if (bo) { a.href = f.enllac; a.target = '_blank'; a.rel = 'noopener'; }
+    const q = el('i', 'q'), t = el('span'); q.dataset.e = f.estat; q.setAttribute('aria-hidden', 'true');
+    t.append(el('span', 'ocult', GRUPS[f.estat] + ': '), el('b', '', f.titol));
+    // Una feina «treballant» que fa hores que no diu res pot haver quedat encallada.
+    if (mut(f)) t.append(el('em', 'vell', 'Sense notícies ' + fa(ara - f.h) + '.'));
+    else if (f.estat === 'espera' && f.falta) t.append(el('em', '', f.falta)); else if (f.estat === 'treballant' && f.que) t.append(el('em', '', f.que));
+    a.append(q, t); if (bo) a.append(el('span', 'go', 'Obre'));
+    const li = el('li'); li.append(a); return li;
+  };
+  const ara1 = ['espera', 'treballant'].flatMap(e => fils.filter(f => f.estat === e)), altres = ['acabat', 'pendent'].flatMap(e => fils.filter(f => f.estat === e));
+  const tot = T.tot || !ara1.length, cap = el('header'), tanca = el('button', 'ghost', 'Torna'), ul = el('ul');
+  tanca.type = 'button'; tanca.addEventListener('click', () => triaProjecte(T.tria));
+  cap.append(el('h2', '', p.nom), tanca); ul.append(...ara1.map(fila), ...(tot ? altres.map(fila) : []));
+  det.replaceChildren(cap, ul);
+  if (!tot && altres.length) { const b = el('button', 'enllac mesfils', altres.length === 1 ? 'Una més, tranquil·la' : altres.length + ' més, tranquil·les'); b.type = 'button'; b.addEventListener('click', () => { T.tot = true; pintaTauler(); }); det.append(b); }
+  det.hidden = false; det.dataset.p = T.tria; det.scrollTop = lloc;
+}
+if (window.ResizeObserver) new ResizeObserver(collocaCorones).observe($('tauler')); else addEventListener('resize', collocaCorones);
+$('tauler').addEventListener('click', e => { if (T.tria && (e.target === $('tauler') || e.target === $('tproj'))) triaProjecte(T.tria); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && T.tria && !S.cd && S.state === 'idle' && GRAN.matches && !$('vistaInici').hidden && !$('fitxa').open) triaProjecte(T.tria); });
+$('obreFeines').addEventListener('click', () => $('obreFeines').setAttribute('aria-expanded', String(document.querySelector('.curs').classList.toggle('encarrecs'))));
 GRAN.addEventListener('change', carregaTauler);
 $('obreIdees').addEventListener('click', e => { e.preventDefault(); S.cervellPush = true; location.hash = 'cervell'; });
 

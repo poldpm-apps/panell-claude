@@ -27,4 +27,5 @@ que és propi de XatiClaut. Abans de canviar res, mira les germanes: s'han de re
   el número, vol dir «et toca a tu»; les ones turqueses que es mouen, que hi treballa algú; petita i pàl·lida, tranquil (amb
   un vist si s'ha acabat alguna cosa fa poc). A la vista general no hi ha més lletra que el nom. En tocar-ne una, es fa gran
   i surten les seves converses. Cada conversa solta té la seva bombolla,
-  més petita, a sota dels projectes. La primera versió, amb columnes de text, saturava: no hi tornis.
+  més petita, a sota dels projectes. El que fa més de 24 hores que
+  s'ha acabat desapareix; el que espera o queda pendent, mai. La primera versió, amb columnes de text, saturava: no hi tornis.

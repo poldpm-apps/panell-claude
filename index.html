@@ -283,7 +283,8 @@ html:has(dialog[open]){overflow:hidden}
 .pcor .ona:nth-of-type(even){animation-direction:reverse;animation-duration:34s}
 @keyframes volta{to{transform:rotate(360deg)}}
 .pcor .num{position:absolute;left:76%;top:24%;transform:translate(-50%,-50%);display:grid;place-items:center;width:max(26px,calc(var(--r)*.46px));height:max(26px,calc(var(--r)*.46px));border-radius:50%;background:var(--tinta);color:var(--blanc);font-size:max(15px,calc(var(--r)*.25px));line-height:1;transition:all .5s cubic-bezier(.32,.72,0,1)}
-.pcor .num.fet{background:var(--t4);width:28px;height:28px}
+.pcor .num.tic,.pcor .num.ajorn{background:var(--t4);width:28px;height:28px}
+.pcor .num.ajorn{background:var(--camp);color:var(--t4);box-shadow:inset 0 0 0 1.5px var(--t3)}
 .pcor .num svg{position:static;width:16px;height:16px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .pcor .punt{position:absolute;left:76%;top:24%;transform:translate(-50%,-50%);width:max(16px,calc(var(--r)*.2px));height:max(16px,calc(var(--r)*.2px));border-radius:50%;background:var(--ocre);border:2.5px solid var(--camp);transition:all .5s cubic-bezier(.32,.72,0,1)}
 .pcor .num+.punt{top:76%}
@@ -1798,17 +1799,21 @@ function pintaTauler(){
   const ordre = new Map();
   for (const p of ps) {
     const id = String(p.id), seus = fils.filter(f => f.pid === id), q = e => seus.filter(f => f.estat === e).length;
-    const n = q('espera'), t = q('treballant'), vs = q('vist'), fet = seus.some(nou), e = n ? 'espera' : t ? 'treballant' : fet && !vs ? 'acabat' : '';
+    const n = q('espera'), t = q('treballant'), vs = q('vist'), pen = q('pendent'), fet = seus.some(nou), e = n ? 'espera' : t ? 'treballant' : fet && !vs ? 'acabat' : '';
     let b = T.cor.get(id);
     if (ordre.has(id)) continue;
     if (!b) { b = el('button', 'pcor'); b.type = 'button'; b.dataset.p = id; if (p.solta) b.dataset.solta = '1'; b.addEventListener('click', () => triaProjecte(id)); }
-    const nom = String(p.nom || 'Projecte'), cara = [nom, n, !!t, fet, !!vs].join('|');
+    const nom = String(p.nom || 'Projecte'), cara = [nom, n, !!t, fet, !!vs, !!pen].join('|');
     if (b.dataset.cara !== cara) {
       b.dataset.cara = cara; b.dataset.e = e; b.dataset.n = n;
       const ic = (ICONES.find(([r]) => r.test(nom.toLowerCase())) || [])[1], cos = el('span', 'cos');
       cos.innerHTML = SVG(dibuixCorona(!!n, !!t), '-110 -110 220 220') + SVG(ic || '<text x="12" y="16.5"></text>', '0 0 24 24', 'ico');
       if (!ic) cos.querySelector('text').textContent = nom.trim().slice(0, 1).toUpperCase();
-      if (n && !p.solta) cos.append(el('span', 'num', n)); else if (!t && fet && !vs) { const v = el('span', 'num fet'); v.innerHTML = SVG('<path d="M5 12.500l4.500 4.500L19 7.500" fill="none"/>', '0 0 24 24'); cos.append(v); }
+      if (n && !p.solta) cos.append(el('span', 'num', n)); else if (!t && !vs && (fet || pen)) {
+        // Sense res en marxa ni res que t'esperi: ✓ si s'hi ha acabat alguna cosa avui, rellotge si només hi queda feina ajornada.
+        const v = el('span', fet ? 'num tic' : 'num ajorn'); v.title = fet ? 'Acabat en les últimes 24 hores' : 'Ajornat: hi queda feina, però ara no hi has de fer res';
+        v.innerHTML = SVG(fet ? '<path d="M5 12.250l4.500 4.500L19 7.250" fill="none"/>' : '<path d="M12 3.500v8.500l6 3.500" fill="none"/>', '0 0 24 24'); cos.append(v);
+      }
       if (vs) { const v = el('span', 'punt'); v.title = 'Vista, però encara per resoldre'; cos.append(v); }
       b.replaceChildren(cos, el('span', 'nom', nom));
     }

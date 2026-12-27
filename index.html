@@ -285,6 +285,8 @@ html:has(dialog[open]){overflow:hidden}
 .pcor .num{position:absolute;left:76%;top:24%;transform:translate(-50%,-50%);display:grid;place-items:center;width:max(26px,calc(var(--r)*.46px));height:max(26px,calc(var(--r)*.46px));border-radius:50%;background:var(--tinta);color:var(--blanc);font-size:max(15px,calc(var(--r)*.25px));line-height:1;transition:all .5s cubic-bezier(.32,.72,0,1)}
 .pcor .num.fet{background:var(--t4);width:28px;height:28px}
 .pcor .num svg{position:static;width:16px;height:16px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pcor .punt{position:absolute;left:76%;top:24%;transform:translate(-50%,-50%);width:max(16px,calc(var(--r)*.2px));height:max(16px,calc(var(--r)*.2px));border-radius:50%;background:var(--ocre);border:2.5px solid var(--camp);transition:all .5s cubic-bezier(.32,.72,0,1)}
+.pcor .num+.punt{top:76%}
 .pcor .nom{position:absolute;top:calc(var(--r)*1.1px + 8px);left:0;transform:translateX(-50%);width:max-content;max-width:210px;text-align:center;transition:opacity .2s}
 .pcor[data-e=""] .nom,.pcor[data-e="acabat"] .nom,.pcor[data-e="treballant"] .nom{font-size:20px;color:var(--tinta-2)}
 .pcor[data-solta] .nom{font-size:17px!important;max-width:var(--w)}
@@ -302,7 +304,8 @@ html:has(dialog[open]){overflow:hidden}
 .tdet header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px}
 .tdet h2{margin:0;font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.05;overflow-wrap:anywhere}
 .tdet ul{list-style:none;margin:0;padding:0}
-.tfil{display:flex;align-items:center;gap:18px;padding:18px 0;border-top:1px solid var(--fil);color:inherit;text-decoration:none}
+.tdet li{border-top:1px solid var(--fil)}
+.tfil{display:flex;align-items:center;gap:18px;padding:18px 0;color:inherit;text-decoration:none}
 .tfil>span:nth-child(2){flex:1;min-width:0}
 .tfil b{display:block;font-size:21px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .tfil em{display:block;margin-top:4px;font-style:normal;font-size:17px;line-height:1.4;color:var(--tinta-2);overflow-wrap:anywhere;text-wrap:pretty}
@@ -313,14 +316,19 @@ a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
 .tfil.curt b{font-size:17px}
 .q{width:16px;height:16px;flex:none;border-radius:50%;background:var(--t1)}
 .q[data-e="espera"]{background:var(--ocre)}
+.q[data-e="vist"]{width:10px;height:10px;margin:0 3px;background:var(--ocre)}
 .q[data-e="treballant"]{background:var(--t3);animation:batec 1.8s ease-in-out infinite}
 .q[data-e="acabat"]{background:var(--t4)}
 .q[data-e="pendent"]{background:none;box-shadow:inset 0 0 0 1.5px var(--t2)}
 @keyframes batec{50%{opacity:.35}}
 .tdet .solt{margin:0 0 24px;padding-top:18px;border-top:1px solid var(--fil);font-size:21px;line-height:1.45;text-wrap:pretty}
 .tdet .solt.vell{color:var(--ocre);font-weight:600}
+.tdet .nota{margin:-10px 0 24px;font-size:17px;color:var(--tinta-2)}
 .tdet .main{display:inline-flex;text-decoration:none}
 .tdet .mesfils{margin-top:14px}
+.tdet .enllac.vist{min-height:44px;margin:-14px 0 6px 34px}
+.tdet .accions{display:flex;flex-wrap:wrap;gap:12px}
+.tdet .accions .ghost{min-height:48px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1631,7 +1639,7 @@ $('resumAmaga').addEventListener('click', () => {
 
 /* ---------- el panell de control: com va cada conversa de Claude (només a l'ordinador) ---------- */
 const GRAN = matchMedia('(min-width:1000px)');
-const T = {d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map()};
+const T = {d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map(), v:{}, vp:{}};
 // Les converses de l'ordinador s'obren a l'app de Claude, amb claude://.
 const OBRE_CLAUDE = /^(https:\/\/claude\.ai\/|claude:\/\/claude\.ai\/epitaxy\/local_[\w-]+$)/;
 const SOLTES = ['converses-soltes', 'ordinador', 'xats'];          // no són projectes: cada conversa, una bombolla
@@ -1642,7 +1650,7 @@ function posaEnllac(a, url){
   a.href = !AMB_APP ? url : s ? 'claude://claude.ai/epitaxy/' + s[1] : url.replace(/^https:/, 'claude:');
   if (a.protocol !== 'claude:') { a.target = '_blank'; a.rel = 'noopener'; }
 }
-const GRUPS = {espera:"t'espera", treballant:'treballant', acabat:'acabat', pendent:'pendent'};
+const GRUPS = {espera:"t'espera", vist:'vista i encara per resoldre', treballant:'treballant', acabat:'acabat', pendent:'pendent'};
 /* La icona surt del nom del projecte; si cap no hi escau, la inicial. */
 const ICONES = [
   [/xarxes|xxss|insta|foto/, '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17 7h.01"/>'],
@@ -1664,12 +1672,43 @@ const ICONES = [
   [/convers|solt/, '<path d="M3 4h12v9H8l-3.5 3v-3H3zM18 8.500h3v9h-1.500v3l-3.5-3H10V15.5"/>'],
 ];
 try { const c = JSON.parse(localStorage.getItem('xc.tauler') || 'null'); if (c && Array.isArray(c.d)) { T.d = c.d; T.h = c.h; } } catch (e) {}
+/* «Ja ho he vist»: el que t'espera però ara no depèn de tu deixa de destacar i s'hi queda un punt.
+   Si la conversa et demana una altra cosa, torna a destacar sola. Les marques viuen a l'Apps Script, perquè
+   surtin a tots els ordinadors; «vp» són les que encara no hi han arribat. */
+try { const c = JSON.parse(localStorage.getItem('xc.vistos') || 'null'); if (c && c.v && c.vp) { T.v = c.v; T.vp = c.vp; } } catch (e) {}
+const idFil = f => (String(f.enllac || '').match(/[\w-]+$/) || [String(f.titol || '')])[0].slice(0, 90);
+const empremta = x => { let h = 5381; for (const c of norm(String(x || '')).replace(/\W+/g, ' ')) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+const vistaDe = f => { const v = T.v[idFil(f)]; return v && f.estat === 'espera' && (v.f === empremta(f.falta) || (f.h && f.h <= v.h)) ? v : null; };
+function desaVistos(){ try { localStorage.setItem('xc.vistos', JSON.stringify({v:T.v, vp:T.vp})); } catch (e) {} }
+function marcaVista(f, si){
+  const id = idFil(f), v = si ? {f:empremta(f.falta), h:Date.now()} : null;
+  if (v) T.v[id] = v; else delete T.v[id];
+  T.vp[id] = v; desaVistos(); pintaTauler(); pujaVistos();
+}
+async function pujaVistos(){
+  if (!T.ambVistos || T.pujaV) return;
+  T.pujaV = true;
+  try {
+    for (const id of Object.keys(T.vp)) {
+      const v = T.vp[id]; await api({accio:'vist', id, marca:v}); T.pujat = Date.now();
+      if (T.vp[id] === v) delete T.vp[id];
+    }
+  } catch (e) {} finally { T.pujaV = false; desaVistos(); }
+}
+function rebVistos(d, h0){
+  T.ambVistos = !!d.vistos;
+  // Una lectura que ha sortit abans de l'última marca porta dades velles.
+  if (d.vistos && h0 >= (T.pujat || 0)) { T.v = {...d.vistos}; for (const [id, v] of Object.entries(T.vp)) if (v) T.v[id] = v; else delete T.v[id]; }
+  // Si la conversa ja no t'espera, la marca sobra: la propera vegada ha de tornar a destacar.
+  for (const f of T.d.flatMap(p => p.fils)) if (f && f.estat !== 'espera' && T.v[idFil(f)]) { delete T.v[idFil(f)]; T.vp[idFil(f)] = null; }
+  desaVistos(); pujaVistos();
+}
 async function carregaTauler(){
   clearTimeout(T.t);
   if (!GRAN.matches || document.hidden) return;
   if (S.bot) try {
-    const d = await consulta('accio=tauler');
-    T.d = (d.projectes || []).filter(p => p && Array.isArray(p.fils)); T.h = Date.now(); T.mal = '';
+    const h0 = Date.now(), d = await consulta('accio=tauler');
+    T.d = (d.projectes || []).filter(p => p && Array.isArray(p.fils)); T.h = Date.now(); T.mal = ''; rebVistos(d, h0);
     try { localStorage.setItem('xc.tauler', JSON.stringify({d:T.d, h:T.h})); } catch (e) {}
   } catch (e) {
     T.mal = e instanceof ErrServidor ? e.message : e.message === 'resposta' ? "Falta posar el codi nou a l'Apps Script." : 'Sense connexió.';
@@ -1741,34 +1780,36 @@ function pintaTauler(){
   const totes = (T.d || []).map(p => ({...p, fils:(apagat(p) ? p.fils.map(aturat) : p.fils).filter(f => f && GRUPS[f.estat] && !(f.estat === 'acabat' && ara - Date.parse(f.t) > 24 * 3600e3))}));
   const alNuvol = new Set(totes.filter(p => p.id !== 'ordinador').flatMap(p => p.fils.map(f => norm(String(f.titol)))));
   const ps = totes.flatMap(p => !SOLTES.includes(p.id) ? [p] : p.fils.filter(f => p.id !== 'ordinador' || !alNuvol.has(norm(String(f.titol)))).map(f => ({id:'solta ' + (f.enllac || f.titol), nom:f.titol, solta:true, fils:[f]})));
-  const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, pid:String(p.id), h:Date.parse(f.t) || 0}))).sort((a, b) => b.h - a.h);
+  const fils = ps.flatMap(p => p.fils.filter(f => f && GRUPS[f.estat]).map(f => ({...f, pid:String(p.id), h:Date.parse(f.t) || 0}))).map(f => { const v = vistaDe(f); return v ? {...f, estat:'vist', vist:v.h} : f; }).sort((a, b) => b.h - a.h);
   const nou = f => f.estat === 'acabat' && f.h;
   if (T.tria && !ps.some(p => String(p.id) === T.tria)) T.tria = '';
-  const esp = fils.filter(f => f.estat === 'espera').length;
+  const esp = fils.filter(f => f.estat === 'espera').length, vis = fils.filter(f => f.estat === 'vist').length;
   document.title = (esp ? '(' + esp + ') ' : '') + 'XatiClaut';
-  $('ttit').textContent = !T.d ? 'Projectes' : esp ? esp + (esp === 1 ? " conversa t'espera" : " converses t'esperen") : "No t'espera ningú";
+  $('ttit').textContent = !T.d ? 'Projectes' : esp ? esp + (esp === 1 ? " conversa t'espera" : " converses t'esperen") : vis ? "Res de nou" : "No t'espera ningú";
+  if (vis) $('ttit').textContent += ', i ' + vis + (vis === 1 ? ' de vista i encara per resoldre' : ' de vistes i encara per resoldre');
   // Si tot va bé, no hi ha cap lletra; només parla quan el que veus pot no ser d'ara.
   const vell = T.h && ara - T.h > 90e3, peu = T.mal ? T.mal + (T.d ? ' El que veus és de ' + fa(ara - T.h) + '.' : '') : T.d ? (vell ? 'El que veus és de ' + fa(ara - T.h) + '.' : '') : S.bot ? 'Un moment…' : 'Encara no puc veure els projectes.';
   if ($('tpeu').textContent !== peu) $('tpeu').textContent = peu;
   $('tpeu').classList.toggle('sol', !T.d);
   const mut = f => f.estat === 'treballant' && !/^claude:/.test(f.enllac || '') && f.h && ara - f.h > 3 * 3600e3;
   // Si no ha canviat res, no es redibuixa: així no es perd el lloc on eres llegint.
-  const sig = JSON.stringify([ps.map(p => [p.id, p.nom]), fils.map(f => [f.pid, f.titol, f.estat, f.que, f.falta, f.enllac, nou(f), mut(f) && fa(ara - f.h)]), T.tria, T.tot]);
+  const sig = JSON.stringify([ps.map(p => [p.id, p.nom]), fils.map(f => [f.pid, f.titol, f.estat, f.que, f.falta, f.enllac, nou(f), mut(f) && fa(ara - f.h), f.vist && quanVist(f, ara)]), T.tria, T.tot]);
   if (sig === T.sig) return; T.sig = sig;
   const ordre = new Map();
   for (const p of ps) {
     const id = String(p.id), seus = fils.filter(f => f.pid === id), q = e => seus.filter(f => f.estat === e).length;
-    const n = q('espera'), t = q('treballant'), fet = seus.some(nou), e = n ? 'espera' : t ? 'treballant' : fet ? 'acabat' : '';
+    const n = q('espera'), t = q('treballant'), vs = q('vist'), fet = seus.some(nou), e = n ? 'espera' : t ? 'treballant' : fet && !vs ? 'acabat' : '';
     let b = T.cor.get(id);
     if (ordre.has(id)) continue;
     if (!b) { b = el('button', 'pcor'); b.type = 'button'; b.dataset.p = id; if (p.solta) b.dataset.solta = '1'; b.addEventListener('click', () => triaProjecte(id)); }
-    const nom = String(p.nom || 'Projecte'), cara = [nom, n, !!t, fet].join('|');
+    const nom = String(p.nom || 'Projecte'), cara = [nom, n, !!t, fet, !!vs].join('|');
     if (b.dataset.cara !== cara) {
       b.dataset.cara = cara; b.dataset.e = e; b.dataset.n = n;
       const ic = (ICONES.find(([r]) => r.test(nom.toLowerCase())) || [])[1], cos = el('span', 'cos');
       cos.innerHTML = SVG(dibuixCorona(!!n, !!t), '-110 -110 220 220') + SVG(ic || '<text x="12" y="16.5"></text>', '0 0 24 24', 'ico');
       if (!ic) cos.querySelector('text').textContent = nom.trim().slice(0, 1).toUpperCase();
-      if (n && !p.solta) cos.append(el('span', 'num', n)); else if (!t && fet) { const v = el('span', 'num fet'); v.innerHTML = SVG('<path d="M5 12.500l4.500 4.500L19 7.500" fill="none"/>', '0 0 24 24'); cos.append(v); }
+      if (n && !p.solta) cos.append(el('span', 'num', n)); else if (!t && fet && !vs) { const v = el('span', 'num fet'); v.innerHTML = SVG('<path d="M5 12.500l4.500 4.500L19 7.500" fill="none"/>', '0 0 24 24'); cos.append(v); }
+      if (vs) { const v = el('span', 'punt'); v.title = 'Vista, però encara per resoldre'; cos.append(v); }
       b.replaceChildren(cos, el('span', 'nom', nom));
     }
     b.setAttribute('aria-label', nom + ': ' + (Object.keys(GRUPS).map(g => [q(g), GRUPS[g]]).filter(x => x[0]).map(x => x[0] + ' ' + x[1]).join(', ') || 'res'));
@@ -1780,9 +1821,18 @@ function pintaTauler(){
   pintaProjecte(fils.filter(f => f.pid === T.tria), ps.find(p => String(p.id) === T.tria), el, mut, ara);
   collocaCorones();
 }
+const quanVist = (f, ara) => { const d = Math.round((new Date(ara).setHours(12, 0, 0, 0) - new Date(f.vist).setHours(12, 0, 0, 0)) / 864e5); return d < 1 ? 'avui' : d < 2 ? 'ahir' : 'fa ' + d + ' dies'; };
 function pintaProjecte(fils, p, el, mut, ara){
   const det = $('tdet'); if (!p) { det.hidden = true; det.replaceChildren(); return; }
   const lloc = det.dataset.p === T.tria ? det.scrollTop : 0;
+  // El botó per dir «ja ho he vist», o per desfer-ho.
+  const botoVista = (f, c) => {
+    const b = el('button', c, f.vist ? 'Torna-la a destacar' : 'Ja ho he vist'); b.type = 'button'; b.dataset.v = idFil(f);
+    b.setAttribute('aria-label', b.textContent + ': ' + f.titol);
+    b.addEventListener('click', () => { marcaVista(f, !f.vist); const x = [...det.querySelectorAll('[data-v]')].find(y => y.dataset.v === b.dataset.v); if (x) x.focus({preventScroll:true}); });
+    return b;
+  };
+  const vista = f => 'Vista ' + quanVist(f, ara) + ', encara per resoldre.';
   const fila = f => {
     const bo = OBRE_CLAUDE.test(f.enllac || ''), a = el(bo ? 'a' : 'div', 'tfil' + (f.estat === 'espera' || f.estat === 'treballant' ? '' : ' curt'));
     if (bo) posaEnllac(a, f.enllac);
@@ -1791,16 +1841,20 @@ function pintaProjecte(fils, p, el, mut, ara){
     // Una feina «treballant» que fa hores que no diu res pot haver quedat encallada.
     if (mut(f)) t.append(el('em', 'vell', 'Sense notícies ' + fa(ara - f.h) + '.'));
     else if (f.estat === 'espera' && f.falta) t.append(el('em', '', f.falta)); else if (f.estat === 'treballant' && f.que) t.append(el('em', '', f.que));
+    else if (f.vist) t.append(el('em', '', (f.falta ? f.falta + ' ' : '') + vista(f)));
     a.append(q, t); if (bo) a.append(el('span', 'go', 'Obre'));
-    const li = el('li'); li.append(a); return li;
+    const li = el('li'); li.append(a); if (f.estat === 'espera' || f.vist) li.append(botoVista(f, 'enllac vist')); return li;
   };
-  const ara1 = ['espera', 'treballant'].flatMap(e => fils.filter(f => f.estat === e)), altres = ['acabat', 'pendent'].flatMap(e => fils.filter(f => f.estat === e));
+  const ara1 = ['espera', 'treballant', 'vist'].flatMap(e => fils.filter(f => f.estat === e)), altres = ['acabat', 'pendent'].flatMap(e => fils.filter(f => f.estat === e));
   if (p.solta) {
-    const f = fils[0], cap = el('header'), tanca = el('button', 'ghost', 'Torna'); tanca.type = 'button'; tanca.addEventListener('click', () => triaProjecte(T.tria));
+    const f = fils[0], peu = el('div', 'accions'), cap = el('header'), tanca = el('button', 'ghost', 'Torna'); tanca.type = 'button'; tanca.addEventListener('click', () => triaProjecte(T.tria));
     cap.append(el('h2', '', p.nom), tanca); det.replaceChildren(cap);
     if (mut(f)) det.append(el('p', 'solt vell', 'Sense notícies ' + fa(ara - f.h) + '.'));
-    if (f.estat === 'espera' && f.falta) det.append(el('p', 'solt', f.falta)); else if (f.que) det.append(el('p', 'solt', f.que));
-    if (OBRE_CLAUDE.test(f.enllac || '')) { const a = el('a', 'main', 'Obre la conversa'); posaEnllac(a, f.enllac); det.append(a); }
+    if ((f.estat === 'espera' || f.vist) && f.falta) det.append(el('p', 'solt', f.falta)); else if (f.que) det.append(el('p', 'solt', f.que));
+    if (OBRE_CLAUDE.test(f.enllac || '')) { const a = el('a', 'main', 'Obre la conversa'); posaEnllac(a, f.enllac); peu.append(a); }
+    if (f.vist) det.append(el('p', 'nota', vista(f)));
+    if (f.estat === 'espera' || f.vist) peu.append(botoVista(f, 'ghost'));
+    if (peu.children.length) det.append(peu);
     det.hidden = false; det.dataset.p = T.tria; det.scrollTop = lloc; return;
   }
   const tot = T.tot || !ara1.length, cap = el('header'), tanca = el('button', 'ghost', 'Torna'), ul = el('ul');

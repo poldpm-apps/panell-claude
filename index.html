@@ -226,8 +226,11 @@ html:has(dialog[open]){overflow:hidden}
 .esborra.segur{color:var(--ocre);text-decoration-color:var(--ocre)}
 @media (min-width:700px){.fitxa{margin:auto;max-height:86vh}.filtres .xips{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0}}
 
-/* al mòbil, el que has compartit i el resum del matí van a dalt de tot */
-@media (max-width:899px){.columna{display:contents}.comp{order:-2}.resum{order:-1;margin-top:8px}}
+/* al mòbil, el que has compartit va a dalt de tot */
+@media (max-width:899px){.columna{display:contents}.comp{order:-2}}
+#llista{display:none}
+.top nav{display:flex;gap:20px;align-items:center}
+.cervell .resum{margin:4px 0 20px}
 
 /* a l'ordinador i a la tauleta de costat: la corona a l'esquerra i les llistes a la dreta */
 @media (min-width:900px){
@@ -239,11 +242,10 @@ html:has(dialog[open]){overflow:hidden}
   .spark{height:min(50vh,40vw)}
 }
 /* a l'ordinador, el panell de control: la corona en una cantonada i, a la resta, una corona per projecte */
-.tauler,.nomesgran{display:none}
+.nomesgran,.vel,#tmes{display:none}
 @media (min-width:1000px){
   .app{max-width:none;padding-bottom:0}
   .nomesgran{display:inline-flex}
-  .top nav{display:flex;gap:20px;align-items:center}
   .curs{grid-template-columns:270px minmax(0,1fr);column-gap:20px;height:calc(100vh - 64px - env(safe-area-inset-top,0px));align-items:stretch}
   .curs>.columna:first-child{position:relative;top:auto;grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;overflow:auto;padding:0 2px 18px}
   .stage{display:flex;flex-direction:column}
@@ -255,7 +257,6 @@ html:has(dialog[open]){overflow:hidden}
   .said{font-size:19px}
   .ans p{font-size:16px;max-height:34vh;overflow:auto}
   .mes .ghost{flex:0 0 auto}
-  .resum,#llista{display:none}
   .curs>.columna:nth-child(2){display:none}
   .curs.encarrecs>.columna:nth-child(2){display:block;grid-column:1;grid-row:1;z-index:2;background:var(--camp);overflow:auto;padding:8px 2px 20px}
   .top:has(~ * #feines[hidden]) #obreFeines{display:none}
@@ -330,6 +331,58 @@ a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
 .tdet .enllac.vist{min-height:44px;margin:-14px 0 6px 34px}
 .tdet .accions{display:flex;flex-wrap:wrap;gap:12px}
 .tdet .accions .ghost{min-height:48px}
+/* al mòbil i a la tauleta dreta: la corona gran i, a sota, les bombolles. El detall puja com un full des de baix */
+@media (max-width:999px){
+  .curs{display:flex;flex-direction:column}
+  .columna{display:contents}
+  .stage{padding-top:0}
+  .spark{order:-1}
+  .stage:has(#estat.on) #estat,.stage.quieta :is(h1,.pista){display:none}
+  .spark{height:min(100vw - 2*var(--gutter),46vh);height:min(100vw - 2*var(--gutter),46svh);margin:0}
+  .stage.quieta .words{border:0;padding:0}
+  .mes{justify-content:center;gap:0 24px}
+  .mes .ghost{flex:none;border:0;padding:0;color:var(--tinta-2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--fil)}
+  .tauler{position:relative;margin-top:14px}
+  #feines{order:1}
+  .tpeu,.tpeu.sol{position:static;margin:12px 0 0;font-size:15px}
+  #tmes:not([hidden]){display:flex;margin:4px auto 0;color:var(--tinta-2)}
+  .pcor .nom,.pcor[data-e] .nom{font-size:16px;max-width:var(--w)}
+  .pcor[data-solta] .nom{font-size:14px!important}
+  .pcor .num{font-size:15px}
+  .pcor .num.tic,.pcor .num.ajorn{width:22px;height:22px}
+  .pcor .num svg{width:13px;height:13px}
+  .pcor[data-solta] .num,.pcor[data-solta] .punt:not(.num+.punt){left:84%;top:16%}
+  .vel{position:fixed;inset:0;z-index:30;background:rgb(13 25 30/.42)}
+  .tauler:has(.tdet:not([hidden])) .vel{display:block;animation:apareix .2s}
+  html:has(.tdet:not([hidden])){overflow:hidden}
+  .tdet{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:31;max-width:720px;max-height:78vh;max-height:78svh;margin:0 auto;background:var(--camp);border-top:1px solid var(--tinta);padding:16px var(--gutter) calc(24px + env(safe-area-inset-bottom,0px));animation:puja .28s var(--surt)}
+  .tdet h2{font-size:28px}
+  .tdet header{padding-bottom:12px}
+  .tfil{gap:14px;padding:14px 0}
+  .tfil b{font-size:18px}
+  .tfil em{font-size:16px}
+  .tdet .solt{font-size:18px;margin-bottom:18px}
+  .tdet .enllac.vist{margin:-12px 0 4px 30px}
+}
+/* la tauleta gran, dreta */
+@media (min-width:600px) and (max-width:999px){
+  .pcor .nom,.pcor[data-e] .nom{font-size:20px}
+  .pcor[data-solta] .nom{font-size:16px!important}
+  .pcor:not([data-solta]) .num{font-size:max(15px,calc(var(--r)*.25px))}
+  .pcor .num.tic,.pcor .num.ajorn{width:28px;height:28px}
+  .pcor .num svg{width:16px;height:16px}
+  .mes{gap:0 32px}
+}
+/* el mòbil de costat i les tauletes petites de costat: la corona a un costat i les bombolles a l'altre */
+@media (min-width:640px) and (max-width:999px) and (orientation:landscape){
+  .curs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:28px;align-items:start}
+  .columna:first-child{display:flex;position:sticky;top:0}
+  .spark{height:min(36vw,72vh)}
+  .tauler{grid-column:2;grid-row:1;margin:0}
+  #feines{grid-column:1/-1}
+}
+@keyframes puja{from{transform:translateY(24px);opacity:0}}
+@keyframes apareix{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -337,7 +390,7 @@ a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
 <main class="app">
   <header class="top" id="top">
     <p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5l8 11M16 6.5l-8 11"/><path d="M4 6.5L8 12l-4 5.5M20 6.5L16 12l4 5.5" opacity=".5"/></svg>XatiClaut</p>
-    <nav><button class="enllac nomesgran" id="obreFeines" type="button" aria-expanded="false">Encàrrecs de veu</button><a class="enllac nomesgran" id="obreIdees" href="#cervell">Idees guardades</a><a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a></nav>
+    <nav><button class="enllac nomesgran" id="obreFeines" type="button" aria-expanded="false">Encàrrecs de veu</button><a class="enllac" id="obreIdees" href="#cervell">Idees<span class="nomesgran">&nbsp;guardades</span></a><a class="ghost" id="converses" href="https://claude.ai/code" target="_blank" rel="noopener">Converses</a></nav>
   </header>
 
   <div class="inici" id="vistaInici">
@@ -380,13 +433,6 @@ a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
   </section>
   </div>
   <div class="columna">
-  <section class="resum plegat" id="resum" hidden aria-labelledby="resumh">
-    <header><h2 id="resumh">Resum del matí</h2><span id="resumd"></span></header>
-    <p class="rtext" id="resumt"></p>
-    <ul class="coses" id="resumc"></ul>
-    <div class="raccions"><button class="ghost" id="resumLlegeix" type="button">Llegeix-me'l</button><button class="enllac" id="resumSencer" type="button" aria-expanded="false">Sencer</button><button class="enllac" id="resumAmaga" type="button">Amaga'l</button></div>
-  </section>
-
   <section class="llista" id="feines" hidden aria-labelledby="feinesh">
     <header><h2 id="feinesh">Feines per a Claude</h2></header>
     <ul class="coses" id="feinesl"></ul>
@@ -401,6 +447,8 @@ a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
   <section class="tauler" id="tauler" aria-label="Panell de control de Claude">
     <h1 class="ocult" id="ttit">Un moment…</h1>
     <div id="tproj" role="group" aria-label="Projectes: tria'n un per veure'n les converses"></div>
+    <button class="enllac" id="tmes" type="button" hidden></button>
+    <div class="vel" id="tvel"></div>
     <div class="tdet" id="tdet" hidden></div>
     <p class="tpeu" id="tpeu" role="status"></p>
   </section>
@@ -413,6 +461,12 @@ a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
       <p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5l8 11M16 6.5l-8 11"/><path d="M4 6.5L8 12l-4 5.5M20 6.5L16 12l4 5.5" opacity=".5"/></svg>XatiClaut</p>
       <div><h1 id="cervellh">El teu cervell</h1><p id="ctotal" aria-live="polite"></p></div>
     </header>
+  <section class="resum plegat" id="resum" hidden aria-labelledby="resumh">
+    <header><h2 id="resumh">Resum del matí</h2><span id="resumd"></span></header>
+    <p class="rtext" id="resumt"></p>
+    <ul class="coses" id="resumc"></ul>
+    <div class="raccions"><button class="ghost" id="resumLlegeix" type="button">Llegeix-me'l</button><button class="enllac" id="resumSencer" type="button" aria-expanded="false">Sencer</button><button class="enllac" id="resumAmaga" type="button">Amaga'l</button></div>
+  </section>
     <div class="cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="cerca" placeholder="Busca una paraula" aria-label="Busca al teu cervell" autocomplete="off" enterkeyhint="search"></div>
     <div class="filtres">
       <div class="xips ftipus" id="ftipus" role="group" aria-label="Què vols veure"></div>
@@ -1426,10 +1480,11 @@ function ruta(){
   const abans = !$('vistaCervell').hidden;
   $('vistaInici').hidden = cerv; $('top').hidden = cerv; $('vistaCervell').hidden = !cerv;
   if (cerv && !abans) {
-    scrollTo(0, 0);
-    pintaCervell();
+    T.lloc = scrollY; scrollTo(0, 0);
+    pintaCervell(); pintaResum();
     if (!S.tot || Date.now() - S.totH > 60e3) carregaTot();
   }
+  if (!cerv && abans) scrollTo(0, T.lloc || 0);
   const m = h.match(/(?:^|\/)cosa\/([\w-]+)$/);
   const it = m ? troba(m[1]) : null;
   if (it) mostraFitxa(it);
@@ -1638,9 +1693,10 @@ $('resumAmaga').addEventListener('click', () => {
   $('resum').hidden = true;
 });
 
-/* ---------- el panell de control: com va cada conversa de Claude (només a l'ordinador) ---------- */
+/* ---------- el panell de control: com va cada conversa de Claude ---------- */
 const GRAN = matchMedia('(min-width:1000px)');
-const T = {d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map(), v:{}, vp:{}};
+// Les converses soltes ajornades, al mòbil, van plegades en una línia si n'hi ha tres o més («ajor» diu si són a la vista).
+const T = {ajor:false, d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map(), v:{}, vp:{}};
 // Les converses de l'ordinador s'obren a l'app de Claude, amb claude://.
 const OBRE_CLAUDE = /^(https:\/\/claude\.ai\/|claude:\/\/claude\.ai\/epitaxy\/local_[\w-]+$)/;
 const SOLTES = ['converses-soltes', 'ordinador', 'xats'];          // no són projectes: cada conversa, una bombolla
@@ -1706,7 +1762,7 @@ function rebVistos(d, h0){
 }
 async function carregaTauler(){
   clearTimeout(T.t);
-  if (!GRAN.matches || document.hidden) return;
+  if (document.hidden) return;
   if (S.bot) try {
     const h0 = Date.now(), d = await consulta('accio=tauler');
     T.d = (d.projectes || []).filter(p => p && Array.isArray(p.fils)); T.h = Date.now(); T.mal = ''; rebVistos(d, h0);
@@ -1748,6 +1804,8 @@ function llocsCorones(n, W, H, peu, dalt, minW = 0){
 }
 function collocaCorones(){
   const c = $('tauler'), W = c.clientWidth, H = c.clientHeight, l = [...T.cor.values()]; if (!W || !l.length) return;
+  if (!GRAN.matches) return collocaPetit(W, l);
+  $('tproj').style.height = ''; $('tmes').hidden = true; l.forEach(b => { b.hidden = false; });
   // Els projectes, grans i a dalt; les converses soltes, més petites i a sota.
   const det = $('tdet'), P = l.filter(b => !b.dataset.solta), C = l.filter(b => b.dataset.solta);
   const tros = !C.length ? 0 : !P.length ? H : Math.min(H * .46, Math.ceil(C.length / Math.max(1, Math.floor(W / 142 - .5))) * 150);
@@ -1765,10 +1823,38 @@ function collocaCorones(){
   });
   det.style.left = esq + 'px'; det.style.top = Math.max(112, H * .2) + 'px';
 }
+/* Al mòbil i a la tauleta, les bombolles van en files i la pàgina s'allarga tant com calgui. */
+function collocaPetit(W, l){
+  const P = l.filter(b => !b.dataset.solta), C = l.filter(b => b.dataset.solta), ampla = W >= 560;
+  const ajor = ampla ? [] : C.filter(b => b.querySelector('.ajorn')), plega = ajor.length > 2 && !T.ajor;
+  l.forEach(b => { b.hidden = plega && ajor.includes(b); b.classList.remove('petita', 'oberta'); b.setAttribute('aria-expanded', String(T.tria === b.dataset.p)); });
+  let y = 0;
+  const files = (g, cols, max, peu) => {
+    const w = W / cols, r = Math.min(max, w / 2.9), h = 2.2 * r + peu;
+    g.forEach((b, i) => {
+      const f = Math.floor(i / cols), k = Math.min(cols, g.length - f * cols), e = b.dataset.e, viu = e === 'espera' || e === 'treballant';
+      b.style.setProperty('--w', Math.round(w - 8) + 'px'); b.style.setProperty('--r', (r * (viu ? 1 : .74)).toFixed(1));
+      b.style.transform = `translate(${(W / 2 + (i % cols - (k - 1) / 2) * w).toFixed(1)}px,${(y + f * h + 1.15 * r).toFixed(1)}px)`;
+    });
+    y += Math.ceil(g.length / cols) * h;
+  };
+  files(P, ampla && P.length > 6 ? 4 : 3, ampla ? 74 : 46, ampla ? 62 : 50);
+  files(C.filter(b => !b.hidden), ampla ? 5 : 3, ampla ? 40 : 32, ampla ? 52 : 48);
+  $('tproj').style.height = Math.ceil(y) + 'px';
+  $('tmes').hidden = ajor.length < 3; $('tmes').textContent = T.ajor ? 'Plega les ajornades' : 'i ' + ajor.length + " d'ajornades";
+  $('tmes').setAttribute('aria-expanded', String(T.ajor));
+}
 function triaProjecte(p){
+  // Al mòbil el detall és un full: el botó «enrere» l'ha de tancar, i no sortir de l'app.
+  if (!GRAN.matches && T.tria && p === T.tria && history.state && history.state.full) { history.back(); return; }
   const abans = T.tria; T.tria = p === T.tria ? '' : p; T.tot = false; pintaTauler();
+  if (!GRAN.matches && T.tria) {
+    if (!(history.state && history.state.full)) history.pushState({full:1}, '');
+    const b = $('tdet').querySelector('header button'); if (b) b.focus({preventScroll:true});
+  }
   if (!T.tria && abans && T.cor.get(abans)) T.cor.get(abans).focus({preventScroll:true});
 }
+addEventListener('popstate', () => { if (T.tria && !GRAN.matches) { const b = T.cor.get(T.tria); T.tria = ''; T.tot = false; pintaTauler(); if (b) b.focus({preventScroll:true}); } });
 function pintaTauler(){
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; };
   const ara = Date.now();
@@ -1789,7 +1875,7 @@ function pintaTauler(){
   $('ttit').textContent = !T.d ? 'Projectes' : esp ? esp + (esp === 1 ? " conversa t'espera" : " converses t'esperen") : vis ? "Res de nou" : "No t'espera ningú";
   if (vis) $('ttit').textContent += ', i ' + vis + (vis === 1 ? ' de vista i encara per resoldre' : ' de vistes i encara per resoldre');
   // Si tot va bé, no hi ha cap lletra; només parla quan el que veus pot no ser d'ara.
-  const vell = T.h && ara - T.h > 90e3, peu = T.mal ? T.mal + (T.d ? ' El que veus és de ' + fa(ara - T.h) + '.' : '') : T.d ? (vell ? 'El que veus és de ' + fa(ara - T.h) + '.' : '') : S.bot ? 'Un moment…' : 'Encara no puc veure els projectes.';
+  const vell = T.h && ara - T.h > 90e3, peu = T.mal ? T.mal + (T.d ? ' El que veus és de ' + fa(ara - T.h) + '.' : '') : T.d ? (vell ? 'El que veus és de ' + fa(ara - T.h) + '.' : '') : S.bot ? 'Un moment…' : GRAN.matches ? 'Encara no puc veure els projectes.' : '';
   if ($('tpeu').textContent !== peu) $('tpeu').textContent = peu;
   $('tpeu').classList.toggle('sol', !T.d);
   const mut = f => f.estat === 'treballant' && !/^claude:/.test(f.enllac || '') && f.h && ara - f.h > 3 * 3600e3;
@@ -1871,9 +1957,11 @@ function pintaProjecte(fils, p, el, mut, ara){
 }
 if (window.ResizeObserver) new ResizeObserver(collocaCorones).observe($('tauler')); else addEventListener('resize', collocaCorones);
 $('tauler').addEventListener('click', e => { if (T.tria && (e.target === $('tauler') || e.target === $('tproj'))) triaProjecte(T.tria); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && T.tria && !S.cd && S.state === 'idle' && GRAN.matches && !$('vistaInici').hidden && !$('fitxa').open) triaProjecte(T.tria); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && T.tria && !S.cd && S.state === 'idle' && !$('vistaInici').hidden && !$('fitxa').open) triaProjecte(T.tria); });
 $('obreFeines').addEventListener('click', () => $('obreFeines').setAttribute('aria-expanded', String(document.querySelector('.curs').classList.toggle('encarrecs'))));
-GRAN.addEventListener('change', carregaTauler);
+GRAN.addEventListener('change', () => { collocaCorones(); carregaTauler(); });
+$('tvel').addEventListener('click', () => { if (T.tria) triaProjecte(T.tria); });
+$('tmes').addEventListener('click', () => { T.ajor = !T.ajor; collocaCorones(); });
 $('obreIdees').addEventListener('click', e => { e.preventDefault(); S.cervellPush = true; location.hash = 'cervell'; });
 
 /* ---------- arrencada ---------- */
@@ -1886,7 +1974,7 @@ try { S.resum = JSON.parse(localStorage.getItem('xc.resum') || 'null'); } catch 
 const connectat = llegeixConfig();
 if (connectat) { setEstat(null, 'Connectant…'); carrega(); pujaCua(); carregaFeines(); }
 else { $('cfg').hidden = false; setEstat(false, 'Sense connectar'); }
-pinta(); pintaResum(); if (GRAN.matches) pintaTauler(); carregaTauler();
+pinta(); pintaResum(); pintaTauler(); carregaTauler();
 if (q.has('comparteix')) compartit().catch(() => {});
 else if (q.has('parla') && connectat) setTimeout(() => escolta(false), 250);
 if (q.get('a') === 'cervell') history.replaceState(null, '', location.pathname + '#cervell');

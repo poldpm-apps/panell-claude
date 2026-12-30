@@ -300,6 +300,26 @@ html:has(dialog[open]){overflow:hidden}
 .pcor.petita:is(:hover,:focus-visible){z-index:3}
 .pcor.petita:is(:hover,:focus-visible) .nom{opacity:1}
 .pcor.oberta .nom{opacity:0}
+/* triar uns quants projectes i demanar-ne la revisió */
+.trevisa{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 24px;color:var(--tinta-2)}
+.trevisa .enllac{color:inherit}
+.trevisa p{margin:0;font-size:17px;font-weight:600;color:var(--tinta)}
+.trevisa .main:disabled{opacity:.4;cursor:default}
+.triant .pcor[data-solta]{opacity:.28;pointer-events:none}
+.triant .pcor .num,.triant .pcor .punt{visibility:hidden}
+.triant .pcor:not([data-solta]) .cos::after{content:"";position:absolute;left:76%;top:24%;width:32px;height:32px;transform:translate(-50%,-50%);border-radius:50%;background:var(--camp);border:2px solid var(--t4)}
+.triant .pcor[aria-pressed="true"] .cos::after{background:var(--t4) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbfcfc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.250l4.500 4.500L19 7.250'/%3E%3C/svg%3E") center/20px no-repeat}
+@media (min-width:1000px){
+  .trevisa{position:absolute;right:0;bottom:0;left:0;min-height:52px;justify-content:flex-end}
+  .tauler:has(.tdet:not([hidden])) .trevisa{display:none}
+  .tpeu:not(.sol){right:auto;text-align:left}
+  .triant .tpeu{display:none}
+}
+@media (max-width:999px){
+  .trevisa{margin-top:8px}
+  .triant .trevisa{position:sticky;bottom:0;z-index:5;margin:8px calc(-1*var(--gutter)) 0;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));background:var(--camp);border-top:1px solid var(--tinta);gap:4px 20px}
+  .triant .trevisa p{flex:1 0 100%;text-align:center}
+}
 /* el projecte obert: les seves converses, al costat de la corona */
 .tdet{position:absolute;right:0;bottom:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fil) transparent;padding:0 8px 24px 0;animation:entra .35s .12s backwards}
 @keyframes entra{from{opacity:0;transform:translateX(16px)}}
@@ -448,6 +468,7 @@ a.tfil:hover .go{background:var(--tinta);color:var(--blanc)}
     <h1 class="ocult" id="ttit">Un moment…</h1>
     <div id="tproj" role="group" aria-label="Projectes: tria'n un per veure'n les converses"></div>
     <button class="enllac" id="tmes" type="button" hidden></button>
+    <div class="trevisa" id="trevisa" role="group" aria-label="Revisar projectes" hidden></div>
     <div class="vel" id="tvel"></div>
     <div class="tdet" id="tdet" hidden></div>
     <p class="tpeu" id="tpeu" role="status"></p>
@@ -901,10 +922,10 @@ async function marcaFeta(idea){
 }
 
 /* ---------- les feines que encarregues a Claude ---------- */
-async function encarrega(t, idea){
+async function encarrega(t, idea, aConversa){
   setTalk('busy');
   $('pista').textContent = "Ho passo a Claude…";
-  const k = 'l' + Date.now().toString(36), body = {accio:'encarrega', text:t, clauLocal:k, conversa:!!S.conversa};
+  const k = 'l' + Date.now().toString(36), body = {accio:'encarrega', text:t, clauLocal:k, conversa:!!(S.conversa || aConversa)};
   if (idea) body.idea = idea.id;
   try {
     await api(body);
@@ -1696,7 +1717,7 @@ $('resumAmaga').addEventListener('click', () => {
 /* ---------- el panell de control: com va cada conversa de Claude ---------- */
 const GRAN = matchMedia('(min-width:1000px)');
 // Les converses soltes ajornades, al mòbil, van plegades en una línia si n'hi ha tres o més («ajor» diu si són a la vista).
-const T = {ajor:false, d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map(), v:{}, vp:{}};
+const T = {sel:null, ajor:false, d:null, h:0, tria:'', t:0, mal:'', sig:'', tot:false, cor:new Map(), v:{}, vp:{}};
 // Les converses de l'ordinador s'obren a l'app de Claude, amb claude://.
 const OBRE_CLAUDE = /^(https:\/\/claude\.ai\/|claude:\/\/claude\.ai\/epitaxy\/local_[\w-]+$)/;
 const SOLTES = ['converses-soltes', 'ordinador', 'xats'];          // no són projectes: cada conversa, una bombolla
@@ -1803,7 +1824,7 @@ function llocsCorones(n, W, H, peu, dalt, minW = 0){
   return {llocs, r:Math.min(r, 170), w:bo.w};
 }
 function collocaCorones(){
-  const c = $('tauler'), W = c.clientWidth, H = c.clientHeight, l = [...T.cor.values()]; if (!W || !l.length) return;
+  const c = $('tauler'), W = c.clientWidth, H = c.clientHeight - ($('trevisa').hidden ? 0 : 52), l = [...T.cor.values()]; if (!W || !l.length) return;
   if (!GRAN.matches) return collocaPetit(W, l);
   $('tproj').style.height = ''; $('tmes').hidden = true; l.forEach(b => { b.hidden = false; });
   // Els projectes, grans i a dalt; les converses soltes, més petites i a sota.
@@ -1844,7 +1865,41 @@ function collocaPetit(W, l){
   $('tmes').hidden = ajor.length < 3; $('tmes').textContent = T.ajor ? 'Plega les ajornades' : 'i ' + ajor.length + " d'ajornades";
   $('tmes').setAttribute('aria-expanded', String(T.ajor));
 }
+/* Tries uns quants projectes i, amb un clic, Claude els repassa i et diu si va tot bé o què hi falta. */
+const PREG_REVISA = 'Està tot en ordre?';
+function pintaRevisa(){
+  const c = $('trevisa'), pr = [...T.cor.values()].filter(b => !b.dataset.solta), sel = T.sel;
+  if (sel) for (const id of sel) if (!pr.some(b => b.dataset.p === id)) sel.delete(id);
+  if (sel && !pr.length) return triaRevisa(null);
+  $('tauler').classList.toggle('triant', !!sel);
+  T.cor.forEach((b, id) => {
+    b.disabled = !!sel && !!b.dataset.solta;
+    if (sel && !b.dataset.solta) { b.setAttribute('aria-pressed', String(sel.has(id))); b.removeAttribute('aria-expanded'); } else b.removeAttribute('aria-pressed');
+  });
+  c.hidden = !pr.length || !S.bot;
+  const cara = !sel ? 'no' : sel.size + '/' + pr.length;
+  if (c.dataset.cara === cara) return; c.dataset.cara = cara;
+  const on = c.contains(document.activeElement) ? document.activeElement.dataset.b : '';
+  const bt = (k, cl, t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cl; b.dataset.b = k; b.textContent = t; b.addEventListener('click', fn); return b; };
+  if (!sel) { c.replaceChildren(bt('obre', 'enllac', 'Revisa uns quants projectes', () => triaRevisa(new Set()))); return; }
+  const p = document.createElement('p'), tots = sel.size === pr.length, va = bt('va', 'main', PREG_REVISA, demanaRevisio);
+  p.setAttribute('role', 'status'); p.textContent = !sel.size ? 'Tria els projectes' : sel.size === 1 ? '1 projecte triat' : sel.size + ' projectes triats'; va.disabled = !sel.size;
+  c.replaceChildren(p, bt('tots', 'enllac', tots ? 'Cap' : 'Tots', () => triaRevisa(new Set(tots ? [] : pr.map(b => b.dataset.p)))), bt('plega', 'enllac', 'Cancel·la', () => triaRevisa(null)), va);
+  const f = on && c.querySelector('[data-b="' + (on === 'obre' ? 'tots' : on) + '"]'); if (f) f.focus({preventScroll:true});
+}
+function triaRevisa(s){
+  const tanca = T.sel && !s; T.sel = s; pintaRevisa(); collocaCorones();
+  if (tanca) { const b = $('trevisa').querySelector('button'); if (b) b.focus({preventScroll:true}); }
+}
+function demanaRevisio(){
+  if (S.rec || S.cd || S.state === 'busy' || !T.sel || !T.sel.size) return;
+  const noms = [...T.cor.values()].filter(b => T.sel.has(b.dataset.p)).map(b => b.querySelector('.nom').textContent);
+  triaRevisa(null); aturaVeu(); avis('');
+  if (!GRAN.matches) scrollTo({top:0, behavior:'smooth'});
+  encarrega('Revisa ' + (noms.length > 1 ? 'aquests projectes' : 'aquest projecte') + " i digues-me si està tot en ordre o què hi falta: " + noms.join(', ') + '.', null, true);
+}
 function triaProjecte(p){
+  if (T.sel) { if (T.sel.has(p)) T.sel.delete(p); else T.sel.add(p); pintaRevisa(); return; }
   // Al mòbil el detall és un full: el botó «enrere» l'ha de tancar, i no sortir de l'app.
   if (!GRAN.matches && T.tria && p === T.tria && history.state && history.state.full) { history.back(); return; }
   const abans = T.tria; T.tria = p === T.tria ? '' : p; T.tot = false; pintaTauler();
@@ -1910,7 +1965,7 @@ function pintaTauler(){
   const ara0 = [...$('tproj').children], nous = [...ordre.values()];
   if (ara0.length !== nous.length || ara0.some((x, i) => x !== nous[i])) $('tproj').replaceChildren(...nous);
   pintaProjecte(fils.filter(f => f.pid === T.tria), ps.find(p => String(p.id) === T.tria), el, mut, ara);
-  collocaCorones();
+  pintaRevisa(); collocaCorones();
 }
 const quanVist = (f, ara) => { const d = Math.round((new Date(ara).setHours(12, 0, 0, 0) - new Date(f.vist).setHours(12, 0, 0, 0)) / 864e5); return d < 1 ? 'avui' : d < 2 ? 'ahir' : 'fa ' + d + ' dies'; };
 function pintaProjecte(fils, p, el, mut, ara){
@@ -1957,7 +2012,7 @@ function pintaProjecte(fils, p, el, mut, ara){
 }
 if (window.ResizeObserver) new ResizeObserver(collocaCorones).observe($('tauler')); else addEventListener('resize', collocaCorones);
 $('tauler').addEventListener('click', e => { if (T.tria && (e.target === $('tauler') || e.target === $('tproj'))) triaProjecte(T.tria); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && T.tria && !S.cd && S.state === 'idle' && !$('vistaInici').hidden && !$('fitxa').open) triaProjecte(T.tria); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && (T.tria || T.sel) && !S.cd && S.state === 'idle' && !$('vistaInici').hidden && !$('fitxa').open) { if (T.sel) triaRevisa(null); else triaProjecte(T.tria); } });
 $('obreFeines').addEventListener('click', () => $('obreFeines').setAttribute('aria-expanded', String(document.querySelector('.curs').classList.toggle('encarrecs'))));
 GRAN.addEventListener('change', () => { collocaCorones(); carregaTauler(); });
 $('tvel').addEventListener('click', () => { if (T.tria) triaProjecte(T.tria); });

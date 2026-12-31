@@ -310,10 +310,9 @@ html:has(dialog[open]){overflow:hidden}
 .triant .pcor:not([data-solta]) .cos::after{content:"";position:absolute;left:76%;top:24%;width:32px;height:32px;transform:translate(-50%,-50%);border-radius:50%;background:var(--camp);border:2px solid var(--t4)}
 .triant .pcor[aria-pressed="true"] .cos::after{background:var(--t4) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbfcfc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.250l4.500 4.500L19 7.250'/%3E%3C/svg%3E") center/20px no-repeat}
 @media (min-width:1000px){
-  .trevisa{position:absolute;right:0;bottom:0;left:0;min-height:52px;justify-content:flex-end}
-  .tauler:has(.tdet:not([hidden])) .trevisa{display:none}
-  .tpeu:not(.sol){right:auto;text-align:left}
-  .triant .tpeu{display:none}
+  .trevisa{flex-wrap:nowrap;white-space:nowrap}
+  .trevisa .enllac{color:var(--tinta)}
+  .top.triant nav>:not(.trevisa){display:none}
 }
 @media (max-width:999px){
   .trevisa{margin-top:8px}
@@ -1824,7 +1823,7 @@ function llocsCorones(n, W, H, peu, dalt, minW = 0){
   return {llocs, r:Math.min(r, 170), w:bo.w};
 }
 function collocaCorones(){
-  const c = $('tauler'), W = c.clientWidth, H = c.clientHeight - ($('trevisa').hidden ? 0 : 52), l = [...T.cor.values()]; if (!W || !l.length) return;
+  const c = $('tauler'), W = c.clientWidth, H = c.clientHeight, l = [...T.cor.values()]; if (!W || !l.length) return;
   if (!GRAN.matches) return collocaPetit(W, l);
   $('tproj').style.height = ''; $('tmes').hidden = true; l.forEach(b => { b.hidden = false; });
   // Els projectes, grans i a dalt; les converses soltes, més petites i a sota.
@@ -1868,11 +1867,14 @@ function collocaPetit(W, l){
 /* Tries uns quants projectes i, amb un clic, Claude els repassa i et diu si va tot bé o què hi falta. */
 const PREG_REVISA = 'Està tot en ordre?';
 // Revisió amb un clic: es trien projectes i la pregunta surt pel mateix camí que els encàrrecs.
+// A l'ordinador, el botó és a dalt, al costat d'«Encàrrecs de veu»; al mòbil i a la tauleta, sota les bombolles.
+function llocRevisa(){ if (GRAN.matches) $('obreFeines').after($('trevisa')); else $('tmes').after($('trevisa')); }
+llocRevisa();
 function pintaRevisa(){
   const c = $('trevisa'), pr = [...T.cor.values()].filter(b => !b.dataset.solta), sel = T.sel;
   if (sel) for (const id of sel) if (!pr.some(b => b.dataset.p === id)) sel.delete(id);
   if (sel && !pr.length) return triaRevisa(null);
-  $('tauler').classList.toggle('triant', !!sel);
+  for (const x of ['tauler', 'top']) $(x).classList.toggle('triant', !!sel);
   T.cor.forEach((b, id) => {
     b.disabled = !!sel && !!b.dataset.solta;
     if (sel && !b.dataset.solta) { b.setAttribute('aria-pressed', String(sel.has(id))); b.removeAttribute('aria-expanded'); } else b.removeAttribute('aria-pressed');
@@ -1889,7 +1891,8 @@ function pintaRevisa(){
   const f = on && c.querySelector('[data-b="' + (on === 'obre' ? 'tots' : on) + '"]'); if (f) f.focus({preventScroll:true});
 }
 function triaRevisa(s){
-  const tanca = T.sel && !s; T.sel = s; pintaRevisa(); collocaCorones();
+  const tanca = T.sel && !s; T.sel = s;
+  if (s && T.tria) { T.tria = ''; T.tot = false; pintaTauler(); } else { pintaRevisa(); collocaCorones(); }
   if (tanca) { const b = $('trevisa').querySelector('button'); if (b) b.focus({preventScroll:true}); }
 }
 function demanaRevisio(){
@@ -2015,7 +2018,7 @@ if (window.ResizeObserver) new ResizeObserver(collocaCorones).observe($('tauler'
 $('tauler').addEventListener('click', e => { if (T.tria && (e.target === $('tauler') || e.target === $('tproj'))) triaProjecte(T.tria); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && (T.tria || T.sel) && !S.cd && S.state === 'idle' && !$('vistaInici').hidden && !$('fitxa').open) { if (T.sel) triaRevisa(null); else triaProjecte(T.tria); } });
 $('obreFeines').addEventListener('click', () => $('obreFeines').setAttribute('aria-expanded', String(document.querySelector('.curs').classList.toggle('encarrecs'))));
-GRAN.addEventListener('change', () => { collocaCorones(); carregaTauler(); });
+GRAN.addEventListener('change', () => { llocRevisa(); collocaCorones(); carregaTauler(); });
 $('tvel').addEventListener('click', () => { if (T.tria) triaProjecte(T.tria); });
 $('tmes').addEventListener('click', () => { T.ajor = !T.ajor; collocaCorones(); });
 $('obreIdees').addEventListener('click', e => { e.preventDefault(); S.cervellPush = true; location.hash = 'cervell'; });

@@ -921,7 +921,7 @@ async function marcaFeta(idea){
 }
 
 /* ---------- les feines que encarregues a Claude ---------- */
-async function encarrega(t, idea, aConversa){
+async function encarrega(t, idea, aConversa, aQui){
   setTalk('busy');
   $('pista').textContent = "Ho passo a Claude…";
   const k = 'l' + Date.now().toString(36), body = {accio:'encarrega', text:t, clauLocal:k, conversa:!!(S.conversa || aConversa)};
@@ -930,9 +930,9 @@ async function encarrega(t, idea, aConversa){
     await api(body);
     if (idea) { aplica(idea.id, {estatIdea:'en marxa'}); desaTot(); refresca(); }
     S.text = ''; $('said').textContent = '';
-    fet('Encarregat a Claude: ' + t, false, '');
-    $('pista').textContent = "Claude ja ho té. Quan respongui, t'ho llegiré.";
-    diu("Fet. Claude ja s'hi posa.");
+    fet(aQui ? 'Pregunta enviada: ' + aQui + '.' : 'Encarregat a Claude: ' + t, false, '');
+    $('pista').textContent = aQui ? 'Cada projecte et contestarà al seu xat.' : "Claude ja ho té. Quan respongui, t'ho llegiré.";
+    diu(aQui ? 'Fet. Cada projecte et contestarà al seu xat.' : "Fet. Claude ja s'hi posa.");
     mantePantalla();
     carregaFeines();
   } catch (e) {
@@ -1864,7 +1864,7 @@ function collocaPetit(W, l){
   $('tmes').hidden = ajor.length < 3; $('tmes').textContent = T.ajor ? 'Plega les ajornades' : 'i ' + ajor.length + " d'ajornades";
   $('tmes').setAttribute('aria-expanded', String(T.ajor));
 }
-/* Tries uns quants projectes i, amb un clic, Claude els repassa i et diu si va tot bé o què hi falta. */
+/* Tries uns quants projectes i, amb un clic, cada un rep la pregunta al seu xat: hi contesta ell i es posa amb el que li falti. */
 const PREG_REVISA = 'Està tot en ordre?';
 // Revisió amb un clic: es trien projectes i la pregunta surt pel mateix camí que els encàrrecs.
 // A l'ordinador, el botó és a dalt, al costat d'«Encàrrecs de veu»; al mòbil i a la tauleta, sota les bombolles.
@@ -1900,7 +1900,8 @@ function demanaRevisio(){
   const noms = [...T.cor.values()].filter(b => T.sel.has(b.dataset.p)).map(b => b.querySelector('.nom').textContent);
   triaRevisa(null); aturaVeu(); avis('');
   if (!GRAN.matches) scrollTo({top:0, behavior:'smooth'});
-  encarrega('Revisa ' + (noms.length > 1 ? 'aquests projectes' : 'aquest projecte') + " i digues-me si està tot en ordre o què hi falta: " + noms.join(', ') + '.', null, true);
+  // El repartidor reconeix aquest començament: si el canvies, canvia'l també a repartidor.md.
+  encarrega('Pregunta a cada projecte si està tot en ordre: ' + noms.join(', ') + '.', null, true, noms.join(', '));
 }
 function triaProjecte(p){
   if (T.sel) { if (T.sel.has(p)) T.sel.delete(p); else T.sel.add(p); pintaRevisa(); return; }

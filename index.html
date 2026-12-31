@@ -1867,6 +1867,7 @@ function collocaPetit(W, l){
 }
 /* Tries uns quants projectes i, amb un clic, Claude els repassa i et diu si va tot bé o què hi falta. */
 const PREG_REVISA = 'Està tot en ordre?';
+// Revisió amb un clic: es trien projectes i la pregunta surt pel mateix camí que els encàrrecs.
 function pintaRevisa(){
   const c = $('trevisa'), pr = [...T.cor.values()].filter(b => !b.dataset.solta), sel = T.sel;
   if (sel) for (const id of sel) if (!pr.some(b => b.dataset.p === id)) sel.delete(id);

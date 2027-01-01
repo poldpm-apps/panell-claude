@@ -315,10 +315,12 @@ html:has(dialog[open]){overflow:hidden}
   .top.triant nav>:not(.trevisa){display:none}
 }
 @media (max-width:999px){
-  .trevisa{margin-top:8px}
+  .top .trevisa .enllac{color:var(--tinta)}
   .triant .trevisa{position:sticky;bottom:0;z-index:5;margin:8px calc(-1*var(--gutter)) 0;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));background:var(--camp);border-top:1px solid var(--tinta);gap:4px 20px}
   .triant .trevisa p{flex:1 0 100%;text-align:center}
 }
+@media (max-width:399px){.top nav{gap:14px}.top .ghost{padding-left:10px;padding-right:10px}}
+@media (max-width:349px){.marca{font-size:0!important}}
 /* el projecte obert: les seves converses, al costat de la corona */
 .tdet{position:absolute;right:0;bottom:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fil) transparent;padding:0 8px 24px 0;animation:entra .35s .12s backwards}
 @keyframes entra{from{opacity:0;transform:translateX(16px)}}
@@ -1867,8 +1869,13 @@ function collocaPetit(W, l){
 /* Tries uns quants projectes i, amb un clic, cada un rep la pregunta al seu xat: hi contesta ell i es posa amb el que li falti. */
 const PREG_REVISA = 'Està tot en ordre?';
 // Revisió amb un clic: es trien projectes i la pregunta surt pel mateix camí que els encàrrecs.
-// A l'ordinador, el botó és a dalt, al costat d'«Encàrrecs de veu»; al mòbil i a la tauleta, sota les bombolles.
-function llocRevisa(){ if (GRAN.matches) $('obreFeines').after($('trevisa')); else $('tmes').after($('trevisa')); }
+// El botó és a dalt: a l'ordinador, al costat d'«Encàrrecs de veu»; al mòbil i a la tauleta, al costat d'«Idees».
+// Mentre es tria, al mòbil i a la tauleta baixa sota les bombolles, a tocar del dit.
+function llocRevisa(){
+  const c = $('trevisa'), lloc = !GRAN.matches && T.sel ? $('tmes') : $('obreFeines');
+  if (lloc.nextElementSibling !== c) lloc.after(c);
+  const b = c.querySelector('[data-b="obre"]'); if (b) b.firstChild.data = GRAN.matches ? 'Revisa uns quants projectes' : 'Revisa';
+}
 llocRevisa();
 function pintaRevisa(){
   const c = $('trevisa'), pr = [...T.cor.values()].filter(b => !b.dataset.solta), sel = T.sel;
@@ -1884,15 +1891,17 @@ function pintaRevisa(){
   if (c.dataset.cara === cara) return; c.dataset.cara = cara;
   const on = c.contains(document.activeElement) ? document.activeElement.dataset.b : '';
   const bt = (k, cl, t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cl; b.dataset.b = k; b.textContent = t; b.addEventListener('click', fn); return b; };
-  if (!sel) { c.replaceChildren(bt('obre', 'enllac', 'Revisa uns quants projectes', () => triaRevisa(new Set()))); return; }
+  if (!sel) { const b = bt('obre', 'enllac', 'Revisa', () => triaRevisa(new Set())); b.setAttribute('aria-label', 'Revisa uns quants projectes'); c.replaceChildren(b); llocRevisa(); return; }
+  llocRevisa();
   const p = document.createElement('p'), tots = sel.size === pr.length, va = bt('va', 'main', PREG_REVISA, demanaRevisio);
   p.setAttribute('role', 'status'); p.textContent = !sel.size ? 'Tria els projectes' : sel.size === 1 ? '1 projecte triat' : sel.size + ' projectes triats'; va.disabled = !sel.size;
   c.replaceChildren(p, bt('tots', 'enllac', tots ? 'Cap' : 'Tots', () => triaRevisa(new Set(tots ? [] : pr.map(b => b.dataset.p)))), bt('plega', 'enllac', 'Cancel·la', () => triaRevisa(null)), va);
   const f = on && c.querySelector('[data-b="' + (on === 'obre' ? 'tots' : on) + '"]'); if (f) f.focus({preventScroll:true});
 }
 function triaRevisa(s){
-  const tanca = T.sel && !s; T.sel = s;
+  const tanca = T.sel && !s, obre = s && !T.sel; T.sel = s;
   if (s && T.tria) { T.tria = ''; T.tot = false; pintaTauler(); } else { pintaRevisa(); collocaCorones(); }
+  if (obre && !GRAN.matches) $('tauler').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
   if (tanca) { const b = $('trevisa').querySelector('button'); if (b) b.focus({preventScroll:true}); }
 }
 function demanaRevisio(){
